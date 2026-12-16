@@ -100,8 +100,10 @@ than the near one by an amount that depends only on the focal length and on how 
 is, and the cube's apparent size says how far away it is. So one cube is enough even when the camera
 looks straight along the blocks. Its size does not matter: a half-size block works the same.
 
-1. **Find them.** Connected areas of the cube colour that are whole: not cut off by the picture's
-   edge or the mask, and about as convex as a cube's outline.
+1. **Find them.** Connected areas of the cube colour that could be one whole cube: not cut off by the
+   picture's edge or the mask, at least 400 pixels (at 720 lines), convex, four to six corners, and
+   not more than three times as long as wide. Book spines, plank grain and flowers can have the
+   target colour; this keeps them out. The four largest are used.
 2. **Locate their edges** to a fraction of a pixel, on a colour gradient (brightness and colour
    together: the shaded side of a yellow cube against the sky is darker but more yellow, and the two
    cancel in any single channel).
@@ -119,6 +121,10 @@ looks straight along the blocks. Its size does not matter: a half-size block wor
    pixel boundary, up to half a pixel from where it really is, all along its length. A head-on cube
    is made of such edges, and its FOV comes from the difference of two sizes, which magnifies that
    (half a pixel was 1.25° on a cube three blocks away).
+
+Speed, on one core of a shared machine: about 3 seconds for a screenshot without cubes when the
+machine was quiet; with cubes, 4 to 15 seconds were measured while it was busy (more cubes, more
+time).
 
 ## What it cannot tell
 
@@ -196,6 +202,8 @@ the other views                     240        81 %         0.09°              
 The 26.5° error is the pair of cubes directly behind each other described above; apart from it the
 worst answer was 1.0°. Few room pictures at FOV 30 got an answer (3 of 21): at that narrow view the
 cubes are large, and most were cut off by the picture's edge or overlapped another.
+
+With cubes switched on, none of the 972 earlier screenshots got a different answer.
 
 ### Picture size
 

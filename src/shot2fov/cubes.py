@@ -23,7 +23,7 @@ from scipy.optimize import least_squares
 from .geometry import axes_in_camera, f_of, fov_of
 
 TARGET_HSV = (12, 35, 120, 80)  # hue from, hue to, minimum saturation, minimum value (OpenCV HSV)
-MIN_AREA = 120  # pixels; smaller blobs are too small to measure
+MIN_AREA = 400  # pixels at 720 lines; smaller blobs are too small to say much
 PX_SIGMA = 0.3  # floor for the position error of an edge point, pixels
 STRETCH = 6.0  # edge points closer than this (pixels) share their error (aliasing, texture)
 
@@ -64,6 +64,7 @@ def find_blobs(image, mask=None, hsv=TARGET_HSV, min_area=MIN_AREA):
         bad |= cv2.dilate((~mask).astype(np.uint8), np.ones((7, 7), np.uint8))
     out = []
     centre = np.array([(w - 1) / 2, (h - 1) / 2])
+    min_area = min_area * (h / 720) ** 2
     for i in range(1, n):
         x0, y0, bw, bh, area = stats[i]
         if area < min_area:
@@ -71,13 +72,32 @@ def find_blobs(image, mask=None, hsv=TARGET_HSV, min_area=MIN_AREA):
         m = lab == i
         if bad[y0:y0 + bh, x0:x0 + bw][m[y0:y0 + bh, x0:x0 + bw]].any():
             continue
-        # a cube's outline is convex; a blob that is far from it is two cubes or a cube behind something
+        # A cube's outline is a convex polygon of four to six corners and not much longer than wide.
+        # Testing that first keeps the fit away from book spines, plank grain and flowers, which can
+        # have the target colour and cost a minute of fitting each.
         cnt, _ = cv2.findContours(m[y0:y0 + bh, x0:x0 + bw].astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
-        hull = cv2.convexHull(max(cnt, key=cv2.contourArea))
-        if area < 0.85 * cv2.contourArea(hull):
+        c = max(cnt, key=cv2.contourArea)
+        hull = cv2.convexHull(c)
+        if area < 0.9 * cv2.contourArea(hull):
+            continue
+        corners = len(cv2.approxPolyDP(hull, 0.03 * cv2.arcLength(hull, True), True))
+        (_, _), (rw, rh), _ = cv2.minAreaRect(c)
+        if not 4 <= corners <= 6 or max(rw, rh) > 3.0 * max(min(rw, rh), 1):
             continue
         out.append(Blob(m, (int(x0), int(y0), int(x0 + bw), int(y0 + bh)), int(area), cent[i] - centre))
     return out
+
+
+def _sample(img, x, y, border=cv2.BORDER_CONSTANT):
+    """Bilinear samples of img at points (x, y). The points are laid out 512 to a row: OpenCV's remap
+    takes no map wider than 32767."""
+    n = len(x)
+    rows = -(-n // 512) or 1
+    mx = np.zeros(rows * 512, np.float32)
+    my = np.zeros(rows * 512, np.float32)
+    mx[:n], my[:n] = x, y
+    out = cv2.remap(img, mx.reshape(rows, 512), my.reshape(rows, 512), cv2.INTER_LINEAR, borderMode=border)
+    return out.ravel()[:n]
 
 
 def edge_points(image, blob, pad=6):
@@ -108,7 +128,7 @@ def edge_points(image, blob, pad=6):
     nx, ny = gx[ys, xs] / mag[ys, xs], gy[ys, xs] / mag[ys, xs]
 
     def at(dx, dy):
-        return cv2.remap(mag, (xs + dx).astype(np.float32)[None], (ys + dy).astype(np.float32)[None], cv2.INTER_LINEAR)[0]
+        return _sample(mag, xs + dx, ys + dy)
 
     m0, mp, mm = mag[ys, xs], at(nx, ny), at(-nx, -ny)
     peak = (m0 >= mp) & (m0 > mm)
@@ -222,8 +242,7 @@ def _chamfer(params, blobs, cap=15.0, per_edge=16):
             a, b = segs[e]
             q = a[None] + t[:, None] * (b - a)[None] - blob.dist_origin
             inside = (q[:, 0] >= 0) & (q[:, 0] <= ww - 1) & (q[:, 1] >= 0) & (q[:, 1] <= hh - 1)
-            d = cv2.remap(blob.dist, q[:, 0].astype(np.float32)[None], q[:, 1].astype(np.float32)[None],
-                          cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)[0]
+            d = _sample(blob.dist, q[:, 0], q[:, 1], cv2.BORDER_REPLICATE)
             out.append(np.where(inside, np.minimum(d, cap), cap))
         pts = blob.points[blob.sample]
         best = np.full(len(pts), cap)
@@ -376,6 +395,7 @@ def _fit(image, blobs, h, starts=None, fov_range=(20.0, 140.0), nstarts=12, know
     return best
 
 
+MAX_CUBES = 4  # the largest this many blobs are used
 BLOB_SCORE = 0.4  # a blob whose edge points are further off than this (pixels squared) is not one whole cube
 EDGE_SIGMA = 0.3  # pixels: how far a whole edge can be off, from the pixel grid (see covariance)
 
@@ -435,7 +455,7 @@ def estimate(image, mask=None, fov_range=(20.0, 140.0), hsv=TARGET_HSV):
     blobs = find_blobs(image, mask, hsv)
     if not blobs:
         return None
-    blobs = sorted(blobs, key=lambda b: -b.area)[:6]
+    blobs = sorted(blobs, key=lambda b: -b.area)[:MAX_CUBES]
     while True:
         best = fit(image, blobs, h, fov_range=fov_range)
         if best is None:
