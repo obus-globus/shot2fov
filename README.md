@@ -100,6 +100,8 @@ angles, rooms, buildings, terrain and single cubes.
 - **Picture size:** made no difference, from 854×480 to 1920×1080.
 - **Minecraft versions:** 1.8.9, 1.12.2, 1.20.1, 1.21.11 and 26.4 all work the same: 0.011° to 0.021°
   typically on standing screenshots, and 0.028° while walking and sprinting with view bobbing on.
+- **A real YouTube video** (Bedwars from 2015, 1080p): 43 of 80 frames got an answer, walking at
+  70 and sprinting at 80.5, combined into setting 70 with every sprinting frame recognised.
 
 The full numbers, and how they were measured, are in [docs/accuracy.md](docs/accuracy.md).
 
@@ -138,15 +140,16 @@ The details are in [docs/how-it-works.md](docs/how-it-works.md).
 ## What it can't do
 
 - Views straight along the blocks with no whole cube in sight.
-- Third-person view, mods that roll the camera, and screenshots that were cropped or resized
-  afterwards: it assumes the middle of the picture is where you're looking.
+- Third-person view, mods that tilt the camera by more than a few degrees, and screenshots that were
+  cropped or resized afterwards: it assumes the middle of the picture is where you're looking.
 - Two cubes exactly behind each other look like one cube at a different FOV. It can't tell, and it
   will be confidently wrong.
 - Cubes turned at an angle (a block on a rotated armor stand, say) don't fit the model.
-- Only tested on vanilla Minecraft (1.8.9 to 26.4); no shaders, no resource packs, no modded or
-  plugin servers. Things that change the player's speed beyond the listed effects (armour with
-  speed attributes, server plugins) change the FOV by factors the tool doesn't know; combined
-  frames then get odd answers.
+- Only tested on vanilla Minecraft (1.8.9 to 26.4); no shaders, no resource packs.
+- FOV changes it doesn't know about. In current versions the FOV follows your movement speed, so
+  armour or server plugins that change it change the FOV too, and the "FOV Effects" slider scales
+  the sprinting and Speed factors down. Each frame is still measured right, but the combined
+  setting of such a video can be wrong: look at the frames (`--verbose`) when it seems odd.
 
 ## All options
 
@@ -162,8 +165,9 @@ shot2fov PICTURE_OR_VIDEO [...] [--combine] [--frames 20] [--workers 4] [--verbo
 - `--verbose` prints every frame of a video, not just the combined answer.
 - `--workers` sets how many pictures are measured at once.
 
-From Python: `shot2fov.estimate(image, mask)` gives one picture's answer, and
-`shot2fov.probability.combine(answers)` combines several.
+From Python: `shot2fov.estimate(image, mask)` gives one picture's answer,
+`shot2fov.probability.combine(answers)` combines several with one effect, and
+`shot2fov.probability.combine_frames(answers)` lets the effect change from picture to picture.
 
 ## The files
 
@@ -174,6 +178,7 @@ From Python: `shot2fov.estimate(image, mask)` gives one picture's answer, and
   game at a given FOV, `build_scene.txt` builds the test scene, `capture_shots.py` and
   `capture_cubes.py` take the screenshots, `record_video.sh` and `drive_camera.py` record video while
   turning the camera. They drive the game with xdotool; set `SHOT2FOV_GAME_DIR` if the game folder
-  isn't `~/.minecraft`.
+  isn't `~/.minecraft`. `capture_versions.py` does the same in any Minecraft version through a local
+  server of that version, and `plot_video.py` draws a video's frames over time (from `--json`).
 - `docs/`: [how it works](docs/how-it-works.md) and [how accurate it is](docs/accuracy.md); the pictures
   are made by `tools/make_figures.py` from the test screenshots.

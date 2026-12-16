@@ -109,5 +109,11 @@ in six.
   test picture: 56.5° for a true 30°, with a narrow range). A cube must also be lined up with the
   world's axes; a block on a turned armor stand is not. A cube seen square-on, with only its front
   face, says nothing.
-- **Third-person views, a camera with roll** (a mod, a replay) and pictures that were cropped: the
-  method takes the middle of the picture as the optical axis.
+- **Third-person views, a camera rolled by more than 3°** (a mod, a replay) and pictures that were
+  cropped: the method takes the middle of the picture as the optical axis.
+- **FOV changes the effect list does not know.** In current versions the FOV follows the player's
+  movement speed attribute, so armour or server plugins that change it change the FOV by their own
+  factor, and the "FOV Effects" slider scales every effect's factor towards 1. Single pictures are
+  measured right; combined pictures then get a setting and effects that explain them badly. On two
+  videos with such frames, two clusters (86 and 90, 80 and 82) were measured cleanly and combined
+  into a setting that fits neither.
