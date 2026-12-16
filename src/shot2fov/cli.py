@@ -4,8 +4,9 @@ usage: shot2fov PICTURE_OR_VIDEO [...] [--combine] [--frames 20] [--workers 4] [
                 [--mask x0,y0,x1,y1] [--cube-colour h0,h1,s,v] [--no-cubes] [--json] [--debug OUT.png]
 
 Every picture gets the most likely effective FOV, a 95 % interval and the most likely settings.
-A video is sampled at --frames frames, which are combined (one player, one FOV). --combine also
-combines all pictures given.
+A video is sampled at --frames frames, which are combined: one player and one FOV setting, while the
+effect (sprinting, flying, Speed, Slowness) may change from frame to frame. --combine does the same
+for all pictures given.
 """
 
 import argparse
@@ -19,7 +20,7 @@ import numpy as np
 
 from .estimate import Lines, estimate, measure
 from .geometry import f_of
-from .probability import combine, describe_settings
+from .probability import combine, combine_frames, describe_settings
 
 VIDEO = {".mp4", ".mkv", ".webm", ".mov", ".avi", ".flv", ".m4v", ".ts"}
 
@@ -161,12 +162,19 @@ def main(argv=None):
         members = [res for g, (res, _) in zip(groups, done) if g == group]
         if len(members) < 2:
             continue
-        c = combine(members)
-        combined.append({"group": group, **_summary(c)})
+        fr = combine_frames(members)
+        b = fr.base
+        combined.append({"group": group, "pictures": fr.pictures, "pictures_with_an_answer": fr.used,
+                         "settings": [{"setting": s, "probability": round(w, 4)} for w, s in fr.settings[:8]],
+                         "effects": fr.effects, "setting_measured": round(b.fov, 3), "setting_low95": round(b.low, 3),
+                         "setting_high95": round(b.high, 3)})
         if not a.json:
-            print(f"{group}, {c.pictures} pictures combined ({c.used} with an answer): effective vertical FOV {c.fov:.2f} "
-                  f"(95 %: {c.low:.2f} to {c.high:.2f})")
-            print(f"  most likely settings: {describe_settings(c)}")
+            w, s = fr.settings[0]
+            others = ", ".join(f"{s2} {w2:.0%}" for w2, s2 in fr.settings[1:4] if w2 >= 0.01)
+            effects = ", ".join(f"{name} in {n}" for name, n in sorted(fr.effects.items(), key=lambda t: -t[1]))
+            print(f"{group}, {fr.pictures} pictures combined ({fr.used} with an answer): FOV setting {s} ({w:.0%})"
+                  + (f", then {others}" if others else ""))
+            print(f"  measured as {b.fov:.2f} (95 %: {b.low:.2f} to {b.high:.2f}); effects: {effects or 'none told'}")
     if a.json:
         print(json.dumps({"pictures": out, "combined": combined}, indent=2))
 

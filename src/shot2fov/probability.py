@@ -100,3 +100,45 @@ def describe_settings(c, top=4, floor=0.01):
             break
         out.append(f"{s} {'(no effect)' if name == 'no effect' else 'with ' + name} {w:.0%}")
     return ", ".join(out)
+
+
+@dataclass
+class Frames:
+    """Several pictures of one player whose effect may change between them (sprinting, flying)."""
+    pictures: int
+    used: int
+    settings: list  # (probability, setting), most likely first
+    effects: dict  # effect name -> pictures put down to it, at the most likely setting
+    base: Combined  # the pictures' answers divided by their effect's factor, combined: the setting as measured
+
+
+def combine_frames(results, grid=GRID):
+    """Combine pictures of one player when the effect may differ between them: the FOV setting is
+    shared, each picture has its own effect (with the prior in EFFECTS). A video of someone who
+    sprints now and then would otherwise show two FOVs, and combining them as one would leave out
+    whichever is rarer."""
+    from types import SimpleNamespace
+
+    answered = [r for r in results if r is not None and np.isfinite(r.fov)]
+    lls = [log_likelihood(r.fov, r.fov_low, r.fov_high, r.determined, grid) for r in answered]
+    logp = np.zeros(len(SETTINGS))
+    per = np.zeros((len(answered), len(EFFECTS), len(SETTINGS)))
+    for i, ll in enumerate(lls):
+        for j, (_, factor, prior) in enumerate(EFFECTS):
+            eff = SETTINGS * factor
+            per[i, j] = np.where((eff >= grid[0]) & (eff <= grid[-1]), np.interp(eff, grid, ll), -50.0) + np.log(prior)
+        m = per[i].max(0)
+        logp += m + np.log(np.exp(per[i] - m).sum(0))
+    p = np.exp(logp - logp.max())
+    p /= p.sum()
+    order = np.argsort(-p)
+    best = order[0]
+    which = per[:, :, best].argmax(1) if answered else np.zeros(0, int)
+    effects = {}
+    for r, j in zip(answered, which):
+        if r.determined:  # a picture that pins nothing down cannot tell an effect either
+            effects[EFFECTS[j][0]] = effects.get(EFFECTS[j][0], 0) + 1
+    scaled = [SimpleNamespace(fov=r.fov / EFFECTS[j][1], fov_low=r.fov_low / EFFECTS[j][1], fov_high=r.fov_high / EFFECTS[j][1],
+                              determined=r.determined) for r, j in zip(answered, which)]
+    return Frames(len(results), len(answered), [(float(p[k]), int(SETTINGS[k])) for k in order], effects,
+                  combine(scaled, grid))

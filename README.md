@@ -7,6 +7,10 @@ no logs, no metadata: it works it out from the picture itself.
 $ uv run shot2fov screenshot.png
 screenshot.png: effective vertical FOV 90.01 (95 %: 89.95 to 90.07), from 234 lines; yaw 65.0 mod 90, pitch +12.0
   most likely settings: 90 (no effect) 85%, 75 with Speed II 14%
+
+$ uv run shot2fov gameplay.mp4
+gameplay.mp4, 20 pictures combined (20 with an answer): FOV setting 70 (100%)
+  measured as 70.01 (95 %: 69.86 to 70.16); effects: no effect in 14
 ```
 
 ![What it measured: block edges coloured by direction](docs/example-debug.jpg)
@@ -46,6 +50,21 @@ most players have no effect most of the time tips it towards "90".
 
 **"from 180 lines" / "from 1 cube(s)".** What the answer rests on (see below).
 
+## Sprinting, Speed and the rest
+
+Your FOV setting isn't what ends up on screen while you sprint (×1.15), fly or have Speed I (×1.1),
+Speed II (×1.2), Speed II and sprint (×1.41), or Slowness (×0.925, ×0.85). One screenshot only shows
+the result, so the tool lists every setting-and-effect pair that fits, with its probability. It
+measured these factors to the third decimal on test screenshots, so a pair that is a whole degree
+off is ruled out; pairs that land on the same value can't be told apart.
+
+Videos and `--combine` go one step further: the FOV setting is taken to be the same in every
+picture, but the effect may change from one to the next. A clip where you sprint now and then still
+gives one setting, and the output tells you how many frames looked like which effect
+("effects: no effect in 7, sprinting in 8"). In a test with walking and sprinting screenshots mixed,
+it found setting 70 with every sprinting frame recognised as such. Frames caught while the FOV is
+changing (the game eases into a sprint over a few ticks) fit no effect well and count for little.
+
 ## Getting a good answer
 
 - **Don't look straight at a wall, or straight up or down.** Turned a few degrees, almost every
@@ -81,17 +100,35 @@ The full numbers, and how they were measured, are in [docs/accuracy.md](docs/acc
 
 ## How it works, in short
 
-Minecraft is made of blocks that all line up with three directions. In a picture, the edges along
-each direction meet in a vanishing point, and where those three points lie depends only on which way
-you're looking and on your FOV. shot2fov measures the edges very precisely (to a fraction of a
-pixel, joining the pieces of each block row into one long line), and finds the FOV that makes them
-all point where they should.
+**Edges point at vanishing points.** Minecraft is made of blocks that all line up with three
+directions. In a picture, the edges along each direction meet in one point, and where the three
+points lie depends only on which way you're looking and on your FOV.
 
-A cube adds something different: it's as deep as it is wide, so how much its far edge shrinks tells
-you the FOV directly, even from straight ahead.
+![Measured edges carried on to their three vanishing points](docs/images/vanishing-points.png)
 
-Every answer is really a probability, which is what makes combining many video frames work. The
-details are in [docs/how-it-works.md](docs/how-it-works.md).
+**Try every FOV.** For each FOV the tool finds the camera angle that makes the most edges point
+where they should. At the right FOV nearly all of them do; looking straight along the blocks, every
+FOV fits equally well, and the tool says so instead of guessing.
+
+![How much of the edges fit, for every FOV](docs/images/fov-profile.png)
+
+**Measure precisely.** Each edge is located between the pixels, and the pieces of one block row,
+found separately, are joined into one long line. A long line fixes its direction far better than a
+short one.
+
+![A brick row in pieces, joined, and a close-up of the edge points](docs/images/edge-measurement.png)
+
+**Or use a cube.** A cube is as deep as it is wide, so how much its far edge shrinks gives the FOV
+directly, even looking straight at it.
+
+![A cube seen straight on, with its near and far edge measured](docs/images/cube.png)
+
+**Probabilities, combined.** Every answer is a probability over the FOV. Frames of a video multiply
+their probabilities, so many vague frames add up to a sharp answer.
+
+![Twelve frames of a 1 Mbit/s video and their combined answer](docs/images/combining.png)
+
+The details are in [docs/how-it-works.md](docs/how-it-works.md).
 
 ## What it can't do
 
@@ -130,4 +167,5 @@ From Python: `shot2fov.estimate(image, mask)` gives one picture's answer, and
   `capture_cubes.py` take the screenshots, `record_video.sh` and `drive_camera.py` record video while
   turning the camera. They drive the game with xdotool; set `SHOT2FOV_GAME_DIR` if the game folder
   isn't `~/.minecraft`.
-- `docs/`: [how it works](docs/how-it-works.md) and [how accurate it is](docs/accuracy.md).
+- `docs/`: [how it works](docs/how-it-works.md) and [how accurate it is](docs/accuracy.md); the pictures
+  are made by `tools/make_figures.py` from the test screenshots.

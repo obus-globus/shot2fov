@@ -63,6 +63,23 @@ Speed, on one core of a shared machine: about 3 seconds for a screenshot without
 machine was quiet; with cubes, 4 to 15 seconds were measured while it was busy (more cubes, more
 time).
 
+## Probabilities and combining
+
+Every answer becomes a likelihood over the effective FOV: a split normal whose two sides come from
+the range above, mixed with 1 % spread evenly over 20 to 140 for answers that are far off (two cubes
+behind each other, say). One picture is reported as the most likely value and the interval holding
+95 % of it, and as setting-and-effect pairs: whole settings from 30 to 110 times each effect's factor,
+with "no effect" given half the prior and the six effects a twelfth each.
+
+Several pictures of one player (a video, or `--combine`) share the setting but not necessarily the
+effect. For every setting the likelihood of each picture is summed over the effects (weighted by the
+prior) and these sums are multiplied across pictures; the best setting then tells which effect each
+picture most likely had. The pictures' answers divided by their effect's factor are combined into
+"measured as": their likelihoods multiplied, then widened by a fifth of one picture's standard error,
+the part of the error that frames of one video share (the same scene, the same encoder). Without that
+widening, 40 frames of a 1 Mbit/s video gave 95 % intervals that missed the truth for one recording
+in six.
+
 ## What it cannot tell
 
 
