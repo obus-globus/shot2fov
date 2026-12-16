@@ -138,7 +138,7 @@ def edge_points(image, blob, pad=6):
     pts = np.stack([xs[k] + x0 + off[k] * nx[k], ys[k] + y0 + off[k] * ny[k]], 1)
     blob.points = pts - np.array([(w - 1) / 2, (h - 1) / 2])
     blob.normals = np.stack([nx[k], ny[k]], 1)
-    blob.weights = m0[k] / m0[k].max()
+    blob.weights = m0[k] / m0[k].max() if k.any() else m0[k]
     # distance to the nearest strong edge point, for the first, coarse stage of the fit
     strong = blob.weights > 0.25
     em = np.full((y1 - y0, x1 - x0), 255, np.uint8)
@@ -396,6 +396,7 @@ def _fit(image, blobs, h, starts=None, fov_range=(20.0, 140.0), nstarts=12, know
 
 
 MAX_CUBES = 4  # the largest this many blobs are used
+MIN_POINTS = 20  # edge points a blob needs to be fitted
 BLOB_SCORE = 0.4  # a blob whose edge points are further off than this (pixels squared) is not one whole cube
 EDGE_SIGMA = 0.3  # pixels: how far a whole edge can be off, from the pixel grid (see covariance)
 
@@ -456,6 +457,11 @@ def estimate(image, mask=None, fov_range=(20.0, 140.0), hsv=TARGET_HSV):
     if not blobs:
         return None
     blobs = sorted(blobs, key=lambda b: -b.area)[:MAX_CUBES]
+    for b in blobs:
+        edge_points(image, b)
+    blobs = [b for b in blobs if len(b.points) >= MIN_POINTS]  # a flat patch of the colour has no outline
+    if not blobs:
+        return None
     while True:
         best = fit(image, blobs, h, fov_range=fov_range)
         if best is None:

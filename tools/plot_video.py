@@ -23,6 +23,8 @@ def main():
     ap.add_argument("--reference", type=int, help="draw this setting and its sprinting FOV instead of the combined answer")
     ap.add_argument("--title", help="title instead of the combined answer")
     ap.add_argument("--plain", action="store_true", help="colour frames by determined or not, not by effect")
+    ap.add_argument("--levels", help="draw these FOVs as reference lines (comma-separated) instead of setting and sprinting")
+    ap.add_argument("--ylim", help="y range, lo,hi")
     a = ap.parse_args()
     d = json.load(open(a.result))
     comb = d["combined"][0]
@@ -36,7 +38,9 @@ def main():
             elif start is not None:
                 ax.axvspan(start + a.offset, t + a.offset, color=ORANGE, alpha=0.10, lw=0)
                 start = None
-    for level, label in ((setting, f"setting {setting}"), (setting * 1.15, f"{setting} x 1.15 (sprinting)")):
+    levels = ([(float(v), f"{float(v):g}") for v in a.levels.split(",")] if a.levels else
+              [(setting, f"setting {setting}"), (setting * 1.15, f"{setting} x 1.15 (sprinting)")])
+    for level, label in levels:
         ax.axhline(level, color=INK, lw=0.8, ls=(0, (4, 3)), alpha=0.6)
         ax.text(0.2, level + 0.25, label, color=INK, fontsize=8, alpha=0.8)
     groups = {"no effect": (BLUE, "no effect"), "sprinting": (ORANGE, "sprinting"), None: (GREY, "not determined")}
@@ -56,7 +60,7 @@ def main():
                     capsize=0, label=f"{label} ({len(pts)})", zorder=3)
     lo = min(p["fov_low"] for p in d["pictures"] if "fov" in p)
     hi = max(p["fov_high"] for p in d["pictures"] if "fov" in p)
-    ax.set_ylim(max(lo, setting - 6) - 0.5, min(hi, setting * 1.15 + 6) + 0.5)
+    ax.set_ylim(*(map(float, a.ylim.split(",")) if a.ylim else (max(lo, setting - 6) - 0.5, min(hi, setting * 1.15 + 6) + 0.5)))
     ax.set_xlabel("time in the video (s)")
     ax.set_ylabel("effective vertical FOV (degrees)")
     ax.set_title(a.title or f"Every frame measured on its own; all combined: FOV setting {setting} "
