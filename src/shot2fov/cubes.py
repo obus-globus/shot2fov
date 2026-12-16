@@ -1,0 +1,469 @@
+"""The FOV from whole cubes in the picture (aim-trainer targets, single blocks).
+
+A cube is as deep as it is wide. Seen with one side face showing, the far edge of that face is
+smaller than the near one by an amount that depends only on the focal length and on how far away
+the cube is, and the cube's apparent size says how far away it is. So one cube is enough, even when
+the camera looks straight along the world axes, where the directions of edges say nothing about the
+focal length.
+
+How: cubes are found by their colour (one connected blob each, whole and not cut off by the picture's
+edge or the mask). The edges in and around each blob are located to a fraction of a pixel. Then the
+camera's yaw, pitch and focal length (shared) and every cube's position (its own) are fitted so that
+the projected outline and face boundaries of the cubes lie on those edge points. The cube's size
+does not need to be known: size and distance cannot be told apart, so each cube is taken to have
+side 1 and its distance is measured in its own sides.
+"""
+
+from dataclasses import dataclass
+
+import cv2
+import numpy as np
+from scipy.optimize import least_squares
+
+from .geometry import axes_in_camera, f_of, fov_of
+
+TARGET_HSV = (12, 35, 120, 80)  # hue from, hue to, minimum saturation, minimum value (OpenCV HSV)
+MIN_AREA = 120  # pixels; smaller blobs are too small to measure
+PX_SIGMA = 0.3  # floor for the position error of an edge point, pixels
+STRETCH = 6.0  # edge points closer than this (pixels) share their error (aliasing, texture)
+
+_SIGNS = np.array([[sx, sy, sz] for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)], float)
+# the 12 edges as pairs of vertex indices, with the axis each runs along
+_EDGES = [(i, j, int(np.argmax(np.abs(_SIGNS[i] - _SIGNS[j])))) for i in range(8) for j in range(i + 1, 8)
+          if np.abs(_SIGNS[i] - _SIGNS[j]).sum() == 2]
+# the 6 faces: axis, side (+1/-1), and the edges around each
+_FACES = [(k, s) for k in range(3) for s in (-1, 1)]
+_FACE_EDGES = {(k, s): [e for e, (i, j, ax) in enumerate(_EDGES) if ax != k and _SIGNS[i][k] == s and _SIGNS[j][k] == s]
+               for k, s in _FACES}
+
+
+@dataclass
+class Blob:
+    mask: np.ndarray  # bool, picture size
+    box: tuple  # x0, y0, x1, y1 (end exclusive)
+    area: int
+    centre: np.ndarray  # pixels about the picture's centre
+    points: np.ndarray = None  # edge points, pixels about the picture's centre (n, 2)
+    normals: np.ndarray = None  # unit gradient direction at each point
+    weights: np.ndarray = None
+
+
+def find_blobs(image, mask=None, hsv=TARGET_HSV, min_area=MIN_AREA):
+    """Whole cubes of the target colour: connected blobs that touch neither the picture's border nor
+    the masked-out area."""
+    h, w = image.shape[:2]
+    c = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
+    h0, h1, s0, v0 = hsv
+    on = ((c[..., 0] >= h0) & (c[..., 0] <= h1) & (c[..., 1] >= s0) & (c[..., 2] >= v0)).astype(np.uint8)
+    on = cv2.morphologyEx(on, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
+    n, lab, stats, cent = cv2.connectedComponentsWithStats(on, connectivity=8)
+    bad = np.zeros((h, w), np.uint8)
+    bad[:3, :] = bad[-3:, :] = 1
+    bad[:, :3] = bad[:, -3:] = 1
+    if mask is not None:
+        bad |= cv2.dilate((~mask).astype(np.uint8), np.ones((7, 7), np.uint8))
+    out = []
+    centre = np.array([(w - 1) / 2, (h - 1) / 2])
+    for i in range(1, n):
+        x0, y0, bw, bh, area = stats[i]
+        if area < min_area:
+            continue
+        m = lab == i
+        if bad[y0:y0 + bh, x0:x0 + bw][m[y0:y0 + bh, x0:x0 + bw]].any():
+            continue
+        # a cube's outline is convex; a blob that is far from it is two cubes or a cube behind something
+        cnt, _ = cv2.findContours(m[y0:y0 + bh, x0:x0 + bw].astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+        hull = cv2.convexHull(max(cnt, key=cv2.contourArea))
+        if area < 0.85 * cv2.contourArea(hull):
+            continue
+        out.append(Blob(m, (int(x0), int(y0), int(x0 + bw), int(y0 + bh)), int(area), cent[i] - centre))
+    return out
+
+
+def edge_points(image, blob, pad=6):
+    """Edge points in and around a blob, located to a fraction of a pixel: the maxima of the gradient
+    of a brightness-plus-yellowness image across each edge."""
+    h, w = image.shape[:2]
+    x0, y0, x1, y1 = blob.box
+    x0, y0, x1, y1 = max(0, x0 - pad - 3), max(0, y0 - pad - 3), min(w, x1 + pad + 3), min(h, y1 + pad + 3)
+    lab = cv2.cvtColor(image[y0:y1, x0:x1], cv2.COLOR_BGR2LAB).astype(np.float32)
+    # Colour gradient (Di Zenzo): brightness and the two colour channels together, so that an edge
+    # where the picture gets darker but more yellow does not cancel out, as it does in any single
+    # combination of the channels (the shaded side of a yellow cube against the sky).
+    gxx = gyy = gxy = 0.0
+    for ch, wgt in ((0, 1.0), (1, 2.0), (2, 2.0)):
+        e = cv2.GaussianBlur(lab[..., ch], (0, 0), 0.8)
+        cx = cv2.Sobel(e, cv2.CV_32F, 1, 0, ksize=3) / 8 * wgt
+        cy = cv2.Sobel(e, cv2.CV_32F, 0, 1, ksize=3) / 8 * wgt
+        gxx, gyy, gxy = gxx + cx * cx, gyy + cy * cy, gxy + cx * cy
+    theta = 0.5 * np.arctan2(2 * gxy, gxx - gyy)
+    lam = 0.5 * (gxx + gyy + np.sqrt((gxx - gyy) ** 2 + 4 * gxy ** 2))
+    gx, gy = np.sqrt(lam) * np.cos(theta), np.sqrt(lam) * np.sin(theta)
+    mag = np.hypot(gx, gy)
+    near = cv2.dilate(blob.mask[y0:y1, x0:x1].astype(np.uint8), np.ones((2 * pad + 1, 2 * pad + 1), np.uint8)) > 0
+    near[:2, :] = near[-2:, :] = False
+    near[:, :2] = near[:, -2:] = False
+    thr = max(4.0, 0.15 * np.percentile(mag[near], 99))
+    ys, xs = np.nonzero(near & (mag > thr))
+    nx, ny = gx[ys, xs] / mag[ys, xs], gy[ys, xs] / mag[ys, xs]
+
+    def at(dx, dy):
+        return cv2.remap(mag, (xs + dx).astype(np.float32)[None], (ys + dy).astype(np.float32)[None], cv2.INTER_LINEAR)[0]
+
+    m0, mp, mm = mag[ys, xs], at(nx, ny), at(-nx, -ny)
+    peak = (m0 >= mp) & (m0 > mm)
+    den = mp - 2 * m0 + mm
+    off = np.divide(0.5 * (mm - mp), den, out=np.zeros_like(den), where=den < -1e-6).clip(-0.5, 0.5)
+    k = peak
+    pts = np.stack([xs[k] + x0 + off[k] * nx[k], ys[k] + y0 + off[k] * ny[k]], 1)
+    blob.points = pts - np.array([(w - 1) / 2, (h - 1) / 2])
+    blob.normals = np.stack([nx[k], ny[k]], 1)
+    blob.weights = m0[k] / m0[k].max()
+    # distance to the nearest strong edge point, for the first, coarse stage of the fit
+    strong = blob.weights > 0.25
+    em = np.full((y1 - y0, x1 - x0), 255, np.uint8)
+    q = np.round(pts[strong] - [x0, y0]).astype(int)
+    em[q[:, 1].clip(0, y1 - y0 - 1), q[:, 0].clip(0, x1 - x0 - 1)] = 0
+    blob.dist = cv2.distanceTransform(em, cv2.DIST_L2, 3)
+    blob.dist_origin = np.array([x0 - (w - 1) / 2, y0 - (h - 1) / 2])
+    rng = np.random.default_rng(0)
+    blob.sample = rng.choice(np.flatnonzero(strong), size=min(300, int(strong.sum())), replace=False)
+    return blob
+
+
+def _cube(c, A):
+    """Projected vertices (8, 2) before dividing by depth, depths, and the visible faces of a cube
+    with side 1 centred at c (camera coordinates), axes A (rows: world axes in the camera frame)."""
+    v = c[None] + 0.5 * _SIGNS @ A
+    vis = [(k, s) for k, s in _FACES if np.dot(s * A[k], c + 0.5 * s * A[k]) < 0]
+    return v, vis
+
+
+def project(params, ncubes):
+    """For every cube: all 12 edges as (a, b) pixel pairs (None if the cube is not in front of the
+    camera) and the ids of the visible ones, from the parameter vector
+    [yaw, pitch, log f, (px, py, log z) per cube]."""
+    yaw, pitch, lf = params[:3]
+    f = np.exp(lf)
+    A = axes_in_camera(yaw, pitch)
+    out = []
+    for i in range(ncubes):
+        px, py, lz = params[3 + 3 * i: 6 + 3 * i]
+        z = np.exp(lz)
+        c = np.array([px * z / f, py * z / f, z])
+        v, vis = _cube(c, A)
+        if (v[:, 2] < 0.05).any():
+            out.append((None, set()))
+            continue
+        p = f * v[:, :2] / v[:, 2:]
+        out.append(([(p[i0], p[j0]) for i0, j0, _ in _EDGES], {e for face in vis for e in _FACE_EDGES[face]}))
+    return out
+
+
+def _associate(blob, proj, reach):
+    """For each edge point the visible edge it belongs to (edge id 0-11) or -1: the nearest one
+    within REACH pixels that runs across the point's gradient."""
+    segs, visible = proj
+    idx = np.full(len(blob.points), -1)
+    if segs is None:
+        return idx
+    best = np.full(len(blob.points), np.inf)
+    for e in visible:
+        a, b = segs[e]
+        d = b - a
+        L = np.hypot(*d)
+        if L < 1e-6:
+            continue
+        u = d / L
+        n = np.array([-u[1], u[0]])
+        rel = blob.points - a
+        t = rel @ u
+        across = np.abs(rel @ n)
+        along_out = np.maximum(np.maximum(-t, t - L), 0)
+        dist = np.hypot(across, along_out)
+        ok = (np.abs(blob.normals @ n) > np.cos(np.radians(30))) & (dist < reach) & (dist < best)
+        best[ok], idx[ok] = dist[ok], e
+    return idx
+
+
+def _residuals(params, blobs, assoc):
+    res = []
+    for blob, (segs, _), idx in zip(blobs, project(params, len(blobs)), assoc):
+        k_all = idx >= 0
+        if segs is None:
+            res.append(np.full(int(k_all.sum()), 50.0))
+            continue
+        r = np.zeros(len(blob.points))
+        for e in np.unique(idx[k_all]):
+            a, b = segs[e]
+            d = b - a
+            n = np.array([-d[1], d[0]]) / max(np.hypot(*d), 1e-9)
+            k = idx == e
+            r[k] = (blob.points[k] - a) @ n
+        res.append((r * np.sqrt(blob.weights) / PX_SIGMA)[k_all])
+    return np.concatenate(res) if res else np.zeros(0)
+
+
+def _chamfer(params, blobs, cap=15.0, per_edge=16):
+    """Residuals of the coarse stage: distances from points along every visible predicted edge to
+    the nearest edge point, and from a sample of the edge points to the nearest visible predicted
+    edge, both capped. Wide basin, so it works from a rough start."""
+    out = []
+    t = (np.arange(per_edge) + 0.5) / per_edge
+    for blob, (segs, vis) in zip(blobs, project(params, len(blobs))):
+        if segs is None:
+            out.append(np.full(12 * per_edge + len(blob.sample), cap))
+            continue
+        hh, ww = blob.dist.shape
+        for e in range(12):
+            if e not in vis:
+                out.append(np.zeros(per_edge))
+                continue
+            a, b = segs[e]
+            q = a[None] + t[:, None] * (b - a)[None] - blob.dist_origin
+            inside = (q[:, 0] >= 0) & (q[:, 0] <= ww - 1) & (q[:, 1] >= 0) & (q[:, 1] <= hh - 1)
+            d = cv2.remap(blob.dist, q[:, 0].astype(np.float32)[None], q[:, 1].astype(np.float32)[None],
+                          cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)[0]
+            out.append(np.where(inside, np.minimum(d, cap), cap))
+        pts = blob.points[blob.sample]
+        best = np.full(len(pts), cap)
+        for e in vis:
+            a, b = segs[e]
+            d = b - a
+            L = max(np.hypot(*d), 1e-9)
+            u = d / L
+            rel = pts - a
+            tt = (rel @ u).clip(0, L)
+            best = np.minimum(best, np.hypot(*(rel - tt[:, None] * u).T))
+        out.append(best)
+    return np.concatenate(out)
+
+
+def _start(blob, yaw, pitch, f):
+    """Position of a cube whose outline has the blob's centroid and area."""
+    A = axes_in_camera(yaw, pitch)
+    px, py, z = blob.centre[0], blob.centre[1], 10.0
+    for _ in range(3):
+        c = np.array([px * z / f, py * z / f, z])
+        v, _ = _cube(c, A)
+        if (v[:, 2] < 0.05).any():
+            break
+        hull = cv2.convexHull((f * v[:, :2] / v[:, 2:]).astype(np.float32))
+        mom = cv2.moments(hull)
+        if mom["m00"] <= 1e-6:
+            break
+        z *= np.sqrt(mom["m00"] / blob.area)
+        # the outline's centroid is off the centre's projection when a side face shows
+        px += blob.centre[0] - mom["m10"] / mom["m00"]
+        py += blob.centre[1] - mom["m01"] / mom["m00"]
+    return np.array([px, py, np.log(z)])
+
+
+def _iou(blob, params3, yaw, pitch, f, scale):
+    """Overlap of the predicted outline of a cube with its blob, on a reduced raster."""
+    A = axes_in_camera(yaw, pitch)
+    px, py, lz = params3
+    z = np.exp(lz)
+    v, _ = _cube(np.array([px * z / f, py * z / f, z]), A)
+    if (v[:, 2] < 0.05).any():
+        return 0.0
+    p = f * v[:, :2] / v[:, 2:]
+    x0, y0, x1, y1 = blob.box
+    h, w = blob.mask.shape
+    pad = max(x1 - x0, y1 - y0) // 2 + 2
+    origin = np.array([x0 - pad - (w - 1) / 2, y0 - pad - (h - 1) / 2])
+    if getattr(blob, "_scale", None) != scale:
+        big = np.zeros((y1 - y0 + 2 * pad, x1 - x0 + 2 * pad), np.uint8)
+        big[pad:pad + y1 - y0, pad:pad + x1 - x0] = blob.mask[y0:y1, x0:x1]
+        blob._small = cv2.resize(big, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA) > 0
+        blob._scale = scale
+    pred = np.zeros(blob._small.shape, np.uint8)
+    q = np.round((cv2.convexHull(p.astype(np.float32))[:, 0] - origin) * scale * 16).astype(np.int32)
+    cv2.fillConvexPoly(pred, q, 1, lineType=cv2.LINE_8, shift=4)
+    pred = pred > 0
+    return (pred & blob._small).sum() / max((pred | blob._small).sum(), 1)
+
+
+def _score(x, blobs, cap=3.0):
+    """Mean squared distance (pixels) of all edge points to the nearest visible edge of the fitted
+    cubes, each capped at CAP; the same yardstick for every candidate solution."""
+    tot, n = 0.0, 0
+    for blob, pr in zip(blobs, project(x, len(blobs))):
+        idx = _associate(blob, pr, cap)
+        d = np.full(len(blob.points), cap)
+        segs = pr[0]
+        if segs is not None:
+            for e in np.unique(idx[idx >= 0]):
+                a, b = segs[e]
+                dd = b - a
+                nn = np.array([-dd[1], dd[0]]) / max(np.hypot(*dd), 1e-9)
+                k = idx == e
+                d[k] = np.abs((blob.points[k] - a) @ nn)
+        tot += float((blob.weights * np.minimum(d, cap) ** 2).sum())
+        n += float(blob.weights.sum())
+    return tot / max(n, 1e-9)
+
+
+def fit(image, blobs, h, starts=None, fov_range=(20.0, 140.0), lead=2, nstarts=12):
+    """With more than LEAD cubes, the search runs on the LEAD largest, and all of them are then fitted
+    from the best solution found; that is several times faster and the largest cubes say the most."""
+    if starts is None and len(blobs) > lead:
+        first = _fit(image, blobs[:lead], h, None, fov_range, nstarts)
+        if first is None:
+            return None
+        x = first[1].x
+        return _fit(image, blobs, h, [(x[0], x[1], fov_of(float(np.exp(x[2])), h))], fov_range, nstarts,
+                    known=x[3:])
+    return _fit(image, blobs, h, starts, fov_range, nstarts)
+
+
+def _fit(image, blobs, h, starts=None, fov_range=(20.0, 140.0), nstarts=12, known=None):
+    """Fit yaw, pitch, focal length and the cubes' positions. starts: optional list of (yaw, pitch,
+    fov) to start from; else a search over all of them by how well the cubes' outlines match the
+    blobs. Returns the best least_squares solution, its residuals and associations, or None."""
+    for b in blobs:
+        if b.points is None:
+            edge_points(image, b)
+    if starts is None:
+        cand = []
+        for fov in np.arange(fov_range[0] + 7.5, fov_range[1], 15.0):
+            f = f_of(fov, h)
+            for yaw in np.radians(np.arange(0, 90, 10.0)):
+                for pitch in np.radians(np.arange(-80, 81, 10.0)):
+                    sc = 0.0
+                    for b in blobs:
+                        scale = min(1.0, 40.0 / max(b.box[2] - b.box[0], b.box[3] - b.box[1]))
+                        sc += _iou(b, _start(b, yaw, pitch, f), yaw, pitch, f, scale)
+                    cand.append((sc, yaw, pitch, fov))
+        cand.sort(key=lambda t: -t[0])
+        starts, seen = [], []
+        for sc, yaw, pitch, fov in cand:
+            key = (round(yaw / 0.2), round(pitch / 0.2), round(fov / 20))
+            if key in seen:
+                continue
+            seen.append(key)
+            starts.append((yaw, pitch, fov))
+            if len(starts) == nstarts:
+                break
+    lim = np.log([f_of(fov_range[1], h), f_of(fov_range[0], h)])
+    best = None
+    for yaw, pitch, fov in starts:
+        f = f_of(fov, h)
+        pos = [_start(b, yaw, pitch, f) for b in blobs]
+        if known is not None:  # positions already fitted for the first cubes
+            pos[:len(known) // 3] = np.reshape(known, (-1, 3))
+        x = np.r_[yaw, pitch, np.log(f), np.concatenate(pos)]
+        lower = np.r_[-10, -np.pi / 2, lim[0] - 0.05, np.tile([-1e5, -1e5, -3.0], len(blobs))]
+        upper = np.r_[10, np.pi / 2, lim[1] + 0.05, np.tile([1e5, 1e5, 8.0], len(blobs))]
+        x = np.clip(x, lower + 1e-6, upper - 1e-6)
+        x = least_squares(_chamfer, x, args=(blobs,), loss="soft_l1", f_scale=2.0, bounds=(lower, upper),
+                          x_scale=np.r_[0.01, 0.01, 0.01, np.tile([1.0, 1.0, 0.01], len(blobs))], max_nfev=150).x
+        sol = None
+        for reach in (4.0, 3.0, 2.0, 2.0):
+            assoc = [_associate(b, pr, reach) for b, pr in zip(blobs, project(x, len(blobs)))]
+            if sum((a >= 0).sum() for a in assoc) < 8 * len(blobs):
+                sol = None
+                break
+            sol = least_squares(_residuals, x, args=(blobs, assoc), loss="soft_l1", f_scale=3.0,
+                                x_scale=np.r_[0.01, 0.01, 0.01, np.tile([1.0, 1.0, 0.01], len(blobs))],
+                                bounds=(lower, upper), max_nfev=200)
+            x = sol.x
+        if sol is None:
+            continue
+        sc = _score(x, blobs)
+        if best is None or sc < best[0]:
+            best = (sc, sol, assoc)
+    return best
+
+
+BLOB_SCORE = 0.4  # a blob whose edge points are further off than this (pixels squared) is not one whole cube
+EDGE_SIGMA = 0.3  # pixels: how far a whole edge can be off, from the pixel grid (see covariance)
+
+
+def covariance(sol, blobs, assoc):
+    """Covariance of the parameters. Two parts: the scatter of the edge points about the fit, with
+    neighbouring points counted as one per STRETCH pixels; and an error shared by all points of one
+    edge. Minecraft draws without antialiasing, so an edge that runs level or upright on screen lies
+    on a pixel boundary, up to half a pixel from where it really is, all along its length. Head-on
+    cubes are made of such edges, and their FOV comes from the difference of two sizes, which
+    magnifies it (half a pixel was 1.25 degrees on a cube 3 blocks away)."""
+    r, J = sol.fun, sol.jac
+    edge = np.concatenate([np.where(a >= 0, a + 12 * i, -1)[a >= 0] for i, a in enumerate(assoc)])
+    wts = np.concatenate([np.sqrt(b.weights[a >= 0]) / PX_SIGMA for b, a in zip(blobs, assoc)])
+    inl = np.abs(r) * PX_SIGMA < 1.5
+    if inl.sum() < J.shape[1] + 3:
+        return None
+    Ji, ri = J[inl], r[inl]
+    s2 = max(1.0, float(np.median(ri ** 2) / 0.4549))
+    A = Ji.T @ Ji
+    # a direction the points say nothing about (a cube seen square-on, one face only) must come out
+    # as a huge variance, not as whatever an inverse of a nearly singular matrix gives
+    try:
+        Ainv = np.linalg.inv(A + np.eye(len(A)) * 1e-10 * np.trace(A))
+    except np.linalg.LinAlgError:
+        return None
+    cov = Ainv * s2 * STRETCH
+    proj = project(sol.x, len(blobs))
+    G = np.zeros((J.shape[1], J.shape[1]))
+    for e in np.unique(edge[inl]):
+        k = inl & (edge == e)
+        g = Ji[k[inl]].T @ wts[k]
+        # an edge that crosses n pixel rows and n columns at least averages over n steps of the staircase
+        a, b = proj[e // 12][0][e % 12]
+        steps = max(1.0, min(abs(b[0] - a[0]), abs(b[1] - a[1])))
+        G += EDGE_SIGMA ** 2 / steps * np.outer(g, g)
+    return cov + Ainv @ G @ Ainv
+
+
+@dataclass
+class CubeFit:
+    fov: float
+    fov_low: float
+    fov_high: float
+    yaw: float  # degrees, modulo 90
+    pitch: float
+    cubes: int
+    score: float  # mean squared distance of the edge points to the fitted cubes (pixels, capped at 3)
+    at_bound: bool  # the fit ran into the end of the FOV range
+    params: np.ndarray
+    sd_logf: float
+
+
+def estimate(image, mask=None, fov_range=(20.0, 140.0), hsv=TARGET_HSV):
+    """FOV from the whole cubes of the target colour alone. Returns a CubeFit or None."""
+    h = image.shape[0]
+    blobs = find_blobs(image, mask, hsv)
+    if not blobs:
+        return None
+    blobs = sorted(blobs, key=lambda b: -b.area)[:6]
+    while True:
+        best = fit(image, blobs, h, fov_range=fov_range)
+        if best is None:
+            return None
+        score, sol, assoc = best
+        # A blob that is not one whole cube (two cubes that overlap on screen, a cube with something
+        # in front) does not fit; leave out the worst one and fit the rest again.
+        each = [_score(np.r_[sol.x[:3], sol.x[3 + 3 * i: 6 + 3 * i]], [b]) for i, b in enumerate(blobs)]
+        worst = int(np.argmax(each))
+        if len(blobs) == 1 or each[worst] <= BLOB_SCORE:
+            break
+        keep = [i for i in range(len(blobs)) if i != worst]
+        blobs = [blobs[i] for i in keep]
+        # refit the rest from where the fit was, without searching again
+        x = sol.x
+        again = _fit(image, blobs, h, [(x[0], x[1], fov_of(float(np.exp(x[2])), h))], fov_range,
+                     known=np.concatenate([x[3 + 3 * i: 6 + 3 * i] for i in keep]))
+        if again is not None:
+            score, sol, assoc = again
+            each = [_score(np.r_[sol.x[:3], sol.x[3 + 3 * i: 6 + 3 * i]], [b]) for i, b in enumerate(blobs)]
+            if max(each) <= BLOB_SCORE:
+                break
+    cov = covariance(sol, blobs, assoc)
+    f = float(np.exp(sol.x[2]))
+    fov = fov_of(f, h)
+    at_bound = not (fov_range[0] + 0.5 < fov < fov_range[1] - 0.5)
+    sd = np.inf if cov is None or not np.isfinite(cov[2, 2]) or cov[2, 2] <= 0 else float(np.sqrt(cov[2, 2]))
+    dfov = np.degrees(2 * (h / 2 / f) / (1 + (h / 2 / f) ** 2))
+    half = 2.5 * dfov * sd
+    return CubeFit(fov, max(fov_range[0], fov - half), min(fov_range[1], fov + half),
+                   float(np.degrees(sol.x[0]) % 90), float(np.degrees(sol.x[1])), len(blobs), score, at_bound, sol.x, sd)

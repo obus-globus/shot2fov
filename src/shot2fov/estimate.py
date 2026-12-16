@@ -18,6 +18,7 @@ import numpy as np
 from scipy.optimize import least_squares, minimize
 
 from .geometry import axes_in_camera, f_of, fov_of
+from . import cubes as cubes_mod
 from .lines import find_segments, join, refine
 
 LEVEL = np.radians(0.05)  # a line this close to level or upright is taken to be drawn on the screen
@@ -25,6 +26,7 @@ FLOOR = np.radians(0.03)  # no line is trusted to better than this
 COARSE = np.radians(0.7)  # tolerance of the first search
 FEW = 5  # fewer lines than this are not allowed to decide between two FOVs
 MAX_RANGE = 4.0  # a range wider than this many degrees counts as not determined
+CUBE_SCORE = 0.5  # a cube fit whose edge points are further off than this (pixels squared) has failed
 
 
 @dataclass
@@ -40,6 +42,9 @@ class Result:
     determined: bool  # False: the edges in this picture do not pin the FOV down
     profile: list = field(default_factory=list)  # (fov, best score at that fov)
     note: str = ""
+    source: str = "lines"  # what the answer rests on: lines, cubes, or both
+    cubes: int = 0  # whole cubes of the target colour used
+    cube_edges: list = field(default_factory=list)  # visible edges of the fitted cubes, pixel pairs about the centre
 
 
 class Lines:
@@ -86,8 +91,8 @@ def measure(image, mask=None):
     return keep, w, h
 
 
-def estimate(image: np.ndarray, mask: np.ndarray | None = None, fov_range=(20.0, 140.0)) -> Result | None:
-    """Estimate the FOV of a screenshot (BGR or grey array). mask: True where the picture shows the
+def from_lines(image: np.ndarray, mask: np.ndarray | None = None, fov_range=(20.0, 140.0)) -> Result | None:
+    """The FOV from the directions of the edges alone (BGR or grey array). mask: True where the picture shows the
     world (not HUD, hand or menus). Returns None if there are too few straight edges.
 
     The range fov_low..fov_high is the fitted value plus and minus 2.5 standard errors, widened by
@@ -164,3 +169,52 @@ def estimate(image: np.ndarray, mask: np.ndarray | None = None, fov_range=(20.0,
                 "directions of edges are in view")
     return Result(float(np.clip(fov, *fov_range)), float(low), float(high), float(np.degrees(yaw) % 90), float(np.degrees(pitch)), share,
                   len(L), per_axis, determined, [(p[0], p[3]) for p in profile], note)
+
+
+def estimate(image: np.ndarray, mask: np.ndarray | None = None, fov_range=(20.0, 140.0),
+             cube_hsv=cubes_mod.TARGET_HSV) -> Result | None:
+    """Estimate the FOV of a screenshot (BGR array). mask: True where the picture shows the world
+    (not HUD, hand or menus). Returns None if there is nothing to measure.
+
+    Two measurements, each with its own range: the directions of all straight edges (from_lines),
+    and whole cubes of the target colour (cubes.py; cube_hsv=None to leave them out). When both are
+    determined and agree, they are combined, each weighted by how well it is known; when they
+    disagree, the result is marked as not determined. When only one is determined, it is the answer.
+    """
+    L = from_lines(image, mask, fov_range)
+    C = raw = None
+    if cube_hsv is not None and image.ndim == 3:
+        C = raw = cubes_mod.estimate(image, mask, fov_range, cube_hsv)
+        if C is not None and (C.at_bound or C.score > CUBE_SCORE or not np.isfinite(C.sd_logf)):
+            C = None
+    if C is None:
+        if L is None and raw is not None:
+            return Result(raw.fov, fov_range[0], fov_range[1], raw.yaw, raw.pitch, 0.0, 0, (0, 0, 0), False, [],
+                          "the cubes show too little of their sides to pin the FOV down", "cubes", raw.cubes)
+        return L
+    c_det = C.fov_high - C.fov_low <= MAX_RANGE
+    edges = [segs[e] for segs, vis in cubes_mod.project(C.params, C.cubes) if segs is not None for e in sorted(vis)]
+    cube_note = ("" if c_det else "the cubes are too far away or seen too squarely to pin the FOV down")
+    as_cubes = Result(C.fov, C.fov_low, C.fov_high, C.yaw, C.pitch, 1.0 - min(C.score, 1.0), 0, (0, 0, 0), c_det,
+                      [], cube_note, "cubes", C.cubes, edges)
+    if L is None or not L.determined:
+        if L is not None and not c_det:
+            L.cubes, L.cube_edges = C.cubes, edges
+            return L
+        return as_cubes
+    if not c_det:
+        L.cubes, L.cube_edges = C.cubes, edges
+        return L
+    sl, sc = (L.fov_high - L.fov_low) / 5, (C.fov_high - C.fov_low) / 5
+    if abs(L.fov - C.fov) > 2.5 * np.hypot(sl, sc):
+        L.determined = False
+        L.note = f"the edges ({L.fov:.2f}) and the cubes ({C.fov:.2f}) disagree"
+        L.fov_low, L.fov_high = min(L.fov_low, C.fov_low), max(L.fov_high, C.fov_high)
+        L.cubes, L.source, L.cube_edges = C.cubes, "both", edges
+        return L
+    wl, wc = 1 / sl ** 2, 1 / sc ** 2
+    fov = (wl * L.fov + wc * C.fov) / (wl + wc)
+    half = 2.5 / np.sqrt(wl + wc)
+    L.fov, L.fov_low, L.fov_high = float(fov), float(fov - half), float(fov + half)
+    L.cubes, L.source, L.cube_edges = C.cubes, "both", edges
+    return L

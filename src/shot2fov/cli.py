@@ -1,6 +1,7 @@
 """shot2fov: the field of view of a Minecraft screenshot.
 
-usage: shot2fov IMAGE [IMAGE ...] [--no-hud-mask] [--mask x0,y0,x1,y1] [--json] [--debug OUT.png]
+usage: shot2fov IMAGE [IMAGE ...] [--no-hud-mask] [--mask x0,y0,x1,y1] [--cube-colour h0,h1,s,v] [--no-cubes]
+                [--json] [--debug OUT.png]
 """
 
 import argparse
@@ -34,14 +35,18 @@ def settings(fov):
 
 
 def draw(image, res, mask, path):
-    """The lines coloured by the world direction they fit (grey: none), for a look at what the
-    estimate rests on."""
+    """The lines coloured by the world direction they fit (grey: none) and the fitted cubes in
+    magenta, for a look at what the estimate rests on."""
     out = image.copy() if image.ndim == 3 else cv2.cvtColor(image, cv2.COLOR_GRAY2BGR)
     h, w = out.shape[:2]
     found, _, _ = measure(out, mask)
-    r, axis = Lines(found).residuals(np.array([np.radians(res.yaw), np.radians(res.pitch), np.log(f_of(res.fov, h))]))
     centre = np.array([(w - 1) / 2, (h - 1) / 2])
     cols = ((60, 60, 255), (60, 220, 60), (255, 160, 40))
+    r, axis = (Lines(found).residuals(np.array([np.radians(res.yaw), np.radians(res.pitch), np.log(f_of(res.fov, h))]))
+               if found and res.source != "cubes" else ([], []))
+    for a, b in res.cube_edges:  # the fitted cubes, in magenta
+        cv2.line(out, tuple(np.round(a + centre).astype(int)), tuple(np.round(b + centre).astype(int)), (255, 0, 255),
+                 max(1, w // 640), cv2.LINE_AA)
     for l, ri, k in zip(found, r, axis):
         p1, p2 = centre + l.mid - l.u * l.extent / 2, centre + l.mid + l.u * l.extent / 2
         cv2.line(out, tuple(np.round(p1).astype(int)), tuple(np.round(p2).astype(int)),
@@ -54,6 +59,10 @@ def main(argv=None):
     p.add_argument("images", nargs="+", type=Path)
     p.add_argument("--no-hud-mask", action="store_true", help="use the whole picture (a screenshot taken with F1)")
     p.add_argument("--mask", action="append", default=[], metavar="x0,y0,x1,y1", help="ignore this rectangle (repeatable)")
+    p.add_argument("--cube-colour", default="12,35,120,80", metavar="h0,h1,s,v",
+                   help="colour of whole cubes to measure, in OpenCV HSV: hue from, hue to, minimum saturation, minimum "
+                        "value (default: the yellow and orange of aim-trainer targets)")
+    p.add_argument("--no-cubes", action="store_true", help="use the edges only, not whole cubes")
     p.add_argument("--json", action="store_true")
     p.add_argument("--debug", type=Path, help="write the picture with the matched edges drawn in (one image only)")
     args = p.parse_args(argv)
@@ -66,7 +75,7 @@ def main(argv=None):
         mask = np.ones((h, w), bool) if args.no_hud_mask else hud_mask(h, w)
         for x0, y0, x1, y1 in [tuple(int(v) for v in r.split(",")) for r in args.mask]:
             mask[y0:y1, x0:x1] = False
-        res = estimate(img, mask)
+        res = estimate(img, mask, cube_hsv=None if args.no_cubes else tuple(int(v) for v in args.cube_colour.split(",")))
         if res is None:
             out.append({"image": str(path), "error": "too few straight edges"})
             if not args.json:
@@ -74,17 +83,21 @@ def main(argv=None):
             continue
         d = {"image": str(path), "determined": res.determined, "fov": round(res.fov, 2), "fov_low": round(res.fov_low, 2),
              "fov_high": round(res.fov_high, 2), "yaw_mod_90": round(res.yaw, 1), "pitch": round(res.pitch, 1),
-             "score": round(res.score, 3), "lines": res.segments, "lines_per_axis": res.per_axis, "note": res.note,
+             "score": round(res.score, 3), "lines": res.segments, "lines_per_axis": res.per_axis, "cubes": res.cubes, "source": res.source, "note": res.note,
              "settings": {name: round(v, 1) for name, v in settings(res.fov)} if res.determined else {}}
         out.append(d)
         if not args.json:
+            source = {"lines": f"{res.segments} lines", "cubes": f"{res.cubes} cube(s)",
+                      "both": f"{res.segments} lines and {res.cubes} cube(s)"}[res.source]
             if res.determined:
+                yaw = res.yaw % 90 if res.yaw % 90 < 89.95 else 0.0
+                angles = "" if res.source == "cubes" else f"yaw {yaw:.1f} mod 90, pitch {res.pitch:+.1f}; "
                 print(f"{path}: effective vertical FOV {res.fov:.2f} (range {res.fov_low:.2f} to {res.fov_high:.2f}); "
-                      f"yaw {res.yaw:.1f} mod 90, pitch {res.pitch:+.1f}; {res.segments} lines, {res.score:.0%} of their length fits")
+                      f"{angles}from {source}")
                 print("  FOV setting if the player had: " + ", ".join(f"{name} {v:.0f}" for name, v in settings(res.fov)))
             else:
                 print(f"{path}: not determined. {res.note} (best guess {res.fov:.0f}, range {res.fov_low:.0f} to "
-                      f"{res.fov_high:.0f}; {res.segments} lines)")
+                      f"{res.fov_high:.0f}; {source})")
         if args.debug:
             draw(img, res, mask, args.debug)
     if args.json:

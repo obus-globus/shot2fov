@@ -14,6 +14,10 @@ does not show the FOV; almost all of those look straight along the blocks (head-
 straight up or down). Of the views more than 3° away from that, 95 % got an answer. Picture size
 made no difference. Details are under [Accuracy](#accuracy).
 
+It can also measure whole cubes of one colour, such as aim-trainer targets. One cube is enough,
+including in a head-on view, as long as a side face of it shows: on 330 screenshots of yellow cubes
+it answered 69 % with a median error of 0.10°, and 38 % of the head-on ones. See [Cubes](#cubes).
+
 ![The edges the estimate rests on, coloured by world direction](docs/example-debug.jpg)
 
 The picture above is the `--debug` output for a screenshot taken at FOV 90 (measured: 89.99): red,
@@ -29,10 +33,14 @@ uv run shot2fov PICTURE [PICTURE ...]
 ```
 
 - `--debug OUT.png` writes the picture with the lines it used, coloured by the world direction they
-  were matched to (grey: none). Look at this when a result seems wrong.
+  were matched to (grey: none), and the fitted cubes in magenta. Look at this when a result seems
+  wrong.
 - `--no-hud-mask` uses the whole picture. By default the hotbar strip and the lower right corner,
   where the first-person hand is drawn, are left out. Use it for screenshots taken with F1.
 - `--mask x0,y0,x1,y1` leaves out one more rectangle (repeatable), for a minimap or a large overlay.
+- `--cube-colour h0,h1,s,v` is the colour of whole cubes to measure, in OpenCV HSV (hue from, hue to,
+  minimum saturation, minimum value). The default, `12,35,120,80`, fits yellow and orange targets.
+- `--no-cubes` uses the edges only.
 - `--json` prints the results as JSON.
 
 From Python: `shot2fov.estimate(image, mask)` returns a `Result` or `None`.
@@ -51,6 +59,10 @@ From Python: `shot2fov.estimate(image, mask)` returns a `Result` or `None`.
 - **Not determined.** Shown when that range is wider than 4°, or when fewer than two of the three
   block directions have at least three lines. The best guess is still printed, but it can be off by
   tens of degrees.
+- **From.** The last part of the first line says what the answer rests on: lines, cubes, or both.
+  When both are determined they are combined, each weighted by its own range; when they disagree the
+  answer is marked as not determined. Yaw and pitch are not printed for answers from cubes alone: a
+  cube looks the same turned by 90° about any of its axes, so it cannot tell which way is up.
 - Yaw is modulo 90° (which way is north cannot be seen) and pitch is positive downwards.
 
 ## How it works
@@ -81,11 +93,39 @@ length, because Minecraft's camera never rolls and looks through the middle of t
    not blocks count little. The fit that the lines agree with best is the answer.
 7. **Range**, as described above.
 
+### Cubes
+
+A cube is as deep as it is wide. Seen with a side face showing, the far edge of that face is smaller
+than the near one by an amount that depends only on the focal length and on how far away the cube
+is, and the cube's apparent size says how far away it is. So one cube is enough even when the camera
+looks straight along the blocks. Its size does not matter: a half-size block works the same.
+
+1. **Find them.** Connected areas of the cube colour that are whole: not cut off by the picture's
+   edge or the mask, and about as convex as a cube's outline.
+2. **Locate their edges** to a fraction of a pixel, on a colour gradient (brightness and colour
+   together: the shaded side of a yellow cube against the sky is darker but more yellow, and the two
+   cancel in any single channel).
+3. **Search.** For yaw, pitch and FOV on a coarse grid, each cube is placed so that its predicted
+   outline has the blob's centroid and area, and the overlap is scored. The best dozen are starting
+   points.
+4. **Fit.** From each start, first a wide-basin fit (distances to the nearest edge both ways), then
+   a precise one: every edge point's distance to the predicted cube edge it belongs to. Yaw, pitch
+   and focal length are shared; every cube has its own position. The solution whose edge points lie
+   closest to its cubes wins.
+5. **Check.** A blob that does not fit as one cube (two cubes overlapping on screen, something in
+   front) is left out and the rest refitted.
+6. **Range.** From the scatter of the edge points, plus an error shared by all points of one edge:
+   Minecraft draws without antialiasing, so an edge that runs level or upright on screen sits on a
+   pixel boundary, up to half a pixel from where it really is, all along its length. A head-on cube
+   is made of such edges, and its FOV comes from the difference of two sizes, which magnifies that
+   (half a pixel was 1.25° on a cube three blocks away).
+
 ## What it cannot tell
+
 
 - **Looking straight along the blocks.** With yaw a multiple of 90° and pitch near 0, or straight up
   or down, two of the three vanishing points are infinitely far away and the edges carry no
-  information about the focal length. Within 3° of that, 1 of 164 test screenshots got an answer;
+  information about the focal length. Only a whole cube with a side face showing helps there. Within 3° of that, 1 of 164 test screenshots got an answer;
   from 3° to 12° off, 91 %; from 25° on, 97 %. Turning the camera by five or ten degrees before
   taking the screenshot is enough. The tables under [Angles](#angles) show where it starts to work.
 - **Scenes with few straight block edges**: open water, sky, a view that is all floor, the inside
@@ -94,6 +134,11 @@ length, because Minecraft's camera never rolls and looks through the middle of t
 - **Edges that are not along the block grid**: maps, item frames, a large tilted overlay. The
   ordinary HUD (hotbar, chat, scoreboard) is level and upright and is dropped in step 5; the hand is
   masked. Anything else that covers much of the picture should be masked with `--mask`.
+- **Cubes that are not what they look like.** Two cubes directly behind each other look exactly like
+  one longer box, and a head-on box of two blocks looks exactly like one cube at a wider FOV (one
+  test picture: 56.5° for a true 30°, with a narrow range). A cube must also be lined up with the
+  world's axes; a block on a turned armor stand is not. A cube seen square-on, with only its front
+  face, says nothing.
 - **Third-person views, a camera with roll** (a mod, a replay) and pictures that were cropped: the
   method takes the middle of the picture as the optical axis.
 
@@ -133,7 +178,27 @@ The first version of this tool, which scored short edges against a tolerance of 
 68 % of the same pictures with a median error of 0.25°, a worst of 3.75° and 25 answers off by more
 than 1°.
 
+### Cubes
+
+330 screenshots of yellow clay cubes at FOV 30, 50, 70, 90 and 110, all with F1: 225 of one cube at a
+time against the sky from five camera poses (three of them head-on in yaw), and 105 of a pink clay
+room with three cubes at a time, lit like an aim trainer. The lines alone answered 92 of them.
+
+```
+                                 pictures   answered   median |error|   90th pct   worst    truth in range
+all                                 330        69 %         0.10°          0.51°    26.5°     226 of 227
+one cube against the sky            225        72 %         0.11°          0.52°     1.0°     163 of 163
+pink room, three cubes              105        61 %         0.09°          0.40°    26.5°      63 of 64
+head-on (under 1° off an axis)       90        38 %         0.21°                   26.5°
+the other views                     240        81 %         0.09°                    0.94°
+```
+
+The 26.5° error is the pair of cubes directly behind each other described above; apart from it the
+worst answer was 1.0°. Few room pictures at FOV 30 got an answer (3 of 21): at that narrow view the
+cubes are large, and most were cut off by the picture's edge or overlapped another.
+
 ### Picture size
+
 
 ```
                pictures   answered   median |error|   90th pct   worst
@@ -199,12 +264,13 @@ front of the building. Straight up or down never works.
 
 ### Video frames
 
-Frames from compressed 720p videos (280 frames from seven clips, `tools/eval_frames.py`): 40 % got an
-answer, with a median error of 0.27°, 0.76° at the 90th percentile and 3.1° at worst; the truth was
-inside the range for 89 %. On the three clips whose FOV is known exactly (a rendered room and two
-real Minecraft recordings) the median error was 0.12° to 0.2°. Bitrate around 1 Mbit/s and motion
-blur in fast turns are what costs here; for the other four clips the "true" FOV is itself an
-estimate from the whole video.
+Frames from compressed 720p videos (280 frames from seven clips, `tools/eval_frames.py`): 49 % got an
+answer, with a median error of 0.21° and 0.70° at the 90th percentile; 99 % of the answers were
+within 2°. On the three clips whose FOV is known exactly (a rendered room and two real Minecraft
+recordings, all with yellow cubes) the median error was 0.12° to 0.16°. The aim-trainer clips do
+worse: their targets are small (about 55 pixels across, so one frame pins the FOV only to about
+±5°), the trainer draws lines across them, and the rooms have few sharp edges. For the four clips
+other than the exactly known ones the "true" FOV is itself an estimate from the whole video.
 
 ### What the tests changed
 
@@ -227,9 +293,10 @@ their HUD mods, pictures that were scaled or cropped after they were taken.
 ## Files
 
 - `src/shot2fov/lines.py`: finding edges, measuring them to a fraction of a pixel, joining them.
-- `src/shot2fov/estimate.py`: the fit and the range.
+- `src/shot2fov/estimate.py`: the line fit, the range, and the combination with cubes.
+- `src/shot2fov/cubes.py`: the FOV from whole cubes.
 - `src/shot2fov/geometry.py`: conventions (FOV, focal length, camera axes).
 - `src/shot2fov/cli.py`: the command, the default mask, the debug picture.
 - `tools/eval_shots.py`, `tools/eval_frames.py`, `tools/summarise.py`: the accuracy measurements above.
-- `tools/capture_shots.py`, `tools/capture_session.sh`: how the screenshot sets were taken (xdotool
-  driving a running game).
+- `tools/capture_shots.py`, `tools/capture_cubes.py`, `tools/capture_session.sh`: how the screenshot
+  sets were taken (xdotool driving a running game).
