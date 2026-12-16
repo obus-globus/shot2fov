@@ -83,8 +83,8 @@ def combine(results, grid=GRID):
         eff = SETTINGS * factor
         ok = (eff >= grid[0]) & (eff <= grid[-1])
         lls = np.interp(eff[ok], grid, ll)
-        for s, e, l in zip(SETTINGS[ok], eff[ok], lls):
-            settings.append((l + np.log(prior), int(s), name, float(e)))
+        for s, e, loglik in zip(SETTINGS[ok], eff[ok], lls):
+            settings.append((loglik + np.log(prior), int(s), name, float(e)))
     m = max(t[0] for t in settings)
     w = np.array([np.exp(t[0] - m) for t in settings])
     w /= w.sum()

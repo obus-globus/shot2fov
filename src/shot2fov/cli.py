@@ -46,8 +46,8 @@ def draw(image, res, mask, path):
     for a, b in res.cube_edges:  # the fitted cubes, in magenta
         cv2.line(out, tuple(np.round(a + centre).astype(int)), tuple(np.round(b + centre).astype(int)), (255, 0, 255),
                  max(1, w // 640), cv2.LINE_AA)
-    for l, ri, k in zip(found, r, axis):
-        p1, p2 = centre + l.mid - l.u * l.extent / 2, centre + l.mid + l.u * l.extent / 2
+    for line, ri, k in zip(found, r, axis):
+        p1, p2 = centre + line.mid - line.u * line.extent / 2, centre + line.mid + line.u * line.extent / 2
         cv2.line(out, tuple(np.round(p1).astype(int)), tuple(np.round(p2).astype(int)),
                  cols[int(k)] if abs(ri) < 4 else (150, 150, 150), max(1, w // 640), cv2.LINE_AA)
     cv2.imwrite(str(path), out)

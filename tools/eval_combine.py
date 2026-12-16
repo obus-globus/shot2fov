@@ -46,8 +46,10 @@ def main():
                      "low": r["fov_low"], "high": r["fov_high"], "determined": str(r["determined"] in ("1.0", "True")),
                      "setting": "nan", "effect": "unknown"}
             rows.append(r)
-    as_result = lambda r: SimpleNamespace(fov=float(r["fov"]), fov_low=float(r["low"]), fov_high=float(r["high"]),
-                                          determined=r["determined"] == "True")
+    def as_result(r):
+        return SimpleNamespace(fov=float(r["fov"]), fov_low=float(r["low"]), fov_high=float(r["high"]),
+                               determined=r["determined"] == "True")
+
     groups = defaultdict(list)
     for r in rows:
         name = r["path"].split("/")[-1]

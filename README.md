@@ -5,14 +5,14 @@ no logs, no metadata: it works it out from the picture itself.
 
 ```
 $ uv run shot2fov screenshot.png
-screenshot.png: effective vertical FOV 89.99 (95 %: 89.93 to 90.05), from 180 lines; yaw 65.0 mod 90, pitch +12.0
-  most likely settings: 90 (no effect) 86%, 75 with Speed II 14%
+screenshot.png: effective vertical FOV 90.01 (95 %: 89.95 to 90.07), from 234 lines; yaw 65.0 mod 90, pitch +12.0
+  most likely settings: 90 (no effect) 85%, 75 with Speed II 14%
 ```
 
 ![What it measured: block edges coloured by direction](docs/example-debug.jpg)
 
 That picture is what it looked at (`--debug`): every coloured line is a block edge it measured.
-The screenshot was taken at FOV 90; it said 89.99.
+The screenshot was taken at FOV 90; it said 90.01.
 
 ## Getting started
 
@@ -36,7 +36,7 @@ uv run shot2fov shot1.png shot2.png shot3.png --combine
 **Effective FOV.** That's the angle you actually see on screen. Minecraft multiplies your FOV
 setting while you sprint, fly or have Speed or Slowness, and the picture only ever shows the result.
 
-**The 95 % range.** The true value is very likely in there. When it's narrow, like 89.93 to 90.05
+**The 95 % range.** The true value is very likely in there. When it's narrow, like 89.95 to 90.07
 above, the answer is solid. When it's wide, the tool says "not determined" instead of guessing.
 
 **Most likely settings.** The FOV slider only has whole numbers, and every effect multiplies it by a
@@ -124,7 +124,10 @@ From Python: `shot2fov.estimate(image, mask)` gives one picture's answer, and
 
 - `src/shot2fov/`: `lines.py` (finding and measuring edges), `estimate.py` (the fit), `cubes.py`
   (cubes), `probability.py` (probabilities and combining), `cli.py` (the command).
-- `tools/`: the test harness (`eval_shots.py`, `eval_frames.py`, `eval_combine.py`, `summarise.py`)
-  and the scripts that took the test screenshots in a running game (`capture_*.py`,
-  `capture_session.sh`).
+- `tools/`: the test harness (`eval_shots.py`, `eval_frames.py`, `eval_combine.py`, `summarise.py`),
+  and the scripts that made the test pictures in a running game: `capture_session.sh` starts the
+  game at a given FOV, `build_scene.txt` builds the test scene, `capture_shots.py` and
+  `capture_cubes.py` take the screenshots, `record_video.sh` and `drive_camera.py` record video while
+  turning the camera. They drive the game with xdotool; set `SHOT2FOV_GAME_DIR` if the game folder
+  isn't `~/.minecraft`.
 - `docs/`: [how it works](docs/how-it-works.md) and [how accurate it is](docs/accuracy.md).

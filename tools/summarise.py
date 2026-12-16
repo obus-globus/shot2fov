@@ -5,7 +5,9 @@ import sys
 import numpy as np
 
 rows = list(csv.DictReader(open(sys.argv[1])))
-g = lambda k: np.array([float(r[k]) for r in rows])
+def g(k):
+    return np.array([float(r[k]) for r in rows])
+
 t, f, lo, hi = g("true"), g("fov"), g("low"), g("high")
 det = np.array([r["determined"] == "True" for r in rows])
 e = np.abs(f - t)

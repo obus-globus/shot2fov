@@ -49,10 +49,10 @@ class Result:
 
 class Lines:
     def __init__(self, lines):
-        self.m = np.array([l.mid for l in lines])
-        self.u = np.array([l.u for l in lines])
-        self.sd = np.hypot(np.array([l.sd for l in lines]), FLOOR)
-        self.support = np.array([l.support for l in lines])
+        self.m = np.array([line.mid for line in lines])
+        self.u = np.array([line.u for line in lines])
+        self.sd = np.hypot(np.array([line.sd for line in lines]), FLOOR)
+        self.support = np.array([line.support for line in lines])
         self.w = self.support / self.support.sum()
 
     def __len__(self):
@@ -86,8 +86,8 @@ def measure(image, mask=None):
     h, w = gray.shape
     lines = join(refine(gray, find_segments(gray, mask)), w, h)
     # level and upright lines: the HUD, and block edges whose vanishing point is too far to matter
-    keep = [l for l in lines if np.isfinite(l.sd) and l.sd < np.radians(1.0)
-            and min(abs(l.u[0]), abs(l.u[1])) > np.sin(max(LEVEL, 3 * l.sd))]
+    keep = [line for line in lines if np.isfinite(line.sd) and line.sd < np.radians(1.0)
+            and min(abs(line.u[0]), abs(line.u[1])) > np.sin(max(LEVEL, 3 * line.sd))]
     return keep, w, h
 
 

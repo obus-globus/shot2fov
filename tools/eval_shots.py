@@ -60,7 +60,9 @@ def main():
             w = csv.DictWriter(fh, fieldnames=list(rows[0]))
             w.writeheader()
             w.writerows(rows)
-    g = lambda k: np.array([r[k] for r in rows], float)
+    def g(k):
+        return np.array([r[k] for r in rows], float)
+
     err, det = g("fov") - g("true"), g("determined") > 0.5
     inside = (g("true") >= g("low")) & (g("true") <= g("high"))
     off = off_axis(g("yaw"), g("pitch"))

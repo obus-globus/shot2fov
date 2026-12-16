@@ -1,0 +1,26 @@
+# The test scene for capture_shots.py, as chat commands (Minecraft 1.8.9, creative, cheats on).
+# Made in a default world with the seed "shot2fov"; the natural terrain poses are at -1.5 64 111.5,
+# where that seed puts savanna by a river.
+/gamerule doDaylightCycle false
+/time set 6000
+/weather clear 999999
+/difficulty 0
+/gamerule doMobSpawning false
+/gamerule sendCommandFeedback false
+/fill 20 99 100 40 99 120 planks
+/fill 26 100 106 34 104 114 stonebrick 0 hollow
+/fill 30 101 106 30 102 106 air
+/fill 28 102 106 28 102 106 glass
+/fill 32 102 106 32 102 106 glass
+/fill 26 102 109 26 102 111 glass
+/fill 34 102 109 34 102 111 glass
+/fill 27 101 113 33 102 113 bookshelf
+/setblock 27 101 107 crafting_table
+/setblock 33 101 107 furnace
+/setblock 30 104 110 glowstone
+/fill 22 100 102 22 104 102 log
+/fill 38 100 102 38 104 102 log
+/fill 36 100 116 38 108 118 cobblestone
+/fill 21 100 118 27 102 118 brick_block
+/fill 22 100 110 23 101 111 wool 14
+/fill 36 100 108 37 100 112 sandstone
