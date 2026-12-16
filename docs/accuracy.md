@@ -1,0 +1,178 @@
+# How accurate shot2fov is
+
+Ground truth: vanilla Minecraft 1.8.9, FOV set in `options.txt`, the camera placed with `/tp`.
+972 screenshots in all:
+
+- seven FOV settings from 30 to 110 at 1280x720, 24 poses in three scenes (natural terrain, the
+  outside of a small stone-brick house, a room with bookshelves), each with HUD and with F1;
+- the same poses at 854x480, 1024x768, 1800x760 and 1920x1080;
+- a sweep of 196 yaw and pitch combinations;
+- Speed I and II, Slowness I, II and IV, flying and sprinting.
+
+`tools/eval_shots.py` produces these numbers and `tools/summarise.py` the tables. "Answered" is the
+share of pictures that got an answer; the errors are those of the answers.
+
+```
+                              pictures   answered   median |error|   90th pct   worst   truth in range
+all                              972       79 %         0.015°         0.08°     0.44°      100 %
+natural terrain                  224       87 %         0.026°         0.11°     0.43°      100 %
+building                         342       82 %         0.018°         0.08°     0.41°      100 %
+room                             398       73 %         0.009°         0.06°     0.44°      100 %
+with HUD and hand                636       78 %         0.016°         0.09°     0.44°      100 %
+HUD hidden (F1)                  336       83 %         0.012°         0.07°     0.19°      100 %
+view 0-3° off a block axis       164        1 %
+view 3-12° off                   144       91 %         0.030°         0.15°     0.44°       99 %
+view 12-25° off                  204       96 %         0.027°         0.10°     0.43°      100 %
+view 25-60° off                  460       97 %         0.010°         0.05°     0.23°      100 %
+```
+
+Of the 772 answers, 59 were off by more than 0.1° and 8 by more than 0.25°. The true value was
+outside the stated range once (by 0.07°). The pictures that did not get an answer had a best guess
+that was off by 50° in the median.
+
+The first version of this tool, which scored short edges against a tolerance of a degree, answered
+68 % of the same pictures with a median error of 0.25°, a worst of 3.75° and 25 answers off by more
+than 1°.
+
+## Cubes
+
+330 screenshots of yellow clay cubes at FOV 30, 50, 70, 90 and 110, all with F1: 225 of one cube at a
+time against the sky from five camera poses (three of them head-on in yaw), and 105 of a pink clay
+room with three cubes at a time, lit like an aim trainer. The lines alone answered 92 of them.
+
+```
+                                 pictures   answered   median |error|   90th pct   worst    truth in range
+all                                 330        69 %         0.10°          0.51°    26.5°     226 of 227
+one cube against the sky            225        72 %         0.11°          0.52°     1.0°     163 of 163
+pink room, three cubes              105        61 %         0.09°          0.40°    26.5°      63 of 64
+head-on (under 1° off an axis)       90        38 %         0.21°                   26.5°
+the other views                     240        81 %         0.09°                    0.94°
+```
+
+The 26.5° error is the pair of cubes directly behind each other described above; apart from it the
+worst answer was 1.0°. Few room pictures at FOV 30 got an answer (3 of 21): at that narrow view the
+cubes are large, and most were cut off by the picture's edge or overlapped another.
+
+With cubes switched on, none of the 972 earlier screenshots got a different answer.
+
+## Picture size
+
+
+```
+               pictures   answered   median |error|   90th pct   worst
+854x480            48        77 %         0.030°         0.15°     0.30°
+1024x768           96        81 %         0.014°         0.07°     0.19°
+1280x720          684        79 %         0.015°         0.07°     0.44°
+1800x760           48        81 %         0.017°         0.07°     0.19°
+1920x1080          96        83 %         0.010°         0.07°     0.41°
+```
+
+The 1920x1080 pictures are fullscreen, the others windows. The smallest pictures have about twice
+the median error of the others.
+
+## Effects
+
+Measured effective FOV divided by the setting (70), median over the answers for 16 poses (8 for
+sprinting), next to what Minecraft's rule gives:
+
+```
+               rule     measured
+Speed I        1.10      1.1002
+Speed II       1.20      1.2000
+Slowness I     0.925     0.9249
+Slowness II    0.85      0.8500
+Slowness IV    0.70      0.6998
+flying         1.10      1.1001
+sprinting      1.15      1.1499
+```
+
+## Angles
+
+FOV 70, with HUD: the error in degrees for each yaw (columns) and pitch (rows, negative is up). A dot
+means no answer.
+
+In the room:
+
+```
+pitch\yaw      0     1     2     3     4     5     6     8    10    15    22    30    37    45
+      -89      .     .     .     .     .     .     .     .     .     .     .     .     .     .
+      -60      .     .     . +0.02 -0.07 -0.10 +0.05 +0.01 +0.05 -0.00 -0.01 -0.02 -0.00 +0.01
+      -30  +0.23 +0.00 -0.02 +0.00 -0.01 +0.01 -0.04 +0.01 +0.00 +0.01 -0.01 +0.00 +0.01 +0.00
+      -10  +0.12 -0.01 -0.01 +0.01 +0.03 -0.01 +0.01 -0.01 -0.00 -0.00 -0.01 -0.01 -0.00 +0.00
+        0      .     . -0.18 -0.06 -0.08 -0.00 -0.02 -0.02 +0.00 -0.01 +0.01 -0.01 +0.01 -0.01
+       10  -0.00 -0.02 -0.00 +0.00 +0.01 -0.03 +0.00 -0.01 -0.02 -0.01 -0.01 +0.00 +0.00 -0.02
+       30  +0.01 +0.01 +0.02 -0.00 +0.00 +0.00 +0.01 +0.01 +0.01 -0.00 +0.01 -0.01 -0.00 -0.00
+       60      .     .     . +0.05 +0.04 +0.08 +0.10 +0.12 +0.06 +0.06 +0.04 -0.02 -0.01 -0.01
+       89      .     .     .     .     .     .     .     .     .     .     .     .     .     .
+```
+
+In front of the building (pitch 60 looks down at the plank floor):
+
+```
+pitch\yaw      0     1     2     3     4     5     6     8    10    15    22    30    37    45
+      -10  +0.03 +0.03 +0.03 +0.02 +0.10 +0.16 +0.08 +0.01 -0.01 -0.01 -0.03 -0.02 -0.00 +0.02
+        0      .     .     .     .     . -0.07 -0.19 -0.02     . -0.06 +0.06 -0.02 -0.04 +0.06
+       10  +0.09     . -0.14 -0.00 -0.08 -0.01 -0.03 +0.01 +0.03 -0.03 -0.03 -0.01 +0.02 +0.01
+       30  -0.01 +0.00 +0.07 +0.12 +0.03 +0.01 -0.03 -0.01 +0.02 -0.01 -0.01 +0.00 +0.01 -0.00
+       60      .     .     .     .     .     . -0.05     . -0.02 -0.02 -0.01 +0.00 +0.04 -0.00
+```
+
+A tilt of 10° is enough even at yaw 0, and level it works from a yaw of 2° in the room and 5° in
+front of the building. Straight up or down never works.
+
+## Video frames and bitrate
+
+Six recordings of 40 seconds (natural terrain, the outside of the house, the pink room with six
+cubes; at FOV 70 and 100) with the camera turning, slowly and in quick flicks, as a player does.
+Recorded near-lossless, then encoded the way streaming and recording software does (x264
+`veryfast`, constant bitrate, keyframe every 2 s, 720p60) at five bitrates. The same 240 frames from
+each:
+
+```
+                answered   median |error|   90th pct   worst   truth in range
+near-lossless      92 %         0.033°        0.17°     0.40°       100 %
+8 Mbit/s           90 %         0.068°        0.27°     0.53°       100 %
+4 Mbit/s           88 %         0.071°        0.36°     0.93°        99 %
+2 Mbit/s           79 %         0.092°        0.40°     1.23°       100 %
+1 Mbit/s           60 %         0.133°        0.50°     2.72°        97 %
+0.5 Mbit/s         38 %         0.181°        0.80°     1.93°        93 %
+```
+
+Compression costs answers before it costs accuracy: the encoder smears the fine edges first, and
+terrain suffers most (at 0.5 Mbit/s 14 % of the terrain frames got an answer, against 96 %
+near-lossless). Frames combined, random groups from one recording (`tools/eval_combine.py`):
+
+```
+                                frames   truth in 95 %   median |error|   worst
+1 Mbit/s                           1         94 %            0.245°        68°
+                                    3         95 %            0.110°        11°
+                                   10         98 %            0.060°        0.62°
+0.5 Mbit/s                          1         87 %            0.575°        80°
+                                   10         95 %            0.110°        4.6°
+                                   40        100 %            0.062°        0.52°
+near-lossless                      10        100 %            0.015°        0.19°
+```
+
+(Here "1 frame" counts every frame, also those without an answer, by its most likely value.) Ten
+frames of a 1 Mbit/s video give a typical error of 0.06°; one near-lossless frame, 0.03°. On three earlier clips
+whose FOV is known exactly (a rendered room and two real Minecraft recordings at about 1.2 Mbit/s),
+which played no part in tuning the combination, the 95 % interval held the truth for 98 to 100 % of
+the groups of 3, 10 and 40 frames.
+
+## What the tests changed
+
+- The first version passed a test with 24 poses and failed a sweep of 196: it gave confident answers
+  4° to 7° off when long HUD lines pulled a vanishing point onto themselves, and when a level block
+  edge over a brick wall was found in pieces that all slant the same way. Dropping level and upright
+  lines fixed both.
+- The precise version first gave one answer 2.5° off, confidently: a stone-brick ceiling seen nearly
+  head-on. Its "level" edges run along one row of texels and then the next, a pixel lower, and
+  fitted as one line they slanted by about 1°, enough to turn the whole solution by 90°. Measuring
+  in a narrow band, splitting at such jumps and estimating each line's error from 8-pixel stretches
+  fixed it.
+- Errors with the first version came mostly from pictures where one block direction had almost no
+  edges (22 of the 25 answers off by more than 1°). With measured lines and per-line errors those
+  pictures now get either a precise answer or none.
+
+Not tested: versions other than 1.8.9, shaders and resource packs, real players' screenshots with
+their HUD mods, pictures that were scaled or cropped after they were taken.
