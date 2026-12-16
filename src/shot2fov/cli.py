@@ -10,7 +10,8 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from .estimate import Edges, SIGMA, axes_in_camera, estimate, f_of, find_segments
+from .estimate import Lines, estimate, measure
+from .geometry import f_of
 
 # Effective FOV = setting x factor. Minecraft's factor is (movement speed / walking speed + 1) / 2, times 1.1
 # while flying; all of these were measured on screenshots (see the README).
@@ -33,17 +34,18 @@ def settings(fov):
 
 
 def draw(image, res, mask, path):
-    """The segments coloured by the world axis they were matched to (grey: none), for a look at what
-    the estimate rests on."""
+    """The lines coloured by the world direction they fit (grey: none), for a look at what the
+    estimate rests on."""
     out = image.copy() if image.ndim == 3 else cv2.cvtColor(image, cv2.COLOR_GRAY2BGR)
     h, w = out.shape[:2]
-    seg = find_segments(cv2.cvtColor(out, cv2.COLOR_BGR2GRAY), mask)
-    e = Edges(seg, w, h)
-    a = e.angles(np.radians([res.yaw]), np.radians([res.pitch]), f_of(res.fov, h))[0]
-    which = np.where(a.min(0) < 2 * SIGMA, a.argmin(0), -1)
-    cols = {0: (60, 60, 255), 1: (60, 220, 60), 2: (255, 160, 40), -1: (150, 150, 150)}
-    for s, k in zip(seg, which):
-        cv2.line(out, (round(s[0]), round(s[1])), (round(s[2]), round(s[3])), cols[int(k)], max(1, w // 640), cv2.LINE_AA)
+    found, _, _ = measure(out, mask)
+    r, axis = Lines(found).residuals(np.array([np.radians(res.yaw), np.radians(res.pitch), np.log(f_of(res.fov, h))]))
+    centre = np.array([(w - 1) / 2, (h - 1) / 2])
+    cols = ((60, 60, 255), (60, 220, 60), (255, 160, 40))
+    for l, ri, k in zip(found, r, axis):
+        p1, p2 = centre + l.mid - l.u * l.extent / 2, centre + l.mid + l.u * l.extent / 2
+        cv2.line(out, tuple(np.round(p1).astype(int)), tuple(np.round(p2).astype(int)),
+                 cols[int(k)] if abs(ri) < 4 else (150, 150, 150), max(1, w // 640), cv2.LINE_AA)
     cv2.imwrite(str(path), out)
 
 
@@ -70,19 +72,19 @@ def main(argv=None):
             if not args.json:
                 print(f"{path}: too few straight edges")
             continue
-        d = {"image": str(path), "determined": res.determined, "fov": round(res.fov, 1), "fov_low": round(res.fov_low, 1),
-             "fov_high": round(res.fov_high, 1), "yaw_mod_90": round(res.yaw, 1), "pitch": round(res.pitch, 1),
-             "score": round(res.score, 3), "segments": res.segments, "segments_per_axis": res.per_axis, "note": res.note,
+        d = {"image": str(path), "determined": res.determined, "fov": round(res.fov, 2), "fov_low": round(res.fov_low, 2),
+             "fov_high": round(res.fov_high, 2), "yaw_mod_90": round(res.yaw, 1), "pitch": round(res.pitch, 1),
+             "score": round(res.score, 3), "lines": res.segments, "lines_per_axis": res.per_axis, "note": res.note,
              "settings": {name: round(v, 1) for name, v in settings(res.fov)} if res.determined else {}}
         out.append(d)
         if not args.json:
             if res.determined:
-                print(f"{path}: effective vertical FOV {res.fov:.1f} (range {res.fov_low:.1f} to {res.fov_high:.1f}); "
-                      f"yaw {res.yaw:.1f} mod 90, pitch {res.pitch:+.1f}; {res.segments} edges, {res.score:.0%} of their length fits")
+                print(f"{path}: effective vertical FOV {res.fov:.2f} (range {res.fov_low:.2f} to {res.fov_high:.2f}); "
+                      f"yaw {res.yaw:.1f} mod 90, pitch {res.pitch:+.1f}; {res.segments} lines, {res.score:.0%} of their length fits")
                 print("  FOV setting if the player had: " + ", ".join(f"{name} {v:.0f}" for name, v in settings(res.fov)))
             else:
                 print(f"{path}: not determined. {res.note} (best guess {res.fov:.0f}, range {res.fov_low:.0f} to "
-                      f"{res.fov_high:.0f}; {res.segments} edges)")
+                      f"{res.fov_high:.0f}; {res.segments} lines)")
         if args.debug:
             draw(img, res, mask, args.debug)
     if args.json:
