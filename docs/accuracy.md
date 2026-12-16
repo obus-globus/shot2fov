@@ -174,5 +174,43 @@ the groups of 3, 10 and 40 frames.
   edges (22 of the 25 answers off by more than 1°). With measured lines and per-line errors those
   pictures now get either a precise answer or none.
 
-Not tested: versions other than 1.8.9, shaders and resource packs, real players' screenshots with
-their HUD mods, pictures that were scaled or cropped after they were taken.
+Not tested: versions other than the five below, shaders and resource packs, real players'
+screenshots with their HUD mods, pictures that were scaled or cropped after they were taken.
+
+## Minecraft versions and view bobbing
+
+`tools/capture_versions.py` takes the same kind of pictures in any version: the game joins a local
+vanilla server of that version and is driven from the server console. Per version and FOV setting
+(70 and 90), with the HUD and view bobbing on, as by default: 8 poses on natural terrain, 8 at the
+house, 8 in the room, 6 standing with Speed II, and 6 each walking and sprinting across a platform,
+taken while the keys are held. 1.16.5 and 1.18.2 could not be tested this way: their clients crash
+seconds after joining a server through the launcher's quick-play fix, and without it they do not
+join.
+
+```
+                        pictures   answered   median |error|   90th pct   worst   truth in range
+standing (terrain, house, room, Speed II)
+1.8.9 (2015)                 60       63 %         0.018°         0.08°    13.41°       97 %
+1.12.2 (2017)                60       65 %         0.014°         0.07°     0.21°      100 %
+1.20.1 (2023)                60       77 %         0.015°         0.11°     0.54°      100 %
+1.21.11 (2025)               60       75 %         0.021°         0.09°     0.31°       96 %
+26.4 (2026)                  60       72 %         0.011°         0.12°     0.48°       95 %
+walking and sprinting
+without a fitted roll        96       97 %         0.84°          1.9°      2.91°       27 %   (26.4 not run)
+with it (now)               120       96 %         0.028°         0.12°     0.45°       99 %
+```
+
+- **View bobbing.** While the player walks, the game rolls the camera by a fraction of a degree in
+  step with the bobbing. The fit had no roll, and walking and sprinting frames came out 0.5° to 3°
+  off with ranges that missed the truth in most of them. The earlier sets had bobbing turned off. Now
+  a roll is fitted to the best solution and kept when it fits clearly better (a robust half
+  chi-square at least 4 lower) and the view is not steeper than 60°. On the 292 standing screenshots
+  of the 1.8.9 sweep this changed one answer, by a negligible amount; with a free roll everywhere,
+  answers dropped from 77 % to 75 % and the median error rose from 0.0125° to 0.0149°.
+- **Effects in current versions.** Sprinting measured ×1.15 and Speed II ×1.2 in all five versions,
+  as in 1.8.9.
+- **Misses.** In 1.21.11 and 26.4 the house seen at yaw 45, pitch 0 comes out 0.2° low with a range
+  of ±0.15° (four pictures at FOV 84 and 90); not understood. The 13.4° miss in 1.8.9 is natural
+  terrain with a river and clouds: short streaks of the water texture and cloud edges gave a
+  confident fit looking steeply up.
+

@@ -20,10 +20,13 @@ def main():
     ap.add_argument("out")
     ap.add_argument("--events")
     ap.add_argument("--offset", type=float, default=0.0)
+    ap.add_argument("--reference", type=int, help="draw this setting and its sprinting FOV instead of the combined answer")
+    ap.add_argument("--title", help="title instead of the combined answer")
+    ap.add_argument("--plain", action="store_true", help="colour frames by determined or not, not by effect")
     a = ap.parse_args()
     d = json.load(open(a.result))
     comb = d["combined"][0]
-    setting = comb["settings"][0]["setting"]
+    setting = a.reference or comb["settings"][0]["setting"]
     fig, ax = plt.subplots(figsize=(10, 4.2), dpi=150)
     if a.events:
         ev, start = json.load(open(a.events)), None
@@ -38,7 +41,13 @@ def main():
         ax.text(0.2, level + 0.25, label, color=INK, fontsize=8, alpha=0.8)
     groups = {"no effect": (BLUE, "no effect"), "sprinting": (ORANGE, "sprinting"), None: (GREY, "not determined")}
     for key, (col, label) in groups.items():
-        pts = [p for p in d["pictures"] if "fov" in p and p.get("effect_in_combination") == key]
+        if a.plain:
+            pts = [p for p in d["pictures"] if "fov" in p and p["determined"] == (key is not None)]
+            label = "determined" if key is not None else label
+            if key == "sprinting":
+                continue
+        else:
+            pts = [p for p in d["pictures"] if "fov" in p and p.get("effect_in_combination") == key]
         t = [float(p["picture"].rsplit(" at ", 1)[1].split()[0]) for p in pts]
         f = [p["fov"] for p in pts]
         err = [[p["fov"] - p["fov_low"] for p in pts], [p["fov_high"] - p["fov"] for p in pts]]
@@ -50,7 +59,7 @@ def main():
     ax.set_ylim(max(lo, setting - 6) - 0.5, min(hi, setting * 1.15 + 6) + 0.5)
     ax.set_xlabel("time in the video (s)")
     ax.set_ylabel("effective vertical FOV (degrees)")
-    ax.set_title(f"Every frame measured on its own; all combined: FOV setting {setting} "
+    ax.set_title(a.title or f"Every frame measured on its own; all combined: FOV setting {setting} "
                  f"({comb['settings'][0]['probability']:.0%}), measured as {comb['setting_measured']:.2f}",
                  fontsize=10, color=INK, loc="left")
     for s in ("top", "right"):

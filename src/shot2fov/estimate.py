@@ -3,8 +3,9 @@
 Minecraft worlds are built from axis-aligned blocks, so the straight edges in a screenshot run along
 three world directions, and the edges of each direction meet in one vanishing point. Where the three
 points lie is fixed by three numbers: the camera's yaw (modulo 90 degrees), its pitch, and the focal
-length. Minecraft's camera does not roll and looks through the middle of the picture, so nothing else
-is free.
+length. Minecraft's camera looks through the middle of the picture and does not roll, but for view
+bobbing: while the player walks, the camera rolls by a fraction of a degree, which left out made walking
+frames err by up to two degrees. So a small roll is fitted as well.
 
 The edges are measured as long lines to a few hundredths of a degree (lines.py), and yaw, pitch and
 focal length are fitted to them, each line weighted by how well it is known. A block row that
@@ -26,6 +27,8 @@ FLOOR = np.radians(0.03)  # no line is trusted to better than this
 COARSE = np.radians(0.7)  # tolerance of the first search
 FEW = 5  # fewer lines than this are not allowed to decide between two FOVs
 MAX_RANGE = 4.0  # a range wider than this many degrees counts as not determined
+ROLL_MAX = np.radians(3.0)  # camera roll allowed in the fit (view bobbing rolls by a fraction of a degree)
+ROLL_GAIN = 4.0  # how much better (robust half chi-square) a fit with roll must be to be kept
 CUBE_SCORE = 0.5  # a cube fit whose edge points are further off than this (pixels squared) has failed
 
 
@@ -45,6 +48,7 @@ class Result:
     source: str = "lines"  # what the answer rests on: lines, cubes, or both
     cubes: int = 0  # whole cubes of the target colour used
     cube_edges: list = field(default_factory=list)  # visible edges of the fitted cubes, pixel pairs about the centre
+    roll: float = 0.0  # degrees, fitted camera roll (view bobbing while walking)
 
 
 class Lines:
@@ -58,13 +62,15 @@ class Lines:
     def __len__(self):
         return len(self.m)
 
-    def signed(self, yaw, pitch, f):
+    def signed(self, yaw, pitch, f, roll=0.0):
         """Signed angle (rad) from each line to the direction of each vanishing point at the line's
-        middle: shape (hypotheses, 3, lines)."""
+        middle: shape (hypotheses, 3, lines). roll turns the camera about its view axis."""
         d = axes_in_camera(np.atleast_1d(yaw), np.atleast_1d(pitch))[..., None]
+        cr, sr = np.cos(roll), np.sin(roll)
+        dx, dy = cr * d[:, :, 0] - sr * d[:, :, 1], sr * d[:, :, 0] + cr * d[:, :, 1]
         rx, ry = self.m[:, 0] / f, self.m[:, 1] / f
-        vx = d[:, :, 0] - rx * d[:, :, 2]
-        vy = d[:, :, 1] - ry * d[:, :, 2]
+        vx = dx - rx * d[:, :, 2]
+        vy = dy - ry * d[:, :, 2]
         cross = self.u[:, 0] * vy - self.u[:, 1] * vx
         dot = self.u[:, 0] * vx + self.u[:, 1] * vy
         return np.arctan(cross / np.where(np.abs(dot) < 1e-12, 1e-12, dot))
@@ -76,7 +82,7 @@ class Lines:
     def residuals(self, x):
         """For the fit: per line, the angle to the best-fitting vanishing point in units of the line's
         own uncertainty."""
-        a = self.signed(x[0], x[1], np.exp(x[2]))[0]
+        a = self.signed(x[0], x[1], np.exp(x[2]), x[3] if len(x) > 3 else 0.0)[0]
         k = np.abs(a).argmin(0)
         return a[k, np.arange(len(self.m))] / self.sd, k
 
@@ -124,6 +130,7 @@ def from_lines(image: np.ndarray, mask: np.ndarray | None = None, fov_range=(20.
     # came first); the fit from each start is judged by how well the lines fit at their own precision.
     lim = np.log([f_of(fov_range[1], h), f_of(fov_range[0], h)])
     lower, upper = np.array([-10, -np.pi / 2, lim[0] - 0.02]), np.array([10, np.pi / 2, lim[1] + 0.02])
+    npar = 3
     fits = []
     for k in range(0, len(pf), 4):
         k = k + int(np.argmax(pf[k:k + 4, 3]))
@@ -134,6 +141,19 @@ def from_lines(image: np.ndarray, mask: np.ndarray | None = None, fov_range=(20.
         fits.append((float((L.w * np.exp(-0.5 * (r / 3) ** 2)).sum()), sol, r, axis, np.abs(r) < 4))
     fits.sort(key=lambda t: -t[0])
     share, sol, r, axis, inl = fits[0]
+    if ROLL_MAX > 0 and abs(sol.x[1]) < np.radians(60):
+        # View bobbing rolls the camera while the player walks. Try the best fit with a roll as
+        # well, and keep it only where it fits clearly better: most pictures have no roll, and a
+        # free one there costs a little precision for nothing. Looking steeply up or down, roll
+        # and yaw turn the picture alike, and a fitted roll made one such view confidently wrong.
+        lo4, hi4 = np.append(lower, -ROLL_MAX), np.append(upper, ROLL_MAX)
+        rolled = least_squares(lambda x: L.residuals(x)[0], np.clip(np.append(sol.x, 0.0), lo4 + 1e-4, hi4 - 1e-4),
+                               loss="cauchy", f_scale=3.0, x_scale=[0.01] * 4, bounds=(lo4, hi4))
+        if sol.cost - rolled.cost >= ROLL_GAIN:
+            sol, npar = rolled, 4
+            r, axis = L.residuals(sol.x)
+            inl = np.abs(r) < 4
+            share = float((L.w * np.exp(-0.5 * (r / 3) ** 2)).sum())
     yaw, pitch, f = sol.x[0], sol.x[1], float(np.exp(sol.x[2]))
     fov = fov_of(f, h)
     per_axis = tuple(int((inl & (axis == i)).sum()) for i in range(3))
@@ -142,9 +162,9 @@ def from_lines(image: np.ndarray, mask: np.ndarray | None = None, fov_range=(20.
     n = int(inl.sum())
     note = ""
     try:
-        cov = np.linalg.inv(J.T @ J) * max(1.0, float((r[inl] ** 2).sum()) / max(n - 3, 1))
+        cov = np.linalg.inv(J.T @ J) * max(1.0, float((r[inl] ** 2).sum()) / max(n - npar, 1))
         dfov = -np.degrees(2 * (h / 2 / f) / (1 + (h / 2 / f) ** 2))  # d fov / d log f
-        sd = abs(dfov) * float(np.sqrt(cov[2, 2]))
+        sd = abs(dfov) * float(np.sqrt(cov[2, 2])) if cov[2, 2] > 0 else np.inf
         lead = cov @ (J * r[inl, None]).T  # what each line pulls the solution by (first order)
         pull = dfov * lead[2]
         up, down = np.sort(pull[pull > 0])[-FEW:].sum(), -np.sort(-pull[pull < 0])[-FEW:].sum() if (pull < 0).any() else 0.0
@@ -168,7 +188,8 @@ def from_lines(image: np.ndarray, mask: np.ndarray | None = None, fov_range=(20.
         note = ("the edges do not pin the FOV down: the camera looks almost straight along the blocks, or too few "
                 "directions of edges are in view")
     return Result(float(np.clip(fov, *fov_range)), float(low), float(high), float(np.degrees(yaw) % 90), float(np.degrees(pitch)), share,
-                  len(L), per_axis, determined, [(p[0], p[3]) for p in profile], note)
+                  len(L), per_axis, determined, [(p[0], p[3]) for p in profile], note,
+                  roll=float(np.degrees(sol.x[3])) if len(sol.x) > 3 else 0.0)
 
 
 def estimate(image: np.ndarray, mask: np.ndarray | None = None, fov_range=(20.0, 140.0),

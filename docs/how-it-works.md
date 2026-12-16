@@ -3,7 +3,8 @@
 Minecraft worlds are built from axis-aligned blocks. The straight edges in a screenshot therefore
 run along three world directions, and the edges of each direction meet in one vanishing point. Where
 those three points lie depends on three numbers only: the camera's yaw, its pitch and the focal
-length, because Minecraft's camera never rolls and looks through the middle of the picture.
+length, because Minecraft's camera looks through the middle of the picture and does not roll, but
+for view bobbing, which rolls it by a fraction of a degree while the player walks.
 
 1. **Find the edges.** Line segments are detected roughly (LSD on a reduced copy with raised
    local contrast).
@@ -23,7 +24,10 @@ length, because Minecraft's camera never rolls and looks through the middle of t
 6. **Search, then fit.** A coarse search over yaw and pitch for every FOV from 20 to 140 gives
    starting points all over the range. From each, yaw, pitch and focal length are fitted by least
    squares, every line weighted by its own error, with a robust loss so that edges of things that are
-   not blocks count little. The fit that the lines agree with best is the answer.
+   not blocks count little. The fit that the lines agree with best is the answer. That fit is tried
+   once more with a roll of up to 3° and keeps it if the lines fit clearly better (walking frames
+   with view bobbing were 0.5° to 3° off without it), unless the view is steeper than 60°, where
+   roll and yaw turn the picture alike.
 7. **Range.** The fitted value plus and minus 2.5 standard errors, widened by what leaving out the
    five most influential lines on either side would do, and by every other FOV that fewer than five
    lines speak against. This range, wider than 4° or with fewer than two block directions of at

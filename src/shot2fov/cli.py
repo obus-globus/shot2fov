@@ -42,7 +42,8 @@ def draw(image, res, mask, path):
     found, _, _ = measure(out, mask)
     centre = np.array([(w - 1) / 2, (h - 1) / 2])
     cols = ((60, 60, 255), (60, 220, 60), (255, 160, 40))
-    r, axis = (Lines(found).residuals(np.array([np.radians(res.yaw), np.radians(res.pitch), np.log(f_of(res.fov, h))]))
+    r, axis = (Lines(found).residuals(np.array([np.radians(res.yaw), np.radians(res.pitch), np.log(f_of(res.fov, h)),
+                                                np.radians(res.roll)]))
                if found and res.source != "cubes" else ([], []))
     for a, b in res.cube_edges:  # the fitted cubes, in magenta
         cv2.line(out, tuple(np.round(a + centre).astype(int)), tuple(np.round(b + centre).astype(int)), (255, 0, 255),
@@ -141,7 +142,7 @@ def main(argv=None):
             continue
         c = combine([res])
         d = {"picture": label, "determined": res.determined, "fov": round(res.fov, 3), "fov_low": round(res.fov_low, 3),
-             "fov_high": round(res.fov_high, 3), "yaw_mod_90": round(res.yaw, 2), "pitch": round(res.pitch, 2),
+             "fov_high": round(res.fov_high, 3), "yaw_mod_90": round(res.yaw, 2), "pitch": round(res.pitch, 2), "roll": round(res.roll, 2),
              "lines": res.segments, "lines_per_axis": res.per_axis, "cubes": res.cubes, "source": res.source,
              "note": res.note, "probability": _summary(c)}
         out.append(d)

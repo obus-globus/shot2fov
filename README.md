@@ -86,7 +86,7 @@ tool says so (17 to 22 % each). A few frames without the effect settle it.
 
 ## How well does it work?
 
-It was tested on over 1,300 screenshots and 240 video frames from real Minecraft 1.8.9, taken with
+It was tested on over 1,700 screenshots and 240 video frames from real Minecraft, taken with
 known settings: seven FOVs from 30 to 110, five window sizes, all the effects, hundreds of camera
 angles, rooms, buildings, terrain and single cubes.
 
@@ -98,6 +98,8 @@ angles, rooms, buildings, terrain and single cubes.
 - **Effects:** measured exactly where the game puts them (Speed II came out as ×1.2000, sprinting as
   ×1.1499).
 - **Picture size:** made no difference, from 854×480 to 1920×1080.
+- **Minecraft versions:** 1.8.9, 1.12.2, 1.20.1, 1.21.11 and 26.4 all work the same: 0.011° to 0.021°
+  typically on standing screenshots, and 0.028° while walking and sprinting with view bobbing on.
 
 The full numbers, and how they were measured, are in [docs/accuracy.md](docs/accuracy.md).
 
@@ -141,7 +143,10 @@ The details are in [docs/how-it-works.md](docs/how-it-works.md).
 - Two cubes exactly behind each other look like one cube at a different FOV. It can't tell, and it
   will be confidently wrong.
 - Cubes turned at an angle (a block on a rotated armor stand, say) don't fit the model.
-- Only tested on Minecraft 1.8.9 so far; no shaders, no resource packs.
+- Only tested on vanilla Minecraft (1.8.9 to 26.4); no shaders, no resource packs, no modded or
+  plugin servers. Things that change the player's speed beyond the listed effects (armour with
+  speed attributes, server plugins) change the FOV by factors the tool doesn't know; combined
+  frames then get odd answers.
 
 ## All options
 
