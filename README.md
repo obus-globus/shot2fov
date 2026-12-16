@@ -1,11 +1,15 @@
 # shot2fov
 
-The field of view of a Minecraft screenshot, measured from the picture alone.
+The field of view of a Minecraft screenshot or video, measured from the picture alone.
 
 ```
 $ uv run shot2fov screenshot.png
-screenshot.png: effective vertical FOV 49.95 (range 49.84 to 50.05); yaw 30.0 mod 90, pitch +5.0; 132 lines, 96% of their length fits
-  FOV setting if the player had: no effect 50, sprinting 43, Speed I or flying 45, Speed II 42, Speed II and sprinting 35, Slowness I 54, Slowness II 59
+screenshot.png: effective vertical FOV 89.99 (95 %: 89.93 to 90.05), from 180 lines; yaw 65.0 mod 90, pitch +12.0
+  most likely settings: 90 (no effect) 86%, 75 with Speed II 14%
+
+$ uv run shot2fov gameplay.mp4
+gameplay.mp4, 20 pictures combined (20 with an answer): effective vertical FOV 70.10 (95 %: 69.89 to 70.32)
+  most likely settings: 70 (no effect) 76%, 61 with sprinting 19%, 76 with Slowness I 4%
 ```
 
 On 972 real Minecraft screenshots with known settings it gave an answer for 79 % of them, and those
@@ -29,9 +33,14 @@ Needs Python 3.12 or newer and [uv](https://docs.astral.sh/uv/).
 
 ```
 uv sync
-uv run shot2fov PICTURE [PICTURE ...]
+uv run shot2fov PICTURE_OR_VIDEO [...]
 ```
 
+- A video (`.mp4`, `.mkv`, `.webm`, ...) is sampled at `--frames` frames (default 20), spread evenly,
+  and they are combined: one player, one FOV. `--verbose` also prints every frame.
+- `--combine` combines all pictures given, for several screenshots of the same player. Without it
+  every picture is answered on its own.
+- `--workers N` measures N pictures at the same time (default 4).
 - `--debug OUT.png` writes the picture with the lines it used, coloured by the world direction they
   were matched to (grey: none), and the fitted cubes in magenta. Look at this when a result seems
   wrong.
@@ -49,16 +58,21 @@ From Python: `shot2fov.estimate(image, mask)` returns a `Result` or `None`.
 
 - **Effective vertical FOV.** Minecraft's FOV setting is the vertical angle of view, and the game
   multiplies it while the player sprints, flies or has a Speed or Slowness effect. The picture only
-  shows the product. The second line lists the setting for the usual cases; which one applies has to
-  come from what else is known about the screenshot. The factors were measured, see
-  [Effects](#effects).
-- **Range.** How far the answer can move given how well the lines are measured: the fitted value
-  plus and minus 2.5 standard errors, widened by what leaving out the five most influential lines on
-  either side would do, and by every other FOV that fewer than five lines speak against. On the
-  test screenshots the true value was inside the range for 771 of 772 answers.
-- **Not determined.** Shown when that range is wider than 4°, or when fewer than two of the three
-  block directions have at least three lines. The best guess is still printed, but it can be off by
-  tens of degrees.
+  shows the product; the factors were measured, see [Effects](#effects).
+- **95 %.** Every answer is a probability over the effective FOV; the most likely value is printed
+  with the interval that holds 95 % of it. On the test screenshots the truth was inside it for 96 %
+  of them (the whole set of 972) and 98 % (the 330 cube pictures).
+- **Most likely settings.** The slider has whole numbers from 30 to 110, and each effect multiplies
+  by a known factor, so the probability carries over to setting-and-effect pairs. The prior gives
+  "no effect" half and the six effects a twelfth each. Some pairs cannot be told apart: 75 with
+  Speed II is 90, exactly like 90 without effects, so only the prior separates them.
+- **Not determined.** Printed when the 95 % interval is wide: the camera looks almost straight along
+  the blocks, or the picture has too few edges. Such a picture still adds what little it knows when
+  pictures are combined.
+- **Combined.** The probabilities of all pictures are multiplied, with a small allowance in each for
+  an answer that is off far beyond its interval, so that one wrong picture cannot outvote several
+  that agree; and with a share of the error kept common to all of them (frames of one video share the
+  same scene and the same encoder), so that many frames do not claim more than they know.
 - **From.** The last part of the first line says what the answer rests on: lines, cubes, or both.
   When both are determined they are combined, each weighted by its own range; when they disagree the
   answer is marked as not determined. Yaw and pitch are not printed for answers from cubes alone: a
@@ -91,7 +105,11 @@ length, because Minecraft's camera never rolls and looks through the middle of t
    starting points all over the range. From each, yaw, pitch and focal length are fitted by least
    squares, every line weighted by its own error, with a robust loss so that edges of things that are
    not blocks count little. The fit that the lines agree with best is the answer.
-7. **Range**, as described above.
+7. **Range.** The fitted value plus and minus 2.5 standard errors, widened by what leaving out the
+   five most influential lines on either side would do, and by every other FOV that fewer than five
+   lines speak against. This range, wider than 4° or with fewer than two block directions of at
+   least three lines, means not determined; and it is what the probability is made from (its two
+   halves set the two sides of a split normal). The "truth in range" columns below are about it.
 
 ### Cubes
 
@@ -270,15 +288,44 @@ pitch\yaw      0     1     2     3     4     5     6     8    10    15    22    
 A tilt of 10° is enough even at yaw 0, and level it works from a yaw of 2° in the room and 5° in
 front of the building. Straight up or down never works.
 
-### Video frames
+### Video frames and bitrate
 
-Frames from compressed 720p videos (280 frames from seven clips, `tools/eval_frames.py`): 49 % got an
-answer, with a median error of 0.21° and 0.70° at the 90th percentile; 99 % of the answers were
-within 2°. On the three clips whose FOV is known exactly (a rendered room and two real Minecraft
-recordings, all with yellow cubes) the median error was 0.12° to 0.16°. The aim-trainer clips do
-worse: their targets are small (about 55 pixels across, so one frame pins the FOV only to about
-±5°), the trainer draws lines across them, and the rooms have few sharp edges. For the four clips
-other than the exactly known ones the "true" FOV is itself an estimate from the whole video.
+Six recordings of 40 seconds (natural terrain, the outside of the house, the pink room with six
+cubes; at FOV 70 and 100) with the camera turning, slowly and in quick flicks, as a player does.
+Recorded near-lossless, then encoded the way streaming and recording software does (x264
+`veryfast`, constant bitrate, keyframe every 2 s, 720p60) at five bitrates. The same 240 frames from
+each:
+
+```
+                answered   median |error|   90th pct   worst   truth in range
+near-lossless      92 %         0.033°        0.17°     0.40°       100 %
+8 Mbit/s           90 %         0.068°        0.27°     0.53°       100 %
+4 Mbit/s           88 %         0.071°        0.36°     0.93°        99 %
+2 Mbit/s           79 %         0.092°        0.40°     1.23°       100 %
+1 Mbit/s           60 %         0.133°        0.50°     2.72°        97 %
+0.5 Mbit/s         38 %         0.181°        0.80°     1.93°        93 %
+```
+
+Compression costs answers before it costs accuracy: the encoder smears the fine edges first, and
+terrain suffers most (at 0.5 Mbit/s 14 % of the terrain frames got an answer, against 96 %
+near-lossless). Frames combined, random groups from one recording (`tools/eval_combine.py`):
+
+```
+                                frames   truth in 95 %   median |error|   worst
+1 Mbit/s                           1         94 %            0.245°        68°
+                                    3         95 %            0.110°        11°
+                                   10         98 %            0.060°        0.62°
+0.5 Mbit/s                          1         87 %            0.575°        80°
+                                   10         95 %            0.110°        4.6°
+                                   40        100 %            0.062°        0.52°
+near-lossless                      10        100 %            0.015°        0.19°
+```
+
+(Here "1 frame" counts every frame, also those without an answer, by its most likely value.) A
+dozen frames of a 1 Mbit/s video give about what one clean screenshot gives. On three earlier clips
+whose FOV is known exactly (a rendered room and two real Minecraft recordings at about 1.2 Mbit/s),
+which played no part in tuning the combination, the 95 % interval held the truth for 98 to 100 % of
+the groups of 3, 10 and 40 frames.
 
 ### What the tests changed
 
@@ -303,8 +350,10 @@ their HUD mods, pictures that were scaled or cropped after they were taken.
 - `src/shot2fov/lines.py`: finding edges, measuring them to a fraction of a pixel, joining them.
 - `src/shot2fov/estimate.py`: the line fit, the range, and the combination with cubes.
 - `src/shot2fov/cubes.py`: the FOV from whole cubes.
+- `src/shot2fov/probability.py`: probabilities, settings, combining pictures.
 - `src/shot2fov/geometry.py`: conventions (FOV, focal length, camera axes).
 - `src/shot2fov/cli.py`: the command, the default mask, the debug picture.
-- `tools/eval_shots.py`, `tools/eval_frames.py`, `tools/summarise.py`: the accuracy measurements above.
+- `tools/eval_shots.py`, `tools/eval_frames.py`, `tools/summarise.py`, `tools/eval_combine.py`: the
+  accuracy measurements above.
 - `tools/capture_shots.py`, `tools/capture_cubes.py`, `tools/capture_session.sh`: how the screenshot
   sets were taken (xdotool driving a running game).

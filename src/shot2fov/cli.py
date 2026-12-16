@@ -1,11 +1,17 @@
-"""shot2fov: the field of view of a Minecraft screenshot.
+"""shot2fov: the field of view of Minecraft screenshots and videos.
 
-usage: shot2fov IMAGE [IMAGE ...] [--no-hud-mask] [--mask x0,y0,x1,y1] [--cube-colour h0,h1,s,v] [--no-cubes]
-                [--json] [--debug OUT.png]
+usage: shot2fov PICTURE_OR_VIDEO [...] [--combine] [--frames 20] [--workers 4] [--no-hud-mask]
+                [--mask x0,y0,x1,y1] [--cube-colour h0,h1,s,v] [--no-cubes] [--json] [--debug OUT.png]
+
+Every picture gets the most likely effective FOV, a 95 % interval and the most likely settings.
+A video is sampled at --frames frames, which are combined (one player, one FOV). --combine also
+combines all pictures given.
 """
 
 import argparse
 import json
+from concurrent.futures import ProcessPoolExecutor
+from multiprocessing import get_context
 from pathlib import Path
 
 import cv2
@@ -13,11 +19,9 @@ import numpy as np
 
 from .estimate import Lines, estimate, measure
 from .geometry import f_of
+from .probability import combine, describe_settings
 
-# Effective FOV = setting x factor. Minecraft's factor is (movement speed / walking speed + 1) / 2, times 1.1
-# while flying; all of these were measured on screenshots (see the README).
-EFFECTS = (("no effect", 1.0), ("sprinting", 1.15), ("Speed I or flying", 1.1), ("Speed II", 1.2),
-           ("Speed II and sprinting", 1.41), ("Slowness I", 0.925), ("Slowness II", 0.85))
+VIDEO = {".mp4", ".mkv", ".webm", ".mov", ".avi", ".flv", ".m4v", ".ts"}
 
 
 def hud_mask(h, w):
@@ -27,11 +31,6 @@ def hud_mask(h, w):
     m[int(0.45 * h):, int(0.55 * w):] = False
     m[int(0.86 * h):, int(0.3 * w):int(0.7 * w)] = False
     return m
-
-
-def settings(fov):
-    """FOV settings that would give this effective FOV, for the effects that fit the slider (30-110)."""
-    return [(name, fov / k) for name, k in EFFECTS if 29.5 <= fov / k <= 110.5]
 
 
 def draw(image, res, mask, path):
@@ -54,54 +53,122 @@ def draw(image, res, mask, path):
     cv2.imwrite(str(path), out)
 
 
+def _mask(args, h, w):
+    mask = np.ones((h, w), bool) if args["no_hud_mask"] else hud_mask(h, w)
+    for x0, y0, x1, y1 in args["rects"]:
+        mask[y0:y1, x0:x1] = False
+    return mask
+
+
+def _job(job):
+    """Load one picture (a file, or a frame of a video) and estimate it."""
+    cv2.setNumThreads(1)
+    kind, path, frame, args = job
+    if kind == "image":
+        img = cv2.imread(path)
+    else:
+        cap = cv2.VideoCapture(path)
+        cap.set(cv2.CAP_PROP_POS_FRAMES, frame)
+        ok, img = cap.read()
+        img = img if ok else None
+    if img is None:
+        return None, "cannot read"
+    res = estimate(img, _mask(args, *img.shape[:2]), cube_hsv=args["cube_hsv"])
+    return res, None if res is not None else "too few straight edges"
+
+
+def _source(res):
+    return {"lines": f"{res.segments} lines", "cubes": f"{res.cubes} cube(s)",
+            "both": f"{res.segments} lines and {res.cubes} cube(s)"}[res.source]
+
+
+def _summary(c):
+    return {"fov": round(c.fov, 3), "low95": round(c.low, 3), "high95": round(c.high, 3), "pictures": c.pictures,
+            "pictures_with_an_answer": c.used,
+            "settings": [{"setting": s, "effect": name, "effective_fov": round(e, 3), "probability": round(w, 4)}
+                         for w, s, name, e in c.settings[:8]]}
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("images", nargs="+", type=Path)
+    p.add_argument("inputs", nargs="+", type=Path, metavar="PICTURE_OR_VIDEO")
+    p.add_argument("--combine", action="store_true", help="combine all pictures given: one player, one FOV")
+    p.add_argument("--frames", type=int, default=20, help="frames to sample from each video (default 20)")
+    p.add_argument("--workers", type=int, default=4, help="pictures measured at the same time (default 4)")
     p.add_argument("--no-hud-mask", action="store_true", help="use the whole picture (a screenshot taken with F1)")
     p.add_argument("--mask", action="append", default=[], metavar="x0,y0,x1,y1", help="ignore this rectangle (repeatable)")
     p.add_argument("--cube-colour", default="12,35,120,80", metavar="h0,h1,s,v",
                    help="colour of whole cubes to measure, in OpenCV HSV: hue from, hue to, minimum saturation, minimum "
                         "value (default: the yellow and orange of aim-trainer targets)")
     p.add_argument("--no-cubes", action="store_true", help="use the edges only, not whole cubes")
+    p.add_argument("--verbose", action="store_true", help="also print every frame of a video")
     p.add_argument("--json", action="store_true")
     p.add_argument("--debug", type=Path, help="write the picture with the matched edges drawn in (one image only)")
-    args = p.parse_args(argv)
+    a = p.parse_args(argv)
+    jargs = {"no_hud_mask": a.no_hud_mask, "rects": [tuple(int(v) for v in r.split(",")) for r in a.mask],
+             "cube_hsv": None if a.no_cubes else tuple(int(v) for v in a.cube_colour.split(","))}
+    jobs, labels, groups = [], [], []
+    for path in a.inputs:
+        if path.suffix.lower() in VIDEO:
+            n = int(cv2.VideoCapture(str(path)).get(cv2.CAP_PROP_FRAME_COUNT))
+            if n <= 0:
+                raise SystemExit(f"cannot read {path}")
+            fps = cv2.VideoCapture(str(path)).get(cv2.CAP_PROP_FPS) or 60
+            for fr in np.linspace(0, n - 1, min(a.frames, n) + 2)[1:-1].astype(int):
+                jobs.append(("video", str(path), int(fr), jargs))
+                labels.append(f"{path} at {fr / fps:.2f} s")
+                groups.append(str(path))
+        else:
+            jobs.append(("image", str(path), 0, jargs))
+            labels.append(str(path))
+            groups.append(str(path))
+    if a.combine:
+        groups = ["all pictures"] * len(jobs)
+    if len(jobs) > 1 and a.workers > 1:
+        with ProcessPoolExecutor(a.workers, mp_context=get_context("spawn")) as ex:
+            done = list(ex.map(_job, jobs))
+    else:
+        done = [_job(j) for j in jobs]
+
     out = []
-    for path in args.images:
-        img = cv2.imread(str(path))
-        if img is None:
-            raise SystemExit(f"cannot read {path}")
-        h, w = img.shape[:2]
-        mask = np.ones((h, w), bool) if args.no_hud_mask else hud_mask(h, w)
-        for x0, y0, x1, y1 in [tuple(int(v) for v in r.split(",")) for r in args.mask]:
-            mask[y0:y1, x0:x1] = False
-        res = estimate(img, mask, cube_hsv=None if args.no_cubes else tuple(int(v) for v in args.cube_colour.split(",")))
+    for label, group, (res, err) in zip(labels, groups, done):
+        single = groups.count(group) == 1
         if res is None:
-            out.append({"image": str(path), "error": "too few straight edges"})
-            if not args.json:
-                print(f"{path}: too few straight edges")
+            out.append({"picture": label, "error": err})
+            if not a.json and (single or a.verbose or a.combine):
+                print(f"{label}: {err}")
             continue
-        d = {"image": str(path), "determined": res.determined, "fov": round(res.fov, 2), "fov_low": round(res.fov_low, 2),
-             "fov_high": round(res.fov_high, 2), "yaw_mod_90": round(res.yaw, 1), "pitch": round(res.pitch, 1),
-             "score": round(res.score, 3), "lines": res.segments, "lines_per_axis": res.per_axis, "cubes": res.cubes, "source": res.source, "note": res.note,
-             "settings": {name: round(v, 1) for name, v in settings(res.fov)} if res.determined else {}}
+        c = combine([res])
+        d = {"picture": label, "determined": res.determined, "fov": round(res.fov, 3), "fov_low": round(res.fov_low, 3),
+             "fov_high": round(res.fov_high, 3), "yaw_mod_90": round(res.yaw, 2), "pitch": round(res.pitch, 2),
+             "lines": res.segments, "lines_per_axis": res.per_axis, "cubes": res.cubes, "source": res.source,
+             "note": res.note, "probability": _summary(c)}
         out.append(d)
-        if not args.json:
-            source = {"lines": f"{res.segments} lines", "cubes": f"{res.cubes} cube(s)",
-                      "both": f"{res.segments} lines and {res.cubes} cube(s)"}[res.source]
+        if not a.json and (single or a.verbose or a.combine):
             if res.determined:
                 yaw = res.yaw % 90 if res.yaw % 90 < 89.95 else 0.0
-                angles = "" if res.source == "cubes" else f"yaw {yaw:.1f} mod 90, pitch {res.pitch:+.1f}; "
-                print(f"{path}: effective vertical FOV {res.fov:.2f} (range {res.fov_low:.2f} to {res.fov_high:.2f}); "
-                      f"{angles}from {source}")
-                print("  FOV setting if the player had: " + ", ".join(f"{name} {v:.0f}" for name, v in settings(res.fov)))
+                angles = "" if res.source == "cubes" else f"; yaw {yaw:.1f} mod 90, pitch {res.pitch:+.1f}"
+                print(f"{label}: effective vertical FOV {c.fov:.2f} (95 %: {c.low:.2f} to {c.high:.2f}), "
+                      f"from {_source(res)}{angles}")
+                print(f"  most likely settings: {describe_settings(c)}")
             else:
-                print(f"{path}: not determined. {res.note} (best guess {res.fov:.0f}, range {res.fov_low:.0f} to "
-                      f"{res.fov_high:.0f}; {source})")
-        if args.debug:
-            draw(img, res, mask, args.debug)
-    if args.json:
-        print(json.dumps(out, indent=2))
+                print(f"{label}: not determined, {res.note} (95 %: {c.low:.0f} to {c.high:.0f}; {_source(res)})")
+        if a.debug and len(jobs) == 1:
+            img = cv2.imread(label)
+            draw(img, res, _mask(jargs, *img.shape[:2]), a.debug)
+    combined = []
+    for group in dict.fromkeys(groups):
+        members = [res for g, (res, _) in zip(groups, done) if g == group]
+        if len(members) < 2:
+            continue
+        c = combine(members)
+        combined.append({"group": group, **_summary(c)})
+        if not a.json:
+            print(f"{group}, {c.pictures} pictures combined ({c.used} with an answer): effective vertical FOV {c.fov:.2f} "
+                  f"(95 %: {c.low:.2f} to {c.high:.2f})")
+            print(f"  most likely settings: {describe_settings(c)}")
+    if a.json:
+        print(json.dumps({"pictures": out, "combined": combined}, indent=2))
 
 
 if __name__ == "__main__":
