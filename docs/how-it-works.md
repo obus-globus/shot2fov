@@ -72,9 +72,15 @@ behind each other, say). One picture is reported as the most likely value and th
 with "no effect" given half the prior and the six effects a twelfth each.
 
 Several pictures of one player (a video, or `--combine`) share the setting but not necessarily the
-effect. For every setting the likelihood of each picture is summed over the effects (weighted by the
-prior) and these sums are multiplied across pictures; the best setting then tells which effect each
-picture most likely had. The pictures' answers divided by their effect's factor are combined into
+effect. They also share the set of effects they show, one to three of them: one effect with the
+single-picture prior, two or three less likely (60, 30 and 10 % by size). Within the set each picture
+has any of its effects, equally likely, so a set needs as many effects as the pictures call for and
+no more. The prior sits on the set, not on every picture: put on every picture, as at first, 13
+frames of one sprint made "no effect" 6^13 times likelier than sprinting, and a clip sprinted
+throughout came out as the nearest whole setting without effect at 100 %. For every setting the
+likelihood is summed over the sets and over a shift shared by all pictures (below); the best setting
+and set then tell which effect each picture most likely had. The pictures' answers divided by their
+effect's factor are combined into
 "measured as": their likelihoods multiplied, then widened by a fifth of one picture's standard error,
 the part of the error that frames of one video share (the same scene, the same encoder). Without that
 widening, 40 frames of a 1 Mbit/s video gave 95 % intervals that missed the truth for one recording

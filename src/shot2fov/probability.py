@@ -108,33 +108,73 @@ class Frames:
     pictures: int
     used: int
     settings: list  # (probability, setting), most likely first
+    explained: list  # per entry of settings: the most likely set of effects (names) at that setting
     effects: dict  # effect name -> pictures put down to it, at the most likely setting
     picture_effects: list  # per picture given: its most likely effect at that setting, or None (no answer / vague)
     base: Combined  # the pictures' answers divided by their effect's factor, combined: the setting as measured
 
 
+MAX_EFFECTS = 3  # different effects one group of pictures may show
+SIZE_PRIOR = (0.6, 0.3, 0.1)  # chance the group shows 1, 2 or 3 different effects
+SHARED_STEPS = np.linspace(-3, 3, 25)  # the shared error, in units of its standard deviation
+
+
+def _effect_sets():
+    """Every set of up to MAX_EFFECTS effects with its log prior: the size from SIZE_PRIOR, and within
+    one size in proportion to the product of the effects' priors, so that a group showing one
+    effect throughout is weighed as one picture would be (no effect 6 to 1 against each other)."""
+    from itertools import combinations
+
+    out = []
+    for size, ps in enumerate(SIZE_PRIOR, 1):
+        sets = list(combinations(range(len(EFFECTS)), size))
+        w = np.array([np.prod([EFFECTS[k][2] for k in c]) for c in sets])
+        out += [(list(c), float(np.log(ps * wi / w.sum()))) for c, wi in zip(sets, w)]
+    return out
+
+
 def combine_frames(results, grid=GRID):
     """Combine pictures of one player when the effect may differ between them: the FOV setting is
-    shared, each picture has its own effect (with the prior in EFFECTS). A video of someone who
-    sprints now and then would otherwise show two FOVs, and combining them as one would leave out
-    whichever is rarer."""
+    shared, and so is the set of effects the group shows (up to MAX_EFFECTS); each picture has one
+    effect from that set, all equally likely. A video of someone who sprints now and then would
+    otherwise show two FOVs, and combining them as one would leave out whichever is rarer.
+
+    The effect prior belongs to the group, not to every picture: given to every picture, 13 frames
+    of one sprint made "no effect" 6^13 times likelier than sprinting, and the answer the nearest
+    whole setting without effect at 100 %. The error shared by the pictures (SHARED) is a common
+    shift of all their FOVs, summed out."""
     from types import SimpleNamespace
+
+    from scipy.special import logsumexp
 
     answered = [r for r in results if r is not None and np.isfinite(r.fov)]
     lls = [log_likelihood(r.fov, r.fov_low, r.fov_high, r.determined, grid) for r in answered]
-    logp = np.zeros(len(SETTINGS))
-    per = np.zeros((len(answered), len(EFFECTS), len(SETTINGS)))
-    for i, ll in enumerate(lls):
-        for j, (_, factor, prior) in enumerate(EFFECTS):
-            eff = SETTINGS * factor
-            per[i, j] = np.where((eff >= grid[0]) & (eff <= grid[-1]), np.interp(eff, grid, ll), -50.0) + np.log(prior)
-        m = per[i].max(0)
-        logp += m + np.log(np.exp(per[i] - m).sum(0))
+    sds = [(r.fov_high - r.fov_low) / 5 for r in answered if r.fov_high > r.fov_low]
+    sigma = SHARED * float(np.median(sds)) if len(answered) > 1 and sds else 0.0
+    shifts = sigma * SHARED_STEPS if sigma > 0 else np.zeros(1)
+    log_shift = -0.5 * SHARED_STEPS ** 2 if sigma > 0 else np.zeros(1)
+    log_shift = log_shift - logsumexp(log_shift)
+    factors = np.array([f for _, f, _ in EFFECTS])
+    eff = SETTINGS[None, None, :] * factors[:, None, None] + shifts[None, :, None]  # effect, shift, setting
+    inside = (eff >= grid[0]) & (eff <= grid[-1])
+    per = np.array([np.where(inside, np.interp(eff, grid, ll), -50.0) for ll in lls]).reshape(
+        len(lls), len(EFFECTS), len(shifts), len(SETTINGS))
+    sets = _effect_sets()
+    joint = np.full((len(sets), len(SETTINGS)), -np.inf)  # log p(effect set, setting)
+    for n, (ks, lp) in enumerate(sets):
+        if answered:
+            each = logsumexp(per[:, ks], axis=1) - np.log(len(ks))  # picture, shift, setting
+            joint[n] = logsumexp(each.sum(0) + log_shift[:, None], axis=0) + lp
+        else:
+            joint[n] = lp
+    logp = logsumexp(joint, axis=0)
     p = np.exp(logp - logp.max())
     p /= p.sum()
     order = np.argsort(-p)
     best = order[0]
-    which = per[:, :, best].argmax(1) if answered else np.zeros(0, int)
+    ks = sets[int(np.argmax(joint[:, best]))][0]
+    mine = logsumexp(per[:, ks][..., best] + log_shift[None, None, :], axis=2) if answered else np.zeros((0, 1))
+    which = [ks[int(i)] for i in mine.argmax(1)]
     effects = {}
     for r, j in zip(answered, which):
         if r.determined:  # a picture that pins nothing down cannot tell an effect either
@@ -143,5 +183,6 @@ def combine_frames(results, grid=GRID):
                               determined=r.determined) for r, j in zip(answered, which)]
     names = iter([EFFECTS[j][0] if r.determined else None for r, j in zip(answered, which)])
     picture_effects = [next(names) if r is not None and np.isfinite(r.fov) else None for r in results]
-    return Frames(len(results), len(answered), [(float(p[k]), int(SETTINGS[k])) for k in order], effects,
+    explained = [tuple(EFFECTS[k][0] for k in sets[int(np.argmax(joint[:, i]))][0]) for i in order]
+    return Frames(len(results), len(answered), [(float(p[k]), int(SETTINGS[k])) for k in order], explained, effects,
                   picture_effects, combine(scaled, grid))

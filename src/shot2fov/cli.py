@@ -167,14 +167,17 @@ def main(argv=None):
         for d, eff in zip([d for d, g in zip(out, groups) if g == group], fr.picture_effects):
             d["effect_in_combination"] = eff
         combined.append({"group": group, "pictures": fr.pictures, "pictures_with_an_answer": fr.used,
-                         "settings": [{"setting": s, "probability": round(w, 4)} for w, s in fr.settings[:8]],
+                         "settings": [{"setting": s, "effects": list(e), "probability": round(w, 4)}
+                                      for (w, s), e in zip(fr.settings[:8], fr.explained)],
                          "effects": fr.effects, "setting_measured": round(b.fov, 3), "setting_low95": round(b.low, 3),
                          "setting_high95": round(b.high, 3)})
         if not a.json:
             w, s = fr.settings[0]
-            others = ", ".join(f"{s2} {w2:.0%}" for w2, s2 in fr.settings[1:4] if w2 >= 0.01)
+            others = ", ".join(f"{s2} ({' + '.join(e2)}) {w2:.0%}" for (w2, s2), e2 in zip(fr.settings[1:4], fr.explained[1:4])
+                               if w2 >= 0.01)
             effects = ", ".join(f"{name} in {n}" for name, n in sorted(fr.effects.items(), key=lambda t: -t[1]))
-            print(f"{group}, {fr.pictures} pictures combined ({fr.used} with an answer): FOV setting {s} ({w:.0%})"
+            print(f"{group}, {fr.pictures} pictures combined ({fr.used} with an answer): "
+                  f"FOV setting {s} ({' + '.join(fr.explained[0])}) {w:.0%}"
                   + (f", then {others}" if others else ""))
             print(f"  measured as {b.fov:.2f} (95 %: {b.low:.2f} to {b.high:.2f}); effects: {effects or 'none told'}")
     if a.json:

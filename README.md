@@ -9,7 +9,7 @@ screenshot.png: effective vertical FOV 90.01 (95 %: 89.95 to 90.07), from 234 li
   most likely settings: 90 (no effect) 85%, 75 with Speed II 14%
 
 $ uv run shot2fov gameplay.mp4
-gameplay.mp4, 20 pictures combined (20 with an answer): FOV setting 70 (100%)
+gameplay.mp4, 20 pictures combined (20 with an answer): FOV setting 70 (no effect) 100%
   measured as 70.01 (95 %: 69.86 to 70.16); effects: no effect in 14
 ```
 
@@ -64,6 +64,9 @@ gives one setting, and the output tells you how many frames looked like which ef
 ("effects: no effect in 7, sprinting in 8"). In a test with walking and sprinting screenshots mixed,
 it found setting 70 with every sprinting frame recognised as such. Frames caught while the FOV is
 changing (the game eases into a sprint over a few ticks) fit no effect well and count for little.
+A clip with one effect throughout has the same trouble as one screenshot: 30 seconds of sprinting at
+70 measure as 80.4, which fits 70 sprinting as well as 73 with Speed I or 67 with Speed II, and the
+tool says so (17 to 22 % each). A few frames without the effect settle it.
 
 ## Getting a good answer
 
