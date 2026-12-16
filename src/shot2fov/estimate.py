@@ -20,6 +20,8 @@ SIGMA = np.radians(1.0)  # how well a segment has to point at a vanishing point 
 WORK_WIDTH = 960  # the picture is brought to this width before looking for edges
 MIN_LEN = 0.03  # shortest edge that counts, as a fraction of the picture's width
 MAX_SEG = 600  # at most this many edges, the longest first
+FEW = 5  # an estimate that rests on no more than this many edges is not trusted (see estimate)
+SCREEN_ALIGNED = np.radians(0.4)  # closer than this to level or upright counts as drawn on the screen
 BLUR = 1.2  # smoothing before edge detection (pixels at WORK_WIDTH); more loses the short edges of terrain
 
 
@@ -44,8 +46,8 @@ def axes_in_camera(yaw, pitch):
 
 
 def find_segments(gray: np.ndarray, mask: np.ndarray | None = None, min_len: float = MIN_LEN):
-    """Straight edges of a grey picture as rows (x1, y1, x2, y2), in the picture's own pixels.
-    min_len is a fraction of the picture's width. Local contrast is raised first, which brings out
+    """Straight edges of a grey picture as rows (x1, y1, x2, y2), in the picture's own pixels, without
+    those that are exactly level or upright. min_len is a fraction of the picture's width. Local contrast is raised first, which brings out
     the soft edges between blocks of the same kind that differ only in shading."""
     h, w = gray.shape
     s = WORK_WIDTH / w
@@ -55,7 +57,18 @@ def find_segments(gray: np.ndarray, mask: np.ndarray | None = None, min_len: flo
     if lines is None:
         return np.zeros((0, 4))
     seg = lines.reshape(-1, 4).astype(float) / s
-    keep = np.hypot(seg[:, 2] - seg[:, 0], seg[:, 3] - seg[:, 1]) >= min_len * w
+    dx, dy = np.abs(seg[:, 2] - seg[:, 0]), np.abs(seg[:, 3] - seg[:, 1])
+    length = np.hypot(dx, dy)
+    keep = length >= min_len * w
+    # Lines that are level or upright on screen are left out: those that leave the pixel row or
+    # column they start in by no more than three pixels (at 1280 wide), or by less than 0.4 degrees.
+    # Two reasons. HUD panels, chat lines and the hotbar are made of such lines, and a vanishing point
+    # gets pulled onto them (the top edge of the chat box alone moved one estimate by 6 degrees). And
+    # a level block edge over a textured wall is found in pieces that each slant by a pixel or two,
+    # all the same way, which reads as a small yaw that is not there. Block edges are only level or
+    # upright when their vanishing point is very far away, and then they say next to nothing about the
+    # focal length.
+    keep &= np.minimum(dx, dy) > np.maximum(3.0 * w / 1280, length * np.sin(SCREEN_ALIGNED))
     if mask is not None:
         mx = ((seg[:, 0] + seg[:, 2]) / 2).astype(int).clip(0, w - 1)
         my = ((seg[:, 1] + seg[:, 3]) / 2).astype(int).clip(0, h - 1)
@@ -84,11 +97,11 @@ class Edges:
         cos = np.abs(self.u[:, 0] * vx + self.u[:, 1] * vy) / (np.hypot(vx, vy) + 1e-12)
         return np.arccos(np.clip(cos, 0, 1))
 
-    def score(self, yaw, pitch, f, sigma=SIGMA):
+    def score(self, yaw, pitch, f, sigma=SIGMA, w=None):
         """Share of the edge length that points at one of the three vanishing points (0 to 1), per
-        hypothesis."""
+        hypothesis. w: other weights than the segments' lengths."""
         a = self.angles(np.atleast_1d(yaw), np.atleast_1d(pitch), f).min(1)
-        return (self.w * np.exp(-0.5 * (a / sigma) ** 2)).sum(-1)
+        return ((self.w if w is None else w) * np.exp(-0.5 * (a / sigma) ** 2)).sum(-1)
 
 
 @dataclass
@@ -125,8 +138,8 @@ def estimate(image: np.ndarray, mask: np.ndarray | None = None, fov_range=(20.0,
 
     For every FOV in the range the best yaw and pitch are found; the FOV whose best fit is the best of
     all is the estimate. How far to trust it comes from resampling: the same comparison is repeated
-    with the edges drawn at random with replacement, and fov_low..fov_high is where 95 % of those
-    repeats put the best FOV. When the camera looks almost straight along the blocks, or only one
+    with the edges drawn at random with replacement (in two ways, see the comments below), and
+    fov_low..fov_high is where 95 % of those repeats put the best FOV. When the camera looks almost straight along the blocks, or only one
     direction of edges is in view, every FOV fits about equally and the repeats scatter over the whole
     range; the result is then marked as not determined."""
     gray = image if image.ndim == 2 else cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
@@ -163,9 +176,29 @@ def estimate(image: np.ndarray, mask: np.ndarray | None = None, fov_range=(20.0,
     rng = np.random.default_rng(seed)
     counts = rng.multinomial(len(seg), np.full(len(seg), 1 / len(seg)), size=resamples).T  # (segment, repeat)
     wb = counts * edges.w[:, None]
-    picks = fovs[np.argmax(K @ (wb / wb.sum(0)), axis=0)]
+    wb = wb / wb.sum(0)
+    picks = fovs[np.argmax(K @ wb, axis=0)]
     fov_low, fov_high = (float(v) for v in np.percentile(picks, [2.5, 97.5]))
-    fov_low, fov_high = min(fov_low, fov), max(fov_high, fov)
+    # The comparison above keeps each FOV's yaw and pitch as fitted to all edges, which shows whether
+    # another FOV far away fits as well, but understates how far the best one can wander. So the fit
+    # is also redone in full, from the best solution, for some of the resampled sets.
+    x0 = np.array([yaw, pitch, np.log(f_of(fov, h))])
+    lim = np.log([f_of(fov_range[1], h), f_of(fov_range[0], h)])
+    near = []
+    for k in range(min(40, resamples)):
+        r = minimize(lambda x: -float(edges.score(x[0], x[1], np.exp(np.clip(x[2], *lim)), w=wb[:, k])[0]), x0,
+                     method="Nelder-Mead", options={"xatol": 3e-4, "fatol": 1e-6, "maxiter": 200,
+                                                    "initial_simplex": [x0] + [x0 + np.eye(3)[i] * 0.01 for i in range(3)]})
+        near.append(fov_of(float(np.exp(np.clip(r.x[2], *lim))), h))
+    lo2, hi2 = np.percentile(near, [2.5, 97.5])
+    fov_low, fov_high = min(fov_low, float(lo2), fov), max(fov_high, float(hi2), fov)
+    # Resampling rarely leaves out a particular handful of edges, so it does not notice when a
+    # handful decides. For every other FOV: would it fit as well as the best one without the FEW
+    # edges that speak most against it? If so it belongs to the range.
+    gain = edges.w * (K[np.argmin(np.abs(fovs - fov))] - K)  # (fov, segment): what each edge adds to the best one's lead
+    lead = gain.sum(1) - np.sort(gain, axis=1)[:, -FEW:].sum(1)
+    rivals = fovs[lead <= 0]
+    fov_low, fov_high = min(fov_low, float(rivals.min())), max(fov_high, float(rivals.max()))
     a = edges.angles(np.array([yaw]), np.array([pitch]), f_of(fov, h))[0]
     which = np.where(a.min(0) < 2 * SIGMA, a.argmin(0), -1)
     per_axis = tuple(int((which == i).sum()) for i in range(3))

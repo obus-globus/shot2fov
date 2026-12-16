@@ -12,8 +12,10 @@ import numpy as np
 
 from .estimate import Edges, SIGMA, axes_in_camera, estimate, f_of, find_segments
 
-# effective FOV = setting x factor; from Minecraft's FOV modifier (movement speed / walk speed + 1) / 2
-EFFECTS = (("no effect", 1.0), ("sprinting", 1.15), ("Speed I", 1.1), ("Speed II", 1.2), ("Speed II and sprinting", 1.41))
+# Effective FOV = setting x factor. Minecraft's factor is (movement speed / walking speed + 1) / 2, times 1.1
+# while flying; all of these were measured on screenshots (see the README).
+EFFECTS = (("no effect", 1.0), ("sprinting", 1.15), ("Speed I or flying", 1.1), ("Speed II", 1.2),
+           ("Speed II and sprinting", 1.41), ("Slowness I", 0.925), ("Slowness II", 0.85))
 
 
 def hud_mask(h, w):

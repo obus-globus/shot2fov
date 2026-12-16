@@ -1,9 +1,10 @@
 """Run the estimator on screenshot sets with known FOV and camera angles and report the errors.
 
-usage: uv run python tools/eval_shots.py DIR [DIR ...] [--workers 6] [--csv out.csv]
+usage: uv run python tools/eval_shots.py DIR [DIR ...] [--workers 6] [--csv out.csv] [--grid]
 
 Each DIR holds PNGs and a manifest.json: a list of {"file", "fov_effective", "yaw", "pitch", "scene",
-"hud"} (yaw and pitch in degrees, as given to Minecraft's /tp).
+"hud", optional "effect"} (yaw and pitch in degrees, as given to Minecraft's /tp).
+--grid: also print, per scene, a table of the error by yaw and pitch (for sets that sweep both).
 """
 
 import argparse
@@ -22,6 +23,7 @@ def _task(item):
     from shot2fov.estimate import estimate
 
     img = cv2.imread(item["path"])
+    item = {**item, "size": f"{img.shape[1]}x{img.shape[0]}"}
     r = estimate(img, hud_mask(*img.shape[:2]) if item["hud"] else None)
     if r is None:
         return {**item, "fov": np.nan, "low": np.nan, "high": np.nan, "est_yaw": np.nan, "est_pitch": np.nan,
@@ -42,12 +44,13 @@ def main():
     ap.add_argument("dirs", nargs="+", type=Path)
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--csv", type=Path)
+    ap.add_argument("--grid", action="store_true")
     args = ap.parse_args()
     items = []
     for d in args.dirs:
         for o in json.loads((d / "manifest.json").read_text()):
-            items.append({"path": str(d / o["file"]), "true": float(o["fov_effective"]), "yaw": o["yaw"], "pitch": o["pitch"],
-                          "scene": o["scene"], "hud": bool(o["hud"])})
+            items.append({"path": str(d / o["file"]), "true": float(o["fov_effective"]), "setting": float(o.get("fov_setting", o["fov_effective"])), "yaw": o["yaw"], "pitch": o["pitch"],
+                          "scene": o["scene"], "hud": bool(o["hud"]), "effect": o.get("effect", "none"), "set": d.name})
     with get_context("spawn").Pool(args.workers) as pool:
         rows = pool.map(_task, items, chunksize=2)
     if args.csv:
@@ -80,12 +83,34 @@ def main():
     print(line("all", np.ones(len(rows), bool)))
     for t in sorted(set(g("true"))):
         print(line(f"true FOV {t:g}", g("true") == t))
+    size = np.array([r["size"] for r in rows])
+    effect = np.array([r["effect"] for r in rows])
+    if len(set(size)) > 1:
+        for z in sorted(set(size), key=lambda v: int(v.split("x")[0])):
+            print(line(f"picture {z}", size == z))
+    if len(set(effect)) > 1:
+        for e in dict.fromkeys(effect):
+            sel = (effect == e) & det
+            extra = "" if not sel.any() else f"  | measured / setting: median {np.median(g('fov')[sel] / np.array([r['setting'] for r in rows], float)[sel]):.3f}"
+            print(line(f"effect: {e}", effect == e) + extra)
     for sc in dict.fromkeys(scene):
         print(line(f"scene: {sc}", scene == sc))
     print(line("with HUD and hand", hud))
     print(line("HUD hidden (F1)", ~hud))
     for lo, hi in ((0, 3), (3, 12), (12, 25), (25, 60)):
         print(line(f"{lo}-{hi} deg off a block axis", (off >= lo) & (off < hi)))
+    if args.grid:
+        for sc in dict.fromkeys(scene):
+            sel = scene == sc
+            ys, ps = sorted(set(g("yaw")[sel])), sorted(set(g("pitch")[sel]))
+            print(f"\n{sc}: error in degrees by yaw (columns) and pitch (rows); a dot = not determined")
+            print("pitch\\yaw " + "".join(f"{y:6g}" for y in ys))
+            for p in ps:
+                cells = []
+                for y in ys:
+                    k = np.flatnonzero(sel & (g("yaw") == y) & (g("pitch") == p))
+                    cells.append("      " if len(k) == 0 else ("     ." if not det[k].any() else f"{np.mean(err[k][det[k]]):+6.1f}"))
+                print(f"{p:9g} " + "".join(cells))
 
 
 if __name__ == "__main__":
