@@ -3,7 +3,7 @@
 usage: uv run python tools/eval_frames.py SPEC.json [--frames 40] [--workers 6] [--csv out.csv]
 
 SPEC.json: a list of {"name": ..., "video": path, "fov": true effective vertical FOV,
-"rotations": optional path to a csv with frame,yaw_deg,pitch_deg columns (as written by vrot)}.
+"rotations": optional path to a csv with frame,yaw_deg,pitch_deg columns, the camera angles per frame}.
 With rotations the errors are also listed by how far the camera is from looking straight along the
 blocks, which is what decides how well the FOV can be seen.
 """

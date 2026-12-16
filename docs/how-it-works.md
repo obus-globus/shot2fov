@@ -99,8 +99,8 @@ in six.
   from 3° to 12° off, 91 %; from 25° on, 97 %. Turning the camera by five or ten degrees before
   taking the screenshot is enough. The tables under [Angles](accuracy.md#angles) show where it starts to work.
 - **Scenes with few straight block edges**: open water, sky, a view that is all floor, the inside
-  of an aim-trainer room with plain walls. Compressed, moving video frames also do worse: on 720p
-  frames of such rooms 40 % got an answer, see [Video frames and bitrate](accuracy.md#video-frames-and-bitrate).
+  of an aim-trainer room with plain walls. Compressed, moving video frames also do worse: at 1 Mbit/s
+  60 % got an answer, see [Video frames and bitrate](accuracy.md#video-frames-and-bitrate).
 - **Edges that are not along the block grid**: maps, item frames, a large tilted overlay. The
   ordinary HUD (hotbar, chat, scoreboard) is level and upright and is dropped in step 5; the hand is
   masked. Anything else that covers much of the picture should be masked with `--mask`.

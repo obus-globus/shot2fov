@@ -1,6 +1,6 @@
 """shot2fov: the field of view of Minecraft screenshots and videos.
 
-usage: shot2fov PICTURE_OR_VIDEO [...] [--combine] [--frames 20] [--workers 4] [--no-hud-mask]
+usage: shot2fov PICTURE_OR_VIDEO [...] [--combine] [--frames 20] [--workers 4] [--verbose] [--no-hud-mask]
                 [--mask x0,y0,x1,y1] [--cube-colour h0,h1,s,v] [--no-cubes] [--json] [--debug OUT.png]
 
 Every picture gets the most likely effective FOV, a 95 % interval and the most likely settings.
@@ -155,7 +155,7 @@ def main(argv=None):
                 print(f"  most likely settings: {describe_settings(c)}")
             else:
                 print(f"{label}: not determined, {res.note} (95 %: {c.low:.0f} to {c.high:.0f}; {_source(res)})")
-        if a.debug and len(jobs) == 1:
+        if a.debug and len(jobs) == 1 and Path(label).suffix.lower() not in VIDEO and " at " not in label:
             img = cv2.imread(label)
             draw(img, res, _mask(jargs, *img.shape[:2]), a.debug)
     combined = []

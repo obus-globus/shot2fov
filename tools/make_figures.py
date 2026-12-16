@@ -36,13 +36,23 @@ plt.rcParams.update({"figure.facecolor": SURFACE, "axes.facecolor": SURFACE, "sa
                      "axes.grid": True, "grid.color": GRIDC, "grid.linewidth": 0.8, "axes.axisbelow": True})
 
 
+def shot(data, name):
+    """A test screenshot by its name with a three-digit index (capture_shots.py), or the two-digit one
+    of older sets."""
+    path = data / name
+    if not path.exists():
+        label, idx, rest = name.split("/")[-1].split("_", 2)
+        path = path.with_name(f"{label}_{int(idx):02d}_{rest}")
+    return path
+
+
 def rgb(img):
     return cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
 
 
 def vanishing_points(data):
     """The example screenshot with its measured lines carried on to the vanishing points."""
-    img = cv2.imread(str(data / "fov090" / "fov090_27_building_f1.png"))
+    img = cv2.imread(str(shot(data, "fov090/fov090_027_building_f1.png")))
     h, w = img.shape[:2]
     res = estimate(img, None, cube_hsv=None)
     found, _, _ = measure(img, None)
@@ -101,10 +111,10 @@ def vanishing_points(data):
 def fov_profile(data):
     """How well the edges fit at every FOV: a peak where the FOV shows, flat where it does not."""
     fig, ax = plt.subplots(figsize=(9, 4.2))
-    cases = (("fov090/fov090_27_building_f1.png", "turned 65° to the house: a sharp peak at 90", AXIS_COLOURS[0]),
-             ("fov070/fov070_00_terrain_hud.png", "looking straight along the blocks: flat, no answer", AXIS_COLOURS[1]))
+    cases = (("fov090/fov090_027_building_f1.png", "turned 65° to the house: a sharp peak at 90", AXIS_COLOURS[0]),
+             ("fov070/fov070_000_terrain_hud.png", "looking straight along the blocks: flat, no answer", AXIS_COLOURS[1]))
     for name, label, colour in cases:
-        img = cv2.imread(str(data / name))
+        img = cv2.imread(str(shot(data, name)))
         res = from_lines(img, None)
         pf = np.array(res.profile)
         ax.plot(pf[:, 0], pf[:, 1] * 100, color=colour, lw=2, solid_capstyle="round", label=label)
@@ -121,7 +131,7 @@ def fov_profile(data):
 
 def edge_measurement(data):
     """Sub-pixel edge points on a block edge, and pieces of one block row joined into one line."""
-    img = cv2.imread(str(data / "fov090" / "fov090_27_building_f1.png"))
+    img = cv2.imread(str(shot(data, "fov090/fov090_027_building_f1.png")))
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
     h, w = gray.shape
     pieces = refine(gray, find_segments(gray))
@@ -202,7 +212,7 @@ def cube(data):
     ax.imshow(rgb(img), extent=(0, w, h, 0))
     for a, b in edges:
         ax.plot([a[0], b[0]], [a[1], b[1]], color=INK, lw=1, alpha=0.6)
-    for (a, b), colour, label, side in ((near, AXIS_COLOURS[0], "near edge  s₁", 1), (far, AXIS_COLOURS[1], "far edge  s₂", -1)):
+    for (a, b), colour, label, side in ((near, AXIS_COLOURS[0], "near edge  s1", 1), (far, AXIS_COLOURS[1], "far edge  s2", -1)):
         ax.plot([a[0], b[0]], [a[1], b[1]], color=colour, lw=4, solid_capstyle="round")
         ax.annotate(f"{label} = {abs(b[1] - a[1]):.1f} px", ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2),
                     xytext=(side * 18, 0), textcoords="offset points", ha="left" if side > 0 else "right",
@@ -215,7 +225,7 @@ def cube(data):
     f = 1 / (1 / s2 - 1 / s1)
     fov = np.degrees(2 * np.arctan(h / 2 / f))
     ax.set_title("A cube is as deep as it is wide, so its far edge is exactly one cube further away.\n"
-                 f"focal length = 1 / (1/s₂ − 1/s₁) = {f:.0f} px, which is FOV {fov:.1f}. The true FOV is 70.",
+                 f"focal length = 1 / (1/s2 - 1/s1) = {f:.0f} px, which is FOV {fov:.1f}. The true FOV is 70.",
                  loc="left", color=INK2, fontsize=11)
     fig.tight_layout()
     fig.savefig(OUT / "cube.png", dpi=110)
@@ -223,7 +233,9 @@ def cube(data):
 
 
 def combining(results_csv):
-    """Single frames of a low-bitrate video, and what they say together."""
+    """Single frames of a low-bitrate video, and what they say together: the rows of RESULTS_CSV (from
+    eval_shots.py on frames of the bitrate test) whose files start with "building70_", the recording of
+    the house at FOV 70."""
     rows = [r for r in csv.DictReader(open(results_csv)) if Path(r["path"]).name.startswith("building70_")]
     rows = [r for r in rows if r["fov"] not in ("", "nan")][:12]
     fig, ax = plt.subplots(figsize=(9, 4.4))

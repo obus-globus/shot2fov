@@ -97,7 +97,7 @@ angles, rooms, buildings, terrain and single cubes.
   hopeless, typically off by 0.1°.
 - **Effects:** measured exactly where the game puts them (Speed II came out as ×1.2000, sprinting as
   ×1.1499).
-- **Picture size:** made no difference, from 854×480 to 1920×1080.
+- **Picture size:** works from 854×480 to 1920×1080; the smallest is about half as precise.
 - **Minecraft versions:** 1.8.9, 1.12.2, 1.20.1, 1.21.11 and 26.4 all work the same: 0.011° to 0.021°
   typically on standing screenshots, and 0.028° while walking and sprinting with view bobbing on.
 - **A real YouTube video** (Bedwars from 2015, 1080p): 43 of 80 frames got an answer, walking at
@@ -145,7 +145,7 @@ The details are in [docs/how-it-works.md](docs/how-it-works.md).
 - Two cubes exactly behind each other look like one cube at a different FOV. It can't tell, and it
   will be confidently wrong.
 - Cubes turned at an angle (a block on a rotated armor stand, say) don't fit the model.
-- Only tested on vanilla Minecraft (1.8.9 to 26.4); no shaders, no resource packs.
+- Only tested on vanilla Minecraft 1.8.9, 1.12.2, 1.20.1, 1.21.11 and 26.4; no shaders, no resource packs.
 - FOV changes it doesn't know about. In current versions the FOV follows your movement speed, so
   armour or server plugins that change it change the FOV too, and the "FOV Effects" slider scales
   the sprinting and Speed factors down. Each frame is still measured right, but the combined
@@ -172,11 +172,12 @@ From Python: `shot2fov.estimate(image, mask)` gives one picture's answer,
 ## The files
 
 - `src/shot2fov/`: `lines.py` (finding and measuring edges), `estimate.py` (the fit), `cubes.py`
-  (cubes), `probability.py` (probabilities and combining), `cli.py` (the command).
+  (cubes), `probability.py` (probabilities and combining), `geometry.py` (camera conventions),
+  `cli.py` (the command).
 - `tools/`: the test harness (`eval_shots.py`, `eval_frames.py`, `eval_combine.py`, `summarise.py`),
   and the scripts that made the test pictures in a running game: `capture_session.sh` starts the
   game at a given FOV, `build_scene.txt` builds the test scene, `capture_shots.py` and
-  `capture_cubes.py` take the screenshots, `record_video.sh` and `drive_camera.py` record video while
+  `capture_cubes.py` take the screenshots (with `game.py`), `record_video.sh` and `drive_camera.py` record video while
   turning the camera. They drive the game with xdotool; set `SHOT2FOV_GAME_DIR` if the game folder
   isn't `~/.minecraft`. `capture_versions.py` does the same in any Minecraft version through a local
   server of that version, and `plot_video.py` draws a video's frames over time (from `--json`).

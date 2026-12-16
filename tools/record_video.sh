@@ -8,7 +8,7 @@ W=$(xdotool search --name "Minecraft 1.8.9" | head -1)
 X=$(xwininfo -id "$W" | awk '/Absolute upper-left X/ {print $4}')
 Y=$(xwininfo -id "$W" | awk '/Absolute upper-left Y/ {print $4}')
 read -r w h < <(xwininfo -id "$W" | awk '/Width:/ {w=$2} /Height:/ {h=$2} END {print w, h}')
-ffmpeg -v error -y -f x11grab -draw_mouse 0 -framerate 60 -video_size "${w}x${h}" -i ":0+$X,$Y" -t "$secs" \
+ffmpeg -v error -y -f x11grab -draw_mouse 0 -framerate 60 -video_size "${w}x${h}" -i "${DISPLAY:-:0}+$X,$Y" -t "$secs" \
   -c:v libx264 -preset ultrafast -crf 6 "$out" &
 ff=$!
 sleep 0.5

@@ -9,7 +9,8 @@ Ground truth: vanilla Minecraft 1.8.9, FOV set in `options.txt`, the camera plac
 - a sweep of 196 yaw and pitch combinations;
 - Speed I and II, Slowness I, II and IV, flying and sprinting.
 
-`tools/eval_shots.py` produces these numbers and `tools/summarise.py` the tables. "Answered" is the
+`tools/eval_shots.py` produces these numbers (and the angle tables, with `--grid`);
+`tools/summarise.py` summarises its CSV by scene and error size. "Answered" is the
 share of pictures that got an answer; the errors are those of the answers.
 
 ```
@@ -20,6 +21,7 @@ building                         342       82 %         0.018°         0.08°  
 room                             398       73 %         0.009°         0.06°     0.44°      100 %
 with HUD and hand                636       78 %         0.016°         0.09°     0.44°      100 %
 HUD hidden (F1)                  336       83 %         0.012°         0.07°     0.19°      100 %
+sprinting on the platform          8      100 %         0.013°         0.03°     0.04°      100 %
 view 0-3° off a block axis       164        1 %
 view 3-12° off                   144       91 %         0.030°         0.15°     0.44°       99 %
 view 12-25° off                  204       96 %         0.027°         0.10°     0.43°      100 %
@@ -159,6 +161,14 @@ whose FOV is known exactly (a rendered room and two real Minecraft recordings at
 which played no part in tuning the combination, the 95 % interval held the truth for 98 to 100 % of
 the groups of 3, 10 and 40 frames.
 
+## A real video
+
+A Bedwars video from 2015 on YouTube (1080p, 22 minutes; webcam and scoreboard masked with
+`--mask`), 80 frames: 43 got an answer, 24 at 70.0 (walking) and 19 at 80.5 (sprinting), with a few
+caught while the FOV eased between the two (76, 77) and one off (65.1). Combined: setting 70 at
+100 %, measured as 69.95 (95 %: 69.68 to 70.21). The true setting is not known, but 70 is the game's
+default and the two clusters are 1.15 apart, as sprinting makes them.
+
 ## What the tests changed
 
 - The first version passed a test with 24 poses and failed a sweep of 196: it gave confident answers
@@ -204,8 +214,8 @@ with it (now)               120       96 %         0.028°         0.12°     0.
   step with the bobbing. The fit had no roll, and walking and sprinting frames came out 0.5° to 3°
   off with ranges that missed the truth in most of them. The earlier sets had bobbing turned off. Now
   a roll is fitted to the best solution and kept when it fits clearly better (a robust half
-  chi-square at least 4 lower) and the view is not steeper than 60°. On the 292 standing screenshots
-  of the 1.8.9 sweep this changed one answer, by a negligible amount; with a free roll everywhere,
+  chi-square at least 4 lower) and the view is not steeper than 60°. On 292 standing screenshots
+  of the 1.8.9 sets (the yaw and pitch sweep, FOV 30 and FOV 90) this changed one answer, by a negligible amount; with a free roll everywhere,
   answers dropped from 77 % to 75 % and the median error rose from 0.0125° to 0.0149°.
 - **Effects in current versions.** Sprinting measured ×1.15 and Speed II ×1.2 in all five versions,
   as in 1.8.9.

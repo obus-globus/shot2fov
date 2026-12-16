@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Screenshots at known camera poses in the test scene (see build_scene.sh).
+"""Screenshots at known camera poses in the test scene (see build_scene.txt).
 
 usage: capture_shots.py LABEL FOV_SETTING PLAN [--factor F] [--effect NAME]
 

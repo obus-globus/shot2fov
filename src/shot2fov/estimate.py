@@ -4,8 +4,8 @@ Minecraft worlds are built from axis-aligned blocks, so the straight edges in a 
 three world directions, and the edges of each direction meet in one vanishing point. Where the three
 points lie is fixed by three numbers: the camera's yaw (modulo 90 degrees), its pitch, and the focal
 length. Minecraft's camera looks through the middle of the picture and does not roll, but for view
-bobbing: while the player walks, the camera rolls by a fraction of a degree, which left out made walking
-frames err by up to two degrees. So a small roll is fitted as well.
+bobbing, which rolls it by a fraction of a degree while the player walks; a small roll is fitted
+where it helps.
 
 The edges are measured as long lines to a few hundredths of a degree (lines.py), and yaw, pitch and
 focal length are fitted to them, each line weighted by how well it is known. A block row that
@@ -126,8 +126,8 @@ def from_lines(image: np.ndarray, mask: np.ndarray | None = None, fov_range=(20.
         profile.append((float(fov), *best))
     pf = np.array(profile)
     # Starting points all over the range. The first search is too coarse to say which FOV is right
-    # when all of them fit roughly (a view straight up, where the picked start used to be whichever
-    # came first); the fit from each start is judged by how well the lines fit at their own precision.
+    # when all of them fit roughly (a view straight up, where every FOV fits about equally); the fit
+    # from each start is judged by how well the lines fit at their own precision.
     lim = np.log([f_of(fov_range[1], h), f_of(fov_range[0], h)])
     lower, upper = np.array([-10, -np.pi / 2, lim[0] - 0.02]), np.array([10, np.pi / 2, lim[1] + 0.02])
     npar = 3
@@ -145,7 +145,7 @@ def from_lines(image: np.ndarray, mask: np.ndarray | None = None, fov_range=(20.
         # View bobbing rolls the camera while the player walks. Try the best fit with a roll as
         # well, and keep it only where it fits clearly better: most pictures have no roll, and a
         # free one there costs a little precision for nothing. Looking steeply up or down, roll
-        # and yaw turn the picture alike, and a fitted roll made one such view confidently wrong.
+        # and yaw turn the picture alike, so a fitted roll there can be confidently wrong.
         lo4, hi4 = np.append(lower, -ROLL_MAX), np.append(upper, ROLL_MAX)
         rolled = least_squares(lambda x: L.residuals(x)[0], np.clip(np.append(sol.x, 0.0), lo4 + 1e-4, hi4 - 1e-4),
                                loss="cauchy", f_scale=3.0, x_scale=[0.01] * 4, bounds=(lo4, hi4))

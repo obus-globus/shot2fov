@@ -261,8 +261,7 @@ def main():
                     built = True
                     time.sleep(3)
                 server.send(f"gamemode {'creative' if new else '1'} {PLAYER}")
-                server.send(f"spreadplayers 0 0 0 8 false {PLAYER}" if not new else
-                            f"spreadplayers 0 0 0 8 false {PLAYER}", 6)
+                server.send(f"spreadplayers 0 0 0 8 false {PLAYER}", 6)
                 for yaw, pitch in TERRAIN_POSES:
                     turn(yaw, pitch)
                     shot(fov, "terrain", yaw, pitch)

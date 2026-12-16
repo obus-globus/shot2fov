@@ -2,8 +2,8 @@
 
 usage: uv run --with matplotlib python tools/plot_video.py RESULT.json OUT.png [--events LOG.json] [--offset 0.3]
 
-LOG.json (optional): [["sprint", seconds], ["stop", seconds], ...] as written by the capture scripts,
-shaded as the times the player really sprinted; --offset moves them onto the video's clock.
+LOG.json (optional): [["sprint", seconds], ["stop", seconds], ...], the times the player really
+sprinted, shaded; --offset moves them onto the video's clock.
 """
 
 import argparse

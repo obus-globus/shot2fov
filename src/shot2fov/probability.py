@@ -20,7 +20,7 @@ STEP = 0.005
 GRID = np.arange(20.0, 140.0 + STEP / 2, STEP)
 GROSS = 0.01  # share of the likelihood for an answer far off its range
 SHARED = 0.2  # error shared by all pictures of one player, as a share of one picture's standard error
-# name, factor (effective FOV = setting x factor), prior; measured in the README's "Effects" table
+# name, factor (effective FOV = setting x factor), prior; measured in docs/accuracy.md, "Effects"
 EFFECTS = (("no effect", 1.0, 0.5), ("sprinting", 1.15, 0.5 / 6), ("Speed I or flying", 1.1, 0.5 / 6),
            ("Speed II", 1.2, 0.5 / 6), ("Speed II and sprinting", 1.41, 0.5 / 6), ("Slowness I", 0.925, 0.5 / 6),
            ("Slowness II", 0.85, 0.5 / 6))
@@ -93,7 +93,7 @@ def combine(results, grid=GRID):
 
 
 def describe_settings(c, top=4, floor=0.01):
-    """'70 (no effect) 91 %, 61 sprinting 5 %, ...' for the most likely settings."""
+    """'70 (no effect) 91%, 61 with sprinting 5%, ...' for the most likely settings."""
     out = []
     for w, s, name, e in c.settings[:top]:
         if w < floor and out:
