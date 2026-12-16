@@ -164,6 +164,8 @@ def main(argv=None):
             continue
         fr = combine_frames(members)
         b = fr.base
+        for d, eff in zip([d for d, g in zip(out, groups) if g == group], fr.picture_effects):
+            d["effect_in_combination"] = eff
         combined.append({"group": group, "pictures": fr.pictures, "pictures_with_an_answer": fr.used,
                          "settings": [{"setting": s, "probability": round(w, 4)} for w, s in fr.settings[:8]],
                          "effects": fr.effects, "setting_measured": round(b.fov, 3), "setting_low95": round(b.low, 3),

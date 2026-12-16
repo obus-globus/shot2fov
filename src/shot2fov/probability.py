@@ -109,6 +109,7 @@ class Frames:
     used: int
     settings: list  # (probability, setting), most likely first
     effects: dict  # effect name -> pictures put down to it, at the most likely setting
+    picture_effects: list  # per picture given: its most likely effect at that setting, or None (no answer / vague)
     base: Combined  # the pictures' answers divided by their effect's factor, combined: the setting as measured
 
 
@@ -140,5 +141,7 @@ def combine_frames(results, grid=GRID):
             effects[EFFECTS[j][0]] = effects.get(EFFECTS[j][0], 0) + 1
     scaled = [SimpleNamespace(fov=r.fov / EFFECTS[j][1], fov_low=r.fov_low / EFFECTS[j][1], fov_high=r.fov_high / EFFECTS[j][1],
                               determined=r.determined) for r, j in zip(answered, which)]
+    names = iter([EFFECTS[j][0] if r.determined else None for r, j in zip(answered, which)])
+    picture_effects = [next(names) if r is not None and np.isfinite(r.fov) else None for r in results]
     return Frames(len(results), len(answered), [(float(p[k]), int(SETTINGS[k])) for k in order], effects,
-                  combine(scaled, grid))
+                  picture_effects, combine(scaled, grid))
