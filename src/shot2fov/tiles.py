@@ -96,9 +96,9 @@ def sector(q, vp, name, half_angle=np.radians(40)):
 class Picture:
     """The normalised picture and the points to compare, for one plane."""
 
-    def __init__(self, N, q):
+    def __init__(self, N, q, c=None):
         self.N, self.q = N, q
-        self.c = np.array([(N.shape[1] - 1) / 2, (N.shape[0] - 1) / 2])
+        self.c = np.array([(N.shape[1] - 1) / 2, (N.shape[0] - 1) / 2]) if c is None else c
         self.a = _sample(N, q[:, 0] + self.c[0], q[:, 1] + self.c[1])
 
     def subset(self, k, seed=0):
@@ -284,20 +284,23 @@ def fit_plane(pic, L, name, f0, h, fov_range, iterations=3):
                     sd, len(pic.q))
 
 
-def estimate(image, mask=None, fov_range=(20.0, 140.0)):
+def estimate(image, mask=None, fov_range=(20.0, 140.0), centre=None, height=None):
     """The FOV of a screenshot that looks nearly straight along the blocks (BGR or grey array), from
     the square block grid of the planes that run into the picture. mask: True where the picture shows
-    the world. Returns None if the view is not near a block axis or no plane shows a block grid;
-    otherwise a TileResult, determined only if the planes found agree."""
+    the world. centre, height: the optical axis and the window's height, for a cropped picture
+    (see estimate.from_lines). Returns None if the view is not near a block axis or no plane shows a
+    block grid; otherwise a TileResult, determined only if the planes found agree."""
     from .estimate import Lines, measure  # estimate.py uses this module as its fallback
 
     gray = image if image.ndim == 2 else cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
     h, w = gray.shape
-    lines, _, _ = measure(gray, mask)
+    lines, _, _ = measure(gray, mask, centre)
     if len(lines) < 6:
         return None
     L = Lines(lines)
-    f0 = f_of(70.0, h)
+    H = h if height is None else height
+    c = np.array([(w - 1) / 2, (h - 1) / 2]) if centre is None else np.asarray(centre, float)
+    f0 = f_of(70.0, H)
     yaw, pitch, _ = fit_pose(L, f0)
     vp = f0 * np.array([-np.tan(yaw) / np.cos(pitch), -np.tan(pitch)])
     if np.hypot(*vp) > 0.25 * h:
@@ -307,7 +310,7 @@ def estimate(image, mask=None, fov_range=(20.0, 140.0)):
         N[~mask] = np.nan
     stride = max(1, int(round(h / 360)))
     yy, xx = np.mgrid[0:h:stride, 0:w:stride]
-    q = np.stack([xx.ravel() - (w - 1) / 2, yy.ravel() - (h - 1) / 2], 1).astype(float)
+    q = np.stack([xx.ravel() - c[0], yy.ravel() - c[1]], 1).astype(float)
     if mask is not None:
         q = q[mask[yy.ravel(), xx.ravel()]]
     fits = []
@@ -317,15 +320,15 @@ def estimate(image, mask=None, fov_range=(20.0, 140.0)):
             sel = np.sort(np.random.default_rng(1).choice(sel, MAX_POINTS, replace=False))
         if len(sel) < MIN_POINTS * (h / 720) ** 2 / (stride / 2) ** 2:
             continue
-        pic = Picture(N, q[sel])
+        pic = Picture(N, q[sel], c)
         if (np.abs(pic.a[np.isfinite(pic.a)]) > 0.2).mean() < TEXTURED:
             continue
-        pf = fit_plane(pic, L, name, f0, h, fov_range)
+        pf = fit_plane(pic, L, name, f0, H, fov_range)
         if pf is not None:
             fits.append(pf)
     if not fits:
         return None
-    return _combine(fits, L, h, fov_range)
+    return _combine(fits, L, H, fov_range)
 
 
 def _combine(fits, L, h, fov_range):

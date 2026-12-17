@@ -108,6 +108,47 @@ The plane distances come out too: the floor's is the eye height, 1.62 blocks sta
 machine the block grid took 1.7 s per undetermined picture in the median, 9 s at the 90th
 percentile and 16 s at most (four planes with much floor and wall).
 
+## Cropped, resized and stretched pictures (`--hud`)
+
+The fit takes the middle of the picture as the optical axis and its height as the window's. A crop
+breaks both: the axis moves off the middle, and the FOV is the angle over the whole window, not over
+what is left of it. The HUD says where the window was, because the game draws it by rules:
+
+- **The crosshair** is drawn at the middle of the window, inverting what is behind it.
+- **The hotbar** is 182 by 22 GUI pixels, centred at the bottom. A GUI pixel is a whole number of
+  screen pixels (the GUI scale) and square.
+
+`hud.py` finds the hotbar by its frame (a template of the opaque frame, with the box of the selected
+slot over whichever slot fits best), roughly at every size and with GUI pixels up to a third taller
+or shorter, then fits its position and the size of a GUI pixel across and down to a fraction of a
+pixel. It finds the crosshair as a plus of 9 GUI pixels whose four arms and middle each have, on
+average, the inverted colour of the ground on both sides, and that stops at its ends; with the
+hotbar found, only straight above its middle. Without the hotbar it is looked for at whole GUI
+scales only and must pass every test more closely: grass against the sky and brick walls otherwise
+made crosshairs of their own.
+
+From them:
+
+- **The optical axis**: across from the hotbar's middle, down from the crosshair. Neither is exactly
+  on the axis: the game rounds the window to whole GUI pixels before placing them, which puts the
+  hotbar's middle within half a GUI pixel of it and the crosshair half a GUI pixel below it (1.8.9,
+  1.12.2) or above it (1.20.1, 1.21.11, 26.4) for common window sizes. The axis is therefore known
+  to about half a GUI pixel down, and better across. That is not good enough: the fit is so
+  sensitive to the axis that a cropped picture comes out a few tenths of a degree off (see
+  [accuracy](accuracy.md#cropped-and-resized-pictures)), against a few hundredths uncropped.
+- **The window height**: the window reaches as far on both sides of the axis, so twice the distance
+  from the axis to the uncut edge. Exact when the top or the bottom was left alone; when both were
+  cut, it is the smallest window that holds the picture, and too small.
+- **A resize**: a GUI pixel that is not a whole number of pixels. The factor is only known up to the
+  GUI scale: a GUI pixel of 2.25 pixels is scale 3 at 0.75 or scale 2 at 1.125, and the rule for the
+  "auto" scale (the largest that leaves 320 by 240 GUI pixels) often allows both. A uniform resize
+  changes nothing for the FOV.
+- **A stretch**: GUI pixels that are not square. The picture is resampled to square pixels first.
+
+The estimate is then made about that axis and with that height (`estimate(..., centre, height)`).
+Where the axis is within 1.5 GUI pixels of the middle and the pixels are square to 0.5 %, nothing
+is changed, so a picture straight from the game gives exactly the answer it gives without `--hud`.
+
 ## Probabilities and combining
 
 Every answer becomes a likelihood over the effective FOV: a split normal whose two sides come from
@@ -153,8 +194,10 @@ in six.
   test picture: 56.5° for a true 30°, with a narrow range). A cube must also be lined up with the
   world's axes; a block on a turned armor stand is not. A cube seen square-on, with only its front
   face, says nothing.
-- **Third-person views, a camera rolled by more than 3°** (a mod, a replay) and pictures that were
-  cropped: the method takes the middle of the picture as the optical axis.
+- **Third-person views, a camera rolled by more than 3°** (a mod, a replay), and pictures that were
+  cropped without the crosshair left in them: the method takes the middle of the picture, or with
+  `--hud` the crosshair, as the optical axis. A picture cut at both top and bottom has its axis
+  right with `--hud`, but not the window's height (see above).
 - **FOV changes the effect list does not know.** In current versions the FOV follows the player's
   movement speed attribute, so armour or server plugins that change it change the FOV by their own
   factor, and the "FOV Effects" slider scales every effect's factor towards 1. Single pictures are

@@ -105,6 +105,10 @@ angles, rooms, buildings, terrain and single cubes.
   typically on standing screenshots, and 0.028° while walking and sprinting with view bobbing on.
 - **A real YouTube video** (Bedwars from 2015, 1080p): 43 of 80 frames got an answer, walking at
   70 and sprinting at 80.5, combined into setting 70 with every sprinting frame recognised.
+- **Cropped and stretched copies** of the test screenshots, with `--hud`: cropped ones from 7° to
+  36° off (median) to 0.08° to 0.57°, unless cut at both top and bottom (then the window's height
+  is unknown); stretched ones from 0.14° to 0.28° off to 0.036° to 0.055°. Resized ones need
+  nothing. Unmodified screenshots give exactly the same answer with or without it.
 
 The full numbers, and how they were measured, are in [docs/accuracy.md](docs/accuracy.md).
 
@@ -148,8 +152,10 @@ The details are in [docs/how-it-works.md](docs/how-it-works.md).
 - Views straight along the blocks with no whole cube and no floor, ceiling or side wall with a
   clear block grid in sight (water, grass, a narrow FOV that shows only the far wall), and views
   straight up or down.
-- Third-person view, mods that tilt the camera by more than a few degrees, and screenshots that were
-  cropped or resized afterwards: it assumes the middle of the picture is where you're looking.
+- Third-person view and mods that tilt the camera by more than a few degrees. Screenshots that were
+  cropped or stretched afterwards need `--hud`, which finds the crosshair and hotbar and measures
+  about them; without the HUD in the picture it can't tell (see
+  [how it works](docs/how-it-works.md#cropped-resized-and-stretched-pictures---hud)).
 - Two cubes exactly behind each other look like one cube at a different FOV. It can't tell, and it
   will be confidently wrong.
 - Cubes turned at an angle (a block on a rotated armor stand, say) don't fit the model.
@@ -164,8 +170,12 @@ The details are in [docs/how-it-works.md](docs/how-it-works.md).
 ```
 shot2fov PICTURE_OR_VIDEO [...] [--combine] [--frames 20] [--even-frames] [--workers 4] [--verbose]
          [--no-hud-mask] [--mask x0,y0,x1,y1] [--cube-colour h0,h1,s,v] [--no-cubes]
-         [--json] [--debug OUT.png]
+         [--hud] [--json] [--debug OUT.png]
 ```
+
+- `--hud` finds the crosshair and the hotbar and says what they tell: the GUI scale, whether the
+  picture was resized, stretched or cropped. If it was cropped or stretched, the FOV is measured
+  about the crosshair and over the original window. A few seconds slower per picture.
 
 - `--debug OUT.png` draws what it measured: block edges coloured by direction, fitted cubes in
   magenta. The first thing to look at when an answer seems off.
@@ -206,11 +216,12 @@ measurements.
 
 - `src/shot2fov/`: `lines.py` (finding and measuring edges), `estimate.py` (the fit), `cubes.py`
   (cubes), `tiles.py` (the block grid of floors and walls, for head-on views), `probability.py`
-  (probabilities and combining), `geometry.py` (camera conventions), `cli.py` (the command),
-  `kernels.py` (the choice between Python and the Rust kernels).
+  (probabilities and combining), `geometry.py` (camera conventions), `hud.py` (crosshair and
+  hotbar), `cli.py` (the command), `kernels.py` (the choice between Python and the Rust kernels).
 - `rust/`: the Rust kernels (`kernels/`), their benchmarks and checks (`bench/`), and the plan
   and measurements behind them (`PLAN.md`).
-- `tools/`: the test harness (`eval_shots.py`, `eval_frames.py`, `eval_combine.py`, `summarise.py`),
+- `tools/`: the test harness (`eval_shots.py`, `eval_frames.py`, `eval_combine.py`, `summarise.py`,
+  `eval_hud.py` for cropped and resized copies),
   and the scripts that made the test pictures in a running game: `capture_session.sh` starts the
   game at a given FOV, `build_scene.txt` builds the test scene, `capture_shots.py` and
   `capture_cubes.py` take the screenshots (with `game.py`), `record_video.sh` and `drive_camera.py` record video while

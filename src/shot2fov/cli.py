@@ -1,7 +1,7 @@
 """shot2fov: the field of view of Minecraft screenshots and videos.
 
 usage: shot2fov PICTURE_OR_VIDEO [...] [--combine] [--frames 20] [--even-frames] [--workers 4] [--verbose]
-                [--no-hud-mask] [--mask x0,y0,x1,y1] [--cube-colour h0,h1,s,v] [--no-cubes] [--json]
+                [--no-hud-mask] [--mask x0,y0,x1,y1] [--cube-colour h0,h1,s,v] [--no-cubes] [--hud] [--json]
                 [--debug OUT.png]
 
 Every picture gets the most likely effective FOV, a 95 % interval and the most likely settings.
@@ -20,6 +20,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from . import hud
 from .estimate import Lines, estimate, measure
 from .geometry import f_of
 from .probability import combine, combine_frames, describe_settings
@@ -36,13 +37,14 @@ def hud_mask(h, w):
     return m
 
 
-def draw(image, res, mask, path):
+def draw(image, res, mask, path, centre=None, height=None):
     """The lines coloured by the world direction they fit (grey: none) and the fitted cubes in
-    magenta, for a look at what the estimate rests on."""
+    magenta, for a look at what the estimate rests on. centre, height: as given to the estimate."""
     out = image.copy() if image.ndim == 3 else cv2.cvtColor(image, cv2.COLOR_GRAY2BGR)
     h, w = out.shape[:2]
-    found, _, _ = measure(out, mask)
-    centre = np.array([(w - 1) / 2, (h - 1) / 2])
+    found, _, _ = measure(out, mask, centre)
+    centre = np.array([(w - 1) / 2, (h - 1) / 2]) if centre is None else np.asarray(centre, float)
+    h = h if height is None else height
     cols = ((60, 60, 255), (60, 220, 60), (255, 160, 40))
     r, axis = (Lines(found).residuals(np.array([np.radians(res.yaw), np.radians(res.pitch), np.log(f_of(res.fov, h)),
                                                 np.radians(res.roll)]))
@@ -86,11 +88,36 @@ def pick_frames(path, n, even=False):
     return np.array([a + int(np.argmax(score[a:b])) for a, b in zip(edges[:-1], edges[1:])])
 
 
-def _mask(args, h, w):
-    mask = np.ones((h, w), bool) if args["no_hud_mask"] else hud_mask(h, w)
+def _mask(args, h, w, found=None):
+    """The mask for a picture h by w. found: what hud.analyse said about it; if the picture was
+    cropped, the HUD mask is placed in the window around it rather than in the picture."""
+    if args["no_hud_mask"]:
+        mask = np.ones((h, w), bool)
+    elif found is not None and (found.cropped_x or found.cropped_y):
+        W, H = (round(v) for v in found.window)
+        cx, cy = found.centre[0], found.centre[1] if found.cropped_y else (h - 1) / 2
+        ox, oy = round((W - 1) / 2 - cx), round((H - 1) / 2 - cy)  # the picture's corner in the window
+        big = np.ones((max(H, oy + h), max(W, ox + w)), bool)
+        big[:H, :W] = hud_mask(H, W)
+        mask = big[max(oy, 0):max(oy, 0) + h, max(ox, 0):max(ox, 0) + w].copy()
+    else:
+        mask = hud_mask(h, w)
     for x0, y0, x1, y1 in args["rects"]:
         mask[y0:y1, x0:x1] = False
     return mask
+
+
+def _prepare(img, args):
+    """The picture, mask, optical axis and window height to estimate with, and what the HUD said
+    (None without --hud)."""
+    if not args.get("hud"):
+        return img, _mask(args, *img.shape[:2]), None, None, None
+    found = hud.analyse(img)
+    mask = _mask(args, *img.shape[:2], found)
+    img2, centre, height = hud.straighten(img, found)
+    if img2.shape != img.shape:
+        mask = cv2.resize(mask.astype(np.uint8), (img2.shape[1], img2.shape[0]), interpolation=cv2.INTER_NEAREST) > 0
+    return img2, mask, centre, height, found
 
 
 def _job(job):
@@ -105,9 +132,10 @@ def _job(job):
         ok, img = cap.read()
         img = img if ok else None
     if img is None:
-        return None, "cannot read"
-    res = estimate(img, _mask(args, *img.shape[:2]), cube_hsv=args["cube_hsv"])
-    return res, None if res is not None else "too few straight edges"
+        return None, "cannot read", None
+    img, mask, centre, height, found = _prepare(img, args)
+    res = estimate(img, mask, cube_hsv=args["cube_hsv"], centre=centre, height=height)
+    return res, None if res is not None else "too few straight edges", found.note() if found else None
 
 
 def _source(res):
@@ -138,12 +166,15 @@ def main(argv=None):
                    help="colour of whole cubes to measure, in OpenCV HSV: hue from, hue to, minimum saturation, minimum "
                         "value (default: the yellow and orange of aim-trainer targets)")
     p.add_argument("--no-cubes", action="store_true", help="use the edges only, not whole cubes")
+    p.add_argument("--hud", action="store_true",
+                   help="find the crosshair and hotbar, and if the picture was cropped or stretched, measure about "
+                        "the crosshair and in the original window (slower)")
     p.add_argument("--verbose", action="store_true", help="also print every frame of a video")
     p.add_argument("--json", action="store_true")
     p.add_argument("--debug", type=Path, help="write the picture with the matched edges drawn in (one image only)")
     a = p.parse_args(argv)
     jargs = {"no_hud_mask": a.no_hud_mask, "rects": [tuple(int(v) for v in r.split(",")) for r in a.mask],
-             "cube_hsv": None if a.no_cubes else tuple(int(v) for v in a.cube_colour.split(","))}
+             "cube_hsv": None if a.no_cubes else tuple(int(v) for v in a.cube_colour.split(",")), "hud": a.hud}
     jobs, labels, groups = [], [], []
     for path in a.inputs:
         if path.suffix.lower() in VIDEO:
@@ -166,19 +197,20 @@ def main(argv=None):
         done = [_job(j) for j in jobs]
 
     out = []
-    for label, group, (res, err) in zip(labels, groups, done):
+    for label, group, (res, err, note) in zip(labels, groups, done):
         single = groups.count(group) == 1
+        shown = not a.json and (single or a.verbose or a.combine)
         if res is None:
-            out.append({"picture": label, "error": err})
-            if not a.json and (single or a.verbose or a.combine):
-                print(f"{label}: {err}")
+            out.append({"picture": label, "error": err} | ({"hud": note} if note else {}))
+            if shown:
+                print(f"{label}: {err}" + (f"\n  HUD: {note}" if note else ""))
             continue
         c = combine([res])
         d = {"picture": label, "determined": res.determined, "fov": round(res.fov, 3), "fov_low": round(res.fov_low, 3),
              "fov_high": round(res.fov_high, 3), "yaw_mod_90": round(res.yaw, 2), "pitch": round(res.pitch, 2), "roll": round(res.roll, 2),
              "lines": res.segments, "lines_per_axis": res.per_axis, "cubes": res.cubes, "source": res.source,
              "planes": [{"plane": name, "distance_blocks": round(d, 3), "fov": round(fv, 3)} for name, d, fv in res.planes],
-             "note": res.note, "probability": _summary(c)}
+             "note": res.note, "probability": _summary(c)} | ({"hud": note} if note else {})
         out.append(d)
         if not a.json and (single or a.verbose or a.combine):
             if res.determined:
@@ -189,12 +221,14 @@ def main(argv=None):
                 print(f"  most likely settings: {describe_settings(c)}")
             else:
                 print(f"{label}: not determined, {res.note} (95 %: {c.low:.0f} to {c.high:.0f}; {_source(res)})")
+            if note:
+                print(f"  HUD: {note}")
         if a.debug and len(jobs) == 1 and Path(label).suffix.lower() not in VIDEO and " at " not in label:
-            img = cv2.imread(label)
-            draw(img, res, _mask(jargs, *img.shape[:2]), a.debug)
+            img, mask, centre, height, _ = _prepare(cv2.imread(label), jargs)
+            draw(img, res, mask, a.debug, centre, height)
     combined = []
     for group in dict.fromkeys(groups):
-        members = [res for g, (res, _) in zip(groups, done) if g == group]
+        members = [res for g, (res, _, _) in zip(groups, done) if g == group]
         if len(members) < 2:
             continue
         fr = combine_frames(members)

@@ -46,15 +46,16 @@ class Blob:
     mask: np.ndarray  # bool, picture size
     box: tuple  # x0, y0, x1, y1 (end exclusive)
     area: int
-    centre: np.ndarray  # pixels about the picture's centre
-    points: np.ndarray = None  # edge points, pixels about the picture's centre (n, 2)
+    centre: np.ndarray  # pixels about the optical axis
+    points: np.ndarray = None  # edge points, pixels about the optical axis (n, 2)
     normals: np.ndarray = None  # unit gradient direction at each point
     weights: np.ndarray = None
+    c0: np.ndarray = None  # the optical axis in the picture, pixel-centre coordinates
 
 
-def find_blobs(image, mask=None, hsv=TARGET_HSV, min_area=MIN_AREA):
+def find_blobs(image, mask=None, hsv=TARGET_HSV, min_area=MIN_AREA, centre=None):
     """Whole cubes of the target colour: connected blobs that touch neither the picture's border nor
-    the masked-out area."""
+    the masked-out area. centre: the optical axis (x, y), if not the picture's middle."""
     h, w = image.shape[:2]
     c = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
     h0, h1, s0, v0 = hsv
@@ -67,7 +68,7 @@ def find_blobs(image, mask=None, hsv=TARGET_HSV, min_area=MIN_AREA):
     if mask is not None:
         bad |= cv2.dilate((~mask).astype(np.uint8), np.ones((7, 7), np.uint8))
     out = []
-    centre = np.array([(w - 1) / 2, (h - 1) / 2])
+    centre = np.array([(w - 1) / 2, (h - 1) / 2]) if centre is None else np.asarray(centre, float)
     min_area = min_area * (h / 720) ** 2
     for i in range(1, n):
         x0, y0, bw, bh, area = stats[i]
@@ -88,7 +89,7 @@ def find_blobs(image, mask=None, hsv=TARGET_HSV, min_area=MIN_AREA):
         (_, _), (rw, rh), _ = cv2.minAreaRect(c)
         if not 4 <= corners <= 6 or max(rw, rh) > 3.0 * max(min(rw, rh), 1):
             continue
-        out.append(Blob(m, (int(x0), int(y0), int(x0 + bw), int(y0 + bh)), int(area), cent[i] - centre))
+        out.append(Blob(m, (int(x0), int(y0), int(x0 + bw), int(y0 + bh)), int(area), cent[i] - centre, c0=centre))
     return out
 
 
@@ -140,7 +141,7 @@ def edge_points(image, blob, pad=6):
     off = np.divide(0.5 * (mm - mp), den, out=np.zeros_like(den), where=den < -1e-6).clip(-0.5, 0.5)
     k = peak
     pts = np.stack([xs[k] + x0 + off[k] * nx[k], ys[k] + y0 + off[k] * ny[k]], 1)
-    blob.points = pts - np.array([(w - 1) / 2, (h - 1) / 2])
+    blob.points = pts - blob.c0
     blob.normals = np.stack([nx[k], ny[k]], 1)
     blob.weights = m0[k] / m0[k].max() if k.any() else m0[k]
     # distance to the nearest strong edge point, for the first, coarse stage of the fit
@@ -149,7 +150,7 @@ def edge_points(image, blob, pad=6):
     q = np.round(pts[strong] - [x0, y0]).astype(int)
     em[q[:, 1].clip(0, y1 - y0 - 1), q[:, 0].clip(0, x1 - x0 - 1)] = 0
     blob.dist = cv2.distanceTransform(em, cv2.DIST_L2, 3)
-    blob.dist_origin = np.array([x0 - (w - 1) / 2, y0 - (h - 1) / 2])
+    blob.dist_origin = np.array([x0, y0]) - blob.c0
     rng = np.random.default_rng(0)
     blob.sample = rng.choice(np.flatnonzero(strong), size=min(300, int(strong.sum())), replace=False)
     return blob
@@ -331,9 +332,8 @@ def _iou(blob, params3, yaw, pitch, f, scale):
         return 0.0
     p = f * v[:, :2] / v[:, 2:]
     x0, y0, x1, y1 = blob.box
-    h, w = blob.mask.shape
     pad = max(x1 - x0, y1 - y0) // 2 + 2
-    origin = np.array([x0 - pad - (w - 1) / 2, y0 - pad - (h - 1) / 2])
+    origin = np.array([x0 - pad, y0 - pad]) - blob.c0
     if getattr(blob, "_scale", None) != scale:
         big = np.zeros((y1 - y0 + 2 * pad, x1 - x0 + 2 * pad), np.uint8)
         big[pad:pad + y1 - y0, pad:pad + x1 - x0] = blob.mask[y0:y1, x0:x1]
@@ -504,10 +504,11 @@ class CubeFit:
     sd_logf: float
 
 
-def estimate(image, mask=None, fov_range=(20.0, 140.0), hsv=TARGET_HSV):
-    """FOV from the whole cubes of the target colour alone. Returns a CubeFit or None."""
-    h = image.shape[0]
-    blobs = find_blobs(image, mask, hsv)
+def estimate(image, mask=None, fov_range=(20.0, 140.0), hsv=TARGET_HSV, centre=None, height=None):
+    """FOV from the whole cubes of the target colour alone. Returns a CubeFit or None. centre: the
+    optical axis (x, y) and height: the window's height in pixels, if the picture was cropped."""
+    h = image.shape[0] if height is None else height
+    blobs = find_blobs(image, mask, hsv, centre=centre)
     if not blobs:
         return None
     blobs = sorted(blobs, key=lambda b: -b.area)[:MAX_CUBES]

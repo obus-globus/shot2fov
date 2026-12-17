@@ -43,7 +43,7 @@ def find_segments(gray: np.ndarray, mask: np.ndarray | None = None, min_len: flo
 
 @dataclass
 class Line:
-    mid: np.ndarray  # a point on the line, pixels about the picture's centre
+    mid: np.ndarray  # a point on the line, pixels about the optical axis (the picture's middle by default)
     u: np.ndarray  # unit direction
     sd: float  # standard error of the direction, rad
     support: float  # pixels of edge the line rests on
@@ -203,9 +203,10 @@ def _line_of(points, weights, centre):
     return m - centre, u, _slope_error(along, across, weights), float(along.max() - along.min())
 
 
-def join(measured, width, height, max_gap_angle=np.radians(0.25), max_offset=0.8):
-    """Join measured segments that lie on one straight line and fit each group. Returns Lines."""
-    centre = np.array([(width - 1) / 2, (height - 1) / 2])
+def join(measured, width, height, max_gap_angle=np.radians(0.25), max_offset=0.8, centre=None):
+    """Join measured segments that lie on one straight line and fit each group. Returns Lines, placed
+    about centre (x, y), by default the picture's middle."""
+    centre = np.array([(width - 1) / 2, (height - 1) / 2]) if centre is None else np.asarray(centre, float)
     k = len(measured)
     if k == 0:
         return []

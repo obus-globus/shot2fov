@@ -104,26 +104,30 @@ class Lines:
         return a[k, np.arange(len(self.m))] / self.sd, k
 
 
-def measure(image, mask=None):
+def measure(image, mask=None, centre=None):
     gray = image if image.ndim == 2 else cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
     h, w = gray.shape
-    lines = join(refine(gray, find_segments(gray, mask)), w, h)
+    lines = join(refine(gray, find_segments(gray, mask)), w, h, centre=centre)
     # level and upright lines: the HUD, and block edges whose vanishing point is too far to matter
     keep = [line for line in lines if np.isfinite(line.sd) and line.sd < np.radians(1.0)
             and min(abs(line.u[0]), abs(line.u[1])) > np.sin(max(LEVEL, 3 * line.sd))]
     return keep, w, h
 
 
-def from_lines(image: np.ndarray, mask: np.ndarray | None = None, fov_range=(20.0, 140.0)) -> Result | None:
+def from_lines(image: np.ndarray, mask: np.ndarray | None = None, fov_range=(20.0, 140.0), centre=None,
+               height=None) -> Result | None:
     """The FOV from the directions of the edges alone (BGR or grey array). mask: True where the picture shows the
-    world (not HUD, hand or menus). Returns None if there are too few straight edges.
+    world (not HUD, hand or menus). Returns None if there are too few straight edges. centre: the
+    optical axis (x, y, pixel-centre coordinates) and height: the window's height in pixels, for a
+    cropped picture (hud.py finds both); by default the picture's middle and height.
 
     The range fov_low..fov_high is the fitted value plus and minus 2.5 standard errors, widened by
     what leaving out the five most influential lines on either side would do, and by every other FOV
     that fewer than five lines speak against. When it is wider than MAX_RANGE, or fewer than two
     directions have at least three lines, the result is marked as not determined: the camera looks
     almost straight along the blocks, or the picture has too few edges."""
-    found, w, h = measure(image, mask)
+    found, w, h = measure(image, mask, centre)
+    h = h if height is None else height
     if len(found) < 6:
         return None
     L = Lines(found)
@@ -224,7 +228,7 @@ def from_lines(image: np.ndarray, mask: np.ndarray | None = None, fov_range=(20.
 
 
 def estimate(image: np.ndarray, mask: np.ndarray | None = None, fov_range=(20.0, 140.0),
-             cube_hsv=cubes_mod.TARGET_HSV, tiles=True) -> Result | None:
+             cube_hsv=cubes_mod.TARGET_HSV, tiles=True, centre=None, height=None) -> Result | None:
     """Estimate the FOV of a screenshot (BGR array). mask: True where the picture shows the world
     (not HUD, hand or menus). Returns None if there is nothing to measure.
 
@@ -234,11 +238,12 @@ def estimate(image: np.ndarray, mask: np.ndarray | None = None, fov_range=(20.0,
     disagree, the result is marked as not determined. When only one is determined, it is the answer.
     When neither is, the square block grid of floors, ceilings and side walls is tried (tiles.py,
     tiles=False to leave it out): it is made for views straight along the blocks, where the other two
-    have nothing to go on.
+    have nothing to go on. centre and height: the optical axis and the window's height, for a cropped
+    picture (see from_lines); all three measurements use them.
     """
-    res = _lines_and_cubes(image, mask, fov_range, cube_hsv)
+    res = _lines_and_cubes(image, mask, fov_range, cube_hsv, centre, height)
     if tiles and (res is None or not res.determined):
-        T = tiles_mod.estimate(image, mask, fov_range)
+        T = tiles_mod.estimate(image, mask, fov_range, centre, height)
         if T is not None and T.determined:
             return Result(T.fov, T.fov_low, T.fov_high, T.yaw % 90, T.pitch, 0.0, 0, (0, 0, 0), True, [], "", "tiles",
                           res.cubes if res is not None else 0,
@@ -246,11 +251,11 @@ def estimate(image: np.ndarray, mask: np.ndarray | None = None, fov_range=(20.0,
     return res
 
 
-def _lines_and_cubes(image, mask, fov_range, cube_hsv):
-    L = from_lines(image, mask, fov_range)
+def _lines_and_cubes(image, mask, fov_range, cube_hsv, centre=None, height=None):
+    L = from_lines(image, mask, fov_range, centre, height)
     C = raw = None
     if cube_hsv is not None and image.ndim == 3:
-        C = raw = cubes_mod.estimate(image, mask, fov_range, cube_hsv)
+        C = raw = cubes_mod.estimate(image, mask, fov_range, cube_hsv, centre, height)
         if C is not None and (C.at_bound or C.score > CUBE_SCORE or not np.isfinite(C.sd_logf)):
             C = None
     if C is None:

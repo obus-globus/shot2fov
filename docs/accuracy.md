@@ -267,7 +267,8 @@ default and the two clusters are 1.15 apart, as sprinting makes them.
   pictures now get either a precise answer or none.
 
 Not tested: versions other than the five below, shaders and resource packs, real players'
-screenshots with their HUD mods, pictures that were scaled or cropped after they were taken.
+screenshots with their HUD mods, crops and resizes other than the ones made from the test pictures
+(see [Cropped and resized pictures](#cropped-and-resized-pictures)).
 
 ## Minecraft versions and view bobbing
 
@@ -306,3 +307,117 @@ with it (now)               120       96 %         0.028°         0.12°     0.
   terrain with a river and clouds: short streaks of the water texture and cloud edges gave a
   confident fit looking steeply up.
 
+
+## Cropped and resized pictures
+
+`--hud` (see [how it works](how-it-works.md#cropped-resized-and-stretched-pictures---hud)) was
+tested on the screenshots with the HUD from all sets above (1.8.9 at five window sizes, and the five
+versions) and on copies of them cut and resized (`tools/eval_hud.py`):
+
+```
+cut_top_left    15 % off the top, 10 % off the left        small      resized to 0.75 (area)
+cut_top_right   30 % off the top, 20 % off the right       large      resized to 1.37 (bicubic)
+cut_side        20 % off the left                          narrow     0.8 as wide, as tall
+cut_bottom      25 % off the bottom, 15 % off the right    tall       as wide, 1.15 as tall
+cut_all         5, 10, 15, 20 % off left, top, right, bottom   cut_small  cut_top_left, then 0.6
+```
+
+**Finding the HUD.** On every second picture of every set, unmodified: 564 with the HUD, 312 taken
+with F1.
+
+```
+                        pictures   hotbar   crosshair
+1.8.9, GUI scale 2           312     310       286
+1.8.9                         63      62        56
+1.12.2                        42      42        36
+1.20.1                        42      42        38
+1.21.11                       42      42        38
+26.4                          63      63        57
+F1 (no HUD)                  312       0         1   (both false)
+```
+
+Every hotbar found was in the right place with the right GUI scale; its GUI pixel came out within
+0.08 % of a whole number of pixels. All 53 missed crosshairs are in one scene, the house, where the
+crosshair lies on grey stone or on the edge between stone and sky. 1 of 511 crosshairs was found in
+the wrong place, in a picture whose hotbar had not been found. With `--hud`, 2 of these 876
+unmodified pictures would have been measured differently (that one, and the false crosshair in an F1
+picture); on the 75 measured below, none was.
+
+The game rounds the window to whole GUI pixels before it places the HUD. Measured from the true
+middle: the hotbar's middle 0 pixels (GUI scale 2; 1 pixel left at 854 wide) or 1 pixel left of
+it (scale 3 at 1280 wide); the
+crosshair half a GUI pixel below it in 1.8.9 and 1.12.2 and half a GUI pixel above it in 1.20.1,
+1.21.11 and 26.4, in 493 of the 510 pictures where it was found rightly (the rest 1 pixel off that).
+
+**The copies**, every eighth picture with the HUD (145 per kind). "Wrong" is more than two GUI
+pixels from where it should be, or a GUI pixel more than 2 % off; errors are of the right ones.
+
+```
+                 hotbar            crosshair         GUI pixel     axis across   axis down    window height
+                 right wrong miss  right wrong miss  error         |error|       |error|      error
+unmodified (564)  561   0    3      510   1    53    0.02 %/0.08%  0.05/1.00 px  1.0/2.5 px   -
+cut_top_left      142   0    3      123   0    22    0.03 %/0.08%  0.50/1.00     1.0/2.5      -2/5 px
+cut_top_right     135   0   10      123   0    22    0.03 %/0.08%  0.05/0.96     1.0/2.5      -2/5
+cut_side          123   0   22      122   3    20    0.03 %/0.08%  0.50/1.00     1.0/2.5      -
+cut_bottom          -   -    -      115   0    30    -             1.00/1.50     1.0/2.5      +2/5
+cut_all             -   -    -      115   1    29    -             1.00/1.50     1.0/2.5      -142/214
+small             145   0    0      115   0    30    0.03 %/0.73%  0.73/0.73     1.0/2.0      -
+large             140   0    5      122   1    22    0.03 %/0.09%  0.51/1.42     1.5/3.0      -
+narrow            111   0   34      117   5    23    0.03 %/0.91%  0.50/1.50     1.0/2.5      -
+tall              123   0   22      121   3    21    0.02 %/1.53%  0.50/4.30     1.5/2.5      -
+cut_small         143   1    1      118   1    26    0.03 %/0.96%  0.57/0.59     0.88/1.12    -0.8/2.2
+(errors: median/max; window height: median/max of the error where the picture was cut down)
+```
+
+- **Crops** were told as such in 98 to 100 % across when the hotbar was found, and down whenever
+  the crosshair was (cut_side, cut only across, was called cut down in 2 of 145).
+- **Resizes**: of the 1,624 pictures whose hotbar was found, every one was rightly called resized
+  or not. The factor is known only up to the GUI scale: 0.75 of scale 3 and 1.125 of scale 2 give
+  the same GUI pixel, and both fit the "auto" rule at 1280 by 720.
+- **Stretches**: told in every stretched picture whose hotbar was found (narrow 111, tall 123); 5
+  pictures resized down (small 1, cut_small 4) were wrongly called stretched, their GUI pixel's two
+  sides 0.5 % to 1 % apart. No unmodified picture was.
+- **The window's height** is off by about one GUI pixel, from the crosshair's half GUI pixel,
+  where the top or the bottom is uncut; cut at both ends it is the smallest window that holds the
+  picture (cut_all: 142 pixels short).
+
+**The FOV.** Every sixteenth picture with the HUD (75; this happens to take many head-on views, so
+only about a third get an answer even unmodified), measured without and with the HUD's correction,
+with the same mask. Errors are over the pictures answered both times.
+
+```
+                 corrected  answered        both   median |error| (max)          truth in range
+                            plain   --hud          plain           --hud         plain  --hud
+unmodified          0 %      31 %   31 %     23    0.031 (0.44)    0.031 (0.44)   100 %  100 %
+cut_top_left      100 %      15 %   29 %     11   23.1  (26.0)     0.37  (1.21)     0 %   18 %
+cut_top_right     100 %      17 %   23 %     10   28.7  (48.4)     0.36  (1.16)     0 %   50 %
+cut_side          100 %      20 %   32 %     15    7.3  (21.2)     0.081 (0.43)     0 %   67 %
+cut_bottom         93 %      16 %   20 %     11   36.1  (43.0)     0.13  (36.1)     0 %   73 %
+cut_all            93 %      20 %   24 %     12   24.6  (40.6)    12.5   (27.7)     0 %    0 %
+small               0 %      28 %   28 %     21    0.057 (0.83)    0.057 (0.83)   100 %  100 %
+large               0 %      32 %   32 %     24    0.045 (0.68)    0.045 (0.68)    96 %   96 %
+narrow             76 %      33 %   33 %     25    0.28  (13.5)    0.055 (13.2)    52 %   92 %
+tall               84 %      32 %   32 %     22    0.14  (8.29)    0.036 (0.32)    59 %  100 %
+cut_small         100 %      13 %   27 %     10   17.6  (26.0)     0.57  (1.03)     0 %   20 %
+```
+
+- **Unmodified pictures** gave exactly the same answers: 75 of 75 with and without `--hud` (none
+  was corrected), and 75 of 75 bit for bit the same as before the change (without `--hud`).
+- **A uniform resize** changes nothing, as it should (small, large).
+- **A stretch** is undone: tall from 0.14° to 0.036°. narrow's 13° is a picture whose hotbar was
+  not found.
+- **Crops** go from tens of degrees off to a few tenths, but not to the accuracy of the whole
+  picture, and the stated range is too narrow (it knows nothing of the axis's error). On 72 cut
+  pictures (cut_top_left, cut_top_right, cut_bottom, cut_small) measured again: with the true axis
+  and window height, 0.041° median |error| (1.43° worst); with the HUD's axis and the true height,
+  0.59°; with the true axis and the HUD's height, 0.24°. The axis, a pixel or so off, is what costs:
+  the fit is that sensitive to it. Knowing which way the crosshair sits (older or newer versions)
+  would remove most of that error. cut_all keeps the axis but not the height, and is as wrong as
+  without.
+- **Video frames** (20 from each of four clips, 1280 by 720, compressed): the two real Minecraft
+  recordings at 1.2 Mbit/s, hotbar and crosshair in 40 of 40, GUI scale 2, nothing called cropped;
+  a trainer clip with a client's HUD, hotbar 20 and crosshair 17 of 20, with the crosshair half a
+  GUI pixel up and left, as in newer versions; a third-person clip with a modded hotbar, nothing
+  found, rightly for the crosshair.
+- **Time**: finding the HUD took a median 3.4 s per picture (90 %: 8.2 s) on the busy shared
+  machine, 2 s on the video frames.
