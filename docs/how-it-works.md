@@ -63,9 +63,9 @@ looks straight along the blocks. Its size does not matter: a half-size block wor
    is made of such edges, and its FOV comes from the difference of two sizes, which magnifies that
    (half a pixel was 1.25° on a cube three blocks away).
 
-Speed, on one core of a shared machine: about 3 seconds for a screenshot without cubes when the
-machine was quiet; with cubes, 4 to 15 seconds were measured while it was busy (more cubes, more
-time).
+Speed, in CPU time on one core of a busy shared machine: 2 to 4.5 seconds for most screenshots and
+video frames, with or without cubes. Pictures with many patches of the target colour take longer,
+because each is tried as a cube (20 seconds for the slowest of 63 test pictures).
 
 ## Probabilities and combining
 
