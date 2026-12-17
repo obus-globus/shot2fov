@@ -35,6 +35,9 @@ _EDGES = [(i, j, int(np.argmax(np.abs(_SIGNS[i] - _SIGNS[j])))) for i in range(8
 _FACES = [(k, s) for k in range(3) for s in (-1, 1)]
 _FACE_EDGES = {(k, s): [e for e, (i, j, ax) in enumerate(_EDGES) if ax != k and _SIGNS[i][k] == s and _SIGNS[j][k] == s]
                for k, s in _FACES}
+_CORNERS = 0.5 * _SIGNS  # vertices of a cube with side 1 about its centre
+_FACE_AXIS = np.array([k for k, _ in _FACES])
+_FACE_SIDE = np.array([s for _, s in _FACES], float)
 
 
 @dataclass
@@ -151,11 +154,13 @@ def edge_points(image, blob, pad=6):
     return blob
 
 
-def _cube(c, A):
+def _cube(c, A, corners=None):
     """Projected vertices (8, 2) before dividing by depth, depths, and the visible faces of a cube
-    with side 1 centred at c (camera coordinates), axes A (rows: world axes in the camera frame)."""
-    v = c[None] + 0.5 * _SIGNS @ A
-    vis = [(k, s) for k, s in _FACES if np.dot(s * A[k], c + 0.5 * s * A[k]) < 0]
+    with side 1 centred at c (camera coordinates), axes A (rows: world axes in the camera frame).
+    corners: _CORNERS @ A, if already at hand."""
+    v = c[None] + (_CORNERS @ A if corners is None else corners)
+    normal = _FACE_SIDE[:, None] * A[_FACE_AXIS]  # outward normal of every face
+    vis = [face for face, nf, mid in zip(_FACES, normal, c + 0.5 * normal) if np.dot(nf, mid) < 0]
     return v, vis
 
 
@@ -166,12 +171,13 @@ def project(params, ncubes):
     yaw, pitch, lf = params[:3]
     f = np.exp(lf)
     A = axes_in_camera(yaw, pitch)
+    corners = _CORNERS @ A
     out = []
     for i in range(ncubes):
         px, py, lz = params[3 + 3 * i: 6 + 3 * i]
         z = np.exp(lz)
         c = np.array([px * z / f, py * z / f, z])
-        v, vis = _cube(c, A)
+        v, vis = _cube(c, A, corners)
         if (v[:, 2] < 0.05).any():
             out.append((None, set()))
             continue
@@ -206,21 +212,29 @@ def _associate(blob, proj, reach):
     return idx
 
 
-def _residuals(params, blobs, assoc):
+def _by_edge(blobs, assoc):
+    """What _residuals needs of the associations, worked out once per fit: per blob, the points
+    that belong to an edge, the square roots of the weights, and every edge with its points."""
+    out = []
+    for blob, idx in zip(blobs, assoc):
+        edges = [(e, idx == e, blob.points[idx == e]) for e in np.unique(idx[idx >= 0])]
+        out.append((idx >= 0, np.sqrt(blob.weights), edges))
+    return out
+
+
+def _residuals(params, blobs, by_edge):
     res = []
-    for blob, (segs, _), idx in zip(blobs, project(params, len(blobs)), assoc):
-        k_all = idx >= 0
+    for blob, (segs, _), (k_all, root_w, edges) in zip(blobs, project(params, len(blobs)), by_edge):
         if segs is None:
             res.append(np.full(int(k_all.sum()), 50.0))
             continue
         r = np.zeros(len(blob.points))
-        for e in np.unique(idx[k_all]):
+        for e, k, pts in edges:
             a, b = segs[e]
             d = b - a
             n = np.array([-d[1], d[0]]) / max(np.hypot(*d), 1e-9)
-            k = idx == e
-            r[k] = (blob.points[k] - a) @ n
-        res.append((r * np.sqrt(blob.weights) / PX_SIGMA)[k_all])
+            r[k] = (pts - a) @ n
+        res.append((r * root_w / PX_SIGMA)[k_all])
     return np.concatenate(res) if res else np.zeros(0)
 
 
@@ -235,25 +249,25 @@ def _chamfer(params, blobs, cap=15.0, per_edge=16):
             out.append(np.full(12 * per_edge + len(blob.sample), cap))
             continue
         hh, ww = blob.dist.shape
-        for e in range(12):
-            if e not in vis:
-                out.append(np.zeros(per_edge))
-                continue
-            a, b = segs[e]
-            q = a[None] + t[:, None] * (b - a)[None] - blob.dist_origin
-            inside = (q[:, 0] >= 0) & (q[:, 0] <= ww - 1) & (q[:, 1] >= 0) & (q[:, 1] <= hh - 1)
-            d = _sample(blob.dist, q[:, 0], q[:, 1], cv2.BORDER_REPLICATE)
-            out.append(np.where(inside, np.minimum(d, cap), cap))
+        near = np.zeros((12, per_edge))  # invisible edges count 0
         pts = blob.points[blob.sample]
         best = np.full(len(pts), cap)
-        for e in vis:
-            a, b = segs[e]
+        shown = sorted(vis)
+        if shown:
+            a = np.array([segs[e][0] for e in shown])  # (edges, 2)
+            b = np.array([segs[e][1] for e in shown])
+            q = a[:, None] + t[:, None] * (b - a)[:, None] - blob.dist_origin  # (edges, per_edge, 2)
+            inside = (q[..., 0] >= 0) & (q[..., 0] <= ww - 1) & (q[..., 1] >= 0) & (q[..., 1] <= hh - 1)
+            d = _sample(blob.dist, q[..., 0].ravel(), q[..., 1].ravel(), cv2.BORDER_REPLICATE).reshape(inside.shape)
+            near[shown] = np.where(inside, np.minimum(d, cap), cap)
             d = b - a
-            L = max(np.hypot(*d), 1e-9)
-            u = d / L
-            rel = pts - a
-            tt = (rel @ u).clip(0, L)
-            best = np.minimum(best, np.hypot(*(rel - tt[:, None] * u).T))
+            L = np.maximum(np.hypot(d[:, 0], d[:, 1]), 1e-9)
+            u = d / L[:, None]
+            rel = pts[None] - a[:, None]  # (edges, points, 2)
+            tt = np.matmul(rel, u[:, :, None])[..., 0].clip(0, L[:, None])
+            off = rel - tt[..., None] * u[:, None]
+            best = np.minimum(best, np.hypot(off[..., 0], off[..., 1]).min(0))
+        out.append(near.ravel())
         out.append(best)
     return np.concatenate(out)
 
@@ -383,7 +397,7 @@ def _fit(image, blobs, h, starts=None, fov_range=(20.0, 140.0), nstarts=12, know
             if sum((a >= 0).sum() for a in assoc) < 8 * len(blobs):
                 sol = None
                 break
-            sol = least_squares(_residuals, x, args=(blobs, assoc), loss="soft_l1", f_scale=3.0,
+            sol = least_squares(_residuals, x, args=(blobs, _by_edge(blobs, assoc)), loss="soft_l1", f_scale=3.0,
                                 x_scale=np.r_[0.01, 0.01, 0.01, np.tile([1.0, 1.0, 0.01], len(blobs))],
                                 bounds=(lower, upper), max_nfev=200)
             x = sol.x
