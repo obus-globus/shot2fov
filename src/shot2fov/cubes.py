@@ -160,8 +160,8 @@ def _cube(c, A, corners=None):
     corners: _CORNERS @ A, if already at hand."""
     v = c[None] + (_CORNERS @ A if corners is None else corners)
     normal = _FACE_SIDE[:, None] * A[_FACE_AXIS]  # outward normal of every face
-    vis = [face for face, nf, mid in zip(_FACES, normal, c + 0.5 * normal) if np.dot(nf, mid) < 0]
-    return v, vis
+    facing = (normal * (c + 0.5 * normal)).sum(1) < 0  # towards the camera
+    return v, [face for face, yes in zip(_FACES, facing) if yes]
 
 
 def project(params, ncubes):
@@ -214,26 +214,28 @@ def _associate(blob, proj, reach):
 
 def _by_edge(blobs, assoc):
     """What _residuals needs of the associations, worked out once per fit: per blob, the points
-    that belong to an edge, the square roots of the weights, and every edge with its points."""
+    that belong to an edge, the square roots of the weights, the edges, and their points."""
     out = []
     for blob, idx in zip(blobs, assoc):
-        edges = [(e, idx == e, blob.points[idx == e]) for e in np.unique(idx[idx >= 0])]
-        out.append((idx >= 0, np.sqrt(blob.weights), edges))
+        edges = np.unique(idx[idx >= 0])
+        at = [np.flatnonzero(idx == e) for e in edges]
+        out.append((idx >= 0, np.sqrt(blob.weights), edges, [(k, blob.points[k]) for k in at]))
     return out
 
 
-def _residuals(params, blob, k_all, root_w, edges):
+def _residuals(params, blob, k_all, root_w, edges, points):
     """Distances of a blob's edge points to the edges they belong to (see _by_edge), in units of
     their error. params: yaw, pitch, log f and the cube's own three."""
     (segs, _), = project(params, 1)
     if segs is None:
         return np.full(int(k_all.sum()), 50.0)
     r = np.zeros(len(blob.points))
-    for e, k, pts in edges:
-        a, b = segs[e]
-        d = b - a
-        n = np.array([-d[1], d[0]]) / max(np.hypot(*d), 1e-9)
-        r[k] = (pts - a) @ n
+    if len(edges):
+        a = np.array([segs[e][0] for e in edges])
+        d = np.array([segs[e][1] for e in edges]) - a
+        n = np.stack([-d[:, 1], d[:, 0]], 1) / np.maximum(np.hypot(d[:, 0], d[:, 1]), 1e-9)[:, None]
+        for (k, pts), ae, ne in zip(points, a, n):
+            r[k] = (pts - ae) @ ne
     return (r * root_w / PX_SIGMA)[k_all]
 
 
@@ -302,11 +304,10 @@ class _PerCube:
 
 def _start(blob, yaw, pitch, f):
     """Position of a cube whose outline has the blob's centroid and area."""
-    A = axes_in_camera(yaw, pitch)
+    corners = _CORNERS @ axes_in_camera(yaw, pitch)
     px, py, z = blob.centre[0], blob.centre[1], 10.0
     for _ in range(3):
-        c = np.array([px * z / f, py * z / f, z])
-        v, _ = _cube(c, A)
+        v = np.array([px * z / f, py * z / f, z])[None] + corners  # the vertices, as in _cube
         if (v[:, 2] < 0.05).any():
             break
         hull = cv2.convexHull((f * v[:, :2] / v[:, 2:]).astype(np.float32))
@@ -322,10 +323,9 @@ def _start(blob, yaw, pitch, f):
 
 def _iou(blob, params3, yaw, pitch, f, scale):
     """Overlap of the predicted outline of a cube with its blob, on a reduced raster."""
-    A = axes_in_camera(yaw, pitch)
     px, py, lz = params3
     z = np.exp(lz)
-    v, _ = _cube(np.array([px * z / f, py * z / f, z]), A)
+    v = np.array([px * z / f, py * z / f, z])[None] + _CORNERS @ axes_in_camera(yaw, pitch)  # as in _cube
     if (v[:, 2] < 0.05).any():
         return 0.0
     p = f * v[:, :2] / v[:, 2:]
