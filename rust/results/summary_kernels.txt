@@ -1,0 +1,14 @@
+22 pictures with enough lines
+kernel                                        Python s   Rust s      x    x per picture
+refine                                          12.003    0.306   39.3    20.8 -  51.3
+coarse grid, one FOV                             0.270    0.232    1.2     1.1 -   2.2
+grid + Nelder-Mead, all FOVs (exact)            36.349   15.420    2.4     1.8 -  11.0
+grid + Nelder-Mead, all FOVs (fast score)       36.349    3.468   10.5     8.0 -  26.4
+least_squares, Rust residuals+Jacobian           3.615    1.473    2.5     2.3 -   3.2
+least_squares, Rust TRF                          3.615    0.215   16.8    10.1 -  71.3
+refine bit-identical: 22/22
+grid bit-identical: 22/22
+profile (Rust picks the starts, stable order) bit-identical: 20/22; largest difference otherwise (yaw, pitch, score): [2.76765455e-04 1.57069380e+00 1.52770358e-02]
+profile fast: largest difference (yaw, pitch, score): [2.76765455e-04 1.57069380e+00 1.52770358e-02]
+least_squares with Rust residuals+Jacobian bit-identical (x and jac): 22/22
+least_squares Rust TRF: largest |dx| over all starts 1.6

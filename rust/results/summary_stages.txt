@@ -1,0 +1,33 @@
+picture                                                               plain s  lines  cubes
+fov030/fov030_13_terrain_f1.png                                  32.04-33.45   2.89  32.90
+fov030/fov030_26_building_hud.png                                 4.03- 4.11   3.18   1.13
+fov070/fov070_47_room_f1.png                                      2.67- 2.74   2.82   0.01
+fov070/fov070_39_room_f1.png                                     10.92-12.40   4.36   6.81
+fov110/fov110_02_terrain_hud.png                                  2.39- 2.46   2.48   0.01
+fov110/fov110_46_room_hud.png                                     3.97- 4.16   2.75   1.50
+fov070_grid/fov070_grid_018_room_hud.png                          2.45- 2.51   2.54   0.01
+fov070_grid/fov070_grid_040_room_hud.png                          3.99- 4.13   3.20   1.02
+fov070_grid/fov070_grid_071_room_hud.png                          3.13- 3.15   3.13   0.01
+res_fov070_1920x1080/res_fov070_1920x1080_017_building_f1.png     3.61- 3.71   3.67   0.02
+res_fov070_854x480/res_fov070_854x480_026_building_hud.png        2.66- 2.70   2.85   0.01
+res_fov100_1024x768/res_fov100_1024x768_006_terrain_hud.png       2.39- 2.39   2.58   0.01
+fx_sprint/fx_sprint_001_platform_hud.png                          2.23- 2.33   2.33   0.01
+fx_sprint/fx_sprint_002_platform_hud.png                          1.91- 1.99   2.05   0.01
+cube_room_fov070/cube_room_fov070_020_room.png                    2.99- 3.08   1.45   1.74
+cube_room_fov070/cube_room_fov070_004_room.png                   10.60-13.51   1.36  12.08
+cube_room_fov110/cube_room_fov110_015_room.png                    6.12- 7.54   1.63   5.19
+cube_sky_fov050/cube_sky_fov050_034_sky.png                       2.43- 2.48   1.28   1.36
+cube_sky_fov050/cube_sky_fov050_002_sky.png                       1.00- 1.02   0.04   1.08
+cube_sky_fov090/cube_sky_fov090_036_sky.png                       1.42- 1.47   0.04   1.55
+video/walk70b_00359.png                                           3.33- 3.47   3.56   0.01
+video/walk70b_00719.png                                           2.72- 2.86   2.88   0.01
+video/walk70b_01079.png                                           3.21- 3.67   3.55   0.01
+video/walk70b_01439.png                                           2.88- 3.13   3.21   0.01
+sum of plain minimum 115.1 s, median 2.93 s; timed: lines 59.8 s, cubes 66.5 s; median per picture: lines 2.78 s, cubes 0.02 s
+
+kind                                                             s  share
+Python residual/score functions (numpy on small arrays)      74.51  59.0%
+scipy optimiser own code (NM, TRF)                           30.59  24.2%
+sub-pixel refine (numpy + one remap per segment)             13.14  10.4%
+OpenCV image ops (LSD, blobs, edge points)                    1.28   1.0%
+other (join, cube search, association, Python glue)           6.82   5.4%

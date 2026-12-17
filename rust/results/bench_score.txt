@@ -1,0 +1,6 @@
+n     8 fast false: 0.78 ms, 38.1 ns/term (1431.966)
+n     8 fast true : 0.25 ms, 12.2 ns/term (1431.966)
+n   100 fast false: 9.43 ms, 36.9 ns/term (558.589)
+n   100 fast true : 1.73 ms, 6.8 ns/term (558.589)
+n  1000 fast false: 92.64 ms, 36.2 ns/term (611.489)
+n  1000 fast true : 21.04 ms, 8.2 ns/term (611.489)

@@ -1,0 +1,4487 @@
+[
+ {
+  "name": "fov030/fov030_13_terrain_f1.png",
+  "cubes": [
+   29.814193645000003,
+   30.600936024999996
+  ],
+  "cubes_rs": [
+   6.626946826999998,
+   6.365713401000008
+  ],
+  "cubes_identical": true,
+  "cubes_fov_diff": 0.0,
+  "cubes_trf": [
+   2.384187886999996,
+   2.3231112069999966
+  ],
+  "cubes_trf_diff": {
+   "fov": 0.0002900635539830887,
+   "fov_low": 0.0005460024989076828,
+   "fov_high": 3.412460905849457e-05,
+   "score": 3.153013039769448e-06
+  },
+  "cubes_trf_same_count": true,
+  "lines_master": [
+   2.793263484999997,
+   2.8956928400000095,
+   2.8540863129999963
+  ],
+  "lines_rs": [
+   1.2448539099999891,
+   1.1940402740000025,
+   1.213193645000004
+  ],
+  "lines_rs_fast": [
+   0.416215734000005,
+   0.41718765200000973,
+   0.430908486000007
+  ],
+  "lines_rs_trf": [
+   0.37127022599999293,
+   0.37380135799999437,
+   0.4015083220000122
+  ],
+  "lines_rs_lsd": [
+   1.2417838920000008,
+   1.2534313530000105,
+   1.2742236970000107
+  ],
+  "lines_vs_master_rs": {
+   "identical": true,
+   "fields": [],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs": {
+   "identical": true,
+   "fields": [],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_fast": {
+   "identical": false,
+   "fields": [
+    "profile"
+   ],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs_fast": {
+   "identical": false,
+   "fields": [
+    "profile"
+   ],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_trf": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "profile"
+   ],
+   "fov": 4.2527048549345636e-10,
+   "fov_low": 7.152962666623353e-10,
+   "fov_high": 1.068062971398831e-09,
+   "yaw": 1.793978299247101e-10,
+   "pitch": 1.2597372034406362e-09,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs_trf": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "profile"
+   ],
+   "fov": 4.2527048549345636e-10,
+   "fov_low": 7.152962666623353e-10,
+   "fov_high": 1.068062971398831e-09,
+   "yaw": 1.793978299247101e-10,
+   "pitch": 1.2597372034406362e-09,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_lsd": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "segments",
+    "per_axis",
+    "profile"
+   ],
+   "fov": 0.019239127947937362,
+   "fov_low": 0.010421225250478727,
+   "fov_high": 0.03508511168315209,
+   "yaw": 0.013015661307719029,
+   "pitch": 0.007704565117375495,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": true,
+   "in_range": true
+  },
+  "vs_master_rs_lsd": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "segments",
+    "per_axis",
+    "profile"
+   ],
+   "fov": 0.019239127947937362,
+   "fov_low": 0.010421225250478727,
+   "fov_high": 0.03508511168315209,
+   "yaw": 0.013015661307719029,
+   "pitch": 0.007704565117375495,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": true,
+   "in_range": true
+  },
+  "result": {
+   "fov": 30.033187154998878,
+   "determined": true,
+   "source": "lines"
+  }
+ },
+ {
+  "name": "fov030/fov030_26_building_hud.png",
+  "cubes": [
+   1.2099326060000095,
+   1.099544765999994
+  ],
+  "cubes_rs": [
+   0.42271955799999716,
+   0.4438139920000026
+  ],
+  "cubes_identical": true,
+  "cubes_fov_diff": 0.0,
+  "cubes_trf": [
+   0.23697788000001196,
+   0.23125018199999658
+  ],
+  "cubes_trf_diff": {
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.02344792944705887,
+   "score": 0.004281673128455399
+  },
+  "cubes_trf_same_count": true,
+  "lines_master": [
+   2.922424803999988,
+   2.957500557000003,
+   3.0084275809999923
+  ],
+  "lines_rs": [
+   1.138543213999995,
+   1.0932918339999986,
+   1.088838421999995
+  ],
+  "lines_rs_fast": [
+   0.41365443000000823,
+   0.408860157999996,
+   0.39800161699999137
+  ],
+  "lines_rs_trf": [
+   0.34806473200001165,
+   0.35171382999999423,
+   0.358587454000002
+  ],
+  "lines_rs_lsd": [
+   1.1741498799999874,
+   1.165832738000006,
+   1.1723172890000058
+  ],
+  "lines_vs_master_rs": {
+   "identical": true,
+   "fields": [],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs": {
+   "identical": true,
+   "fields": [],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_fast": {
+   "identical": false,
+   "fields": [
+    "profile"
+   ],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs_fast": {
+   "identical": false,
+   "fields": [
+    "profile"
+   ],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_trf": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "profile"
+   ],
+   "fov": 8.576606091992289e-11,
+   "fov_low": 3.497291345411213e-11,
+   "fov_high": 1.9979751186838257e-10,
+   "yaw": 2.474109805916669e-11,
+   "pitch": 2.347988470319251e-11,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs_trf": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "profile"
+   ],
+   "fov": 8.576606091992289e-11,
+   "fov_low": 3.497291345411213e-11,
+   "fov_high": 1.9979751186838257e-10,
+   "yaw": 2.474109805916669e-11,
+   "pitch": 2.347988470319251e-11,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_lsd": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "segments",
+    "per_axis",
+    "profile"
+   ],
+   "fov": 0.010532831775130092,
+   "fov_low": 0.03545791371926654,
+   "fov_high": 0.015233483792624014,
+   "yaw": 0.004764656647381571,
+   "pitch": 0.013934684792971552,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": true,
+   "in_range": true
+  },
+  "vs_master_rs_lsd": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "segments",
+    "per_axis",
+    "profile"
+   ],
+   "fov": 0.010532831775130092,
+   "fov_low": 0.03545791371926654,
+   "fov_high": 0.015233483792624014,
+   "yaw": 0.004764656647381571,
+   "pitch": 0.013934684792971552,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": true,
+   "in_range": true
+  },
+  "result": {
+   "fov": 30.038674389564434,
+   "determined": true,
+   "source": "lines"
+  }
+ },
+ {
+  "name": "fov070/fov070_47_room_f1.png",
+  "cubes": [
+   0.014510301999990816,
+   0.010182870000022604
+  ],
+  "cubes_rs": [
+   0.009676342000005889,
+   0.009307560999985753
+  ],
+  "cubes_identical": true,
+  "cubes_trf": [
+   0.00948176699998271,
+   0.0093392999999935
+  ],
+  "cubes_trf_diff": null,
+  "lines_master": [
+   2.742788164000018,
+   2.658255906999983,
+   2.7864857149999978
+  ],
+  "lines_rs": [
+   0.788039480000009,
+   0.7869229660000201,
+   0.7728541090000078
+  ],
+  "lines_rs_fast": [
+   0.3239130319999788,
+   0.33705923299999085,
+   0.3409934679999935
+  ],
+  "lines_rs_trf": [
+   0.2957404439999891,
+   0.2880096389999949,
+   0.29585871699998734
+  ],
+  "lines_rs_lsd": [
+   0.7811175610000021,
+   0.7958432640000126,
+   0.7959601230000146
+  ],
+  "lines_vs_master_rs": {
+   "identical": true,
+   "fields": [],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs": {
+   "identical": true,
+   "fields": [],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_fast": {
+   "identical": false,
+   "fields": [
+    "profile"
+   ],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs_fast": {
+   "identical": false,
+   "fields": [
+    "profile"
+   ],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_trf": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "profile"
+   ],
+   "fov": 1.1468728189356625e-09,
+   "fov_low": 8.2836493220384e-10,
+   "fov_high": 1.4336762887978693e-09,
+   "yaw": 9.497114206169499e-11,
+   "pitch": 2.4577495594257925e-10,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs_trf": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "profile"
+   ],
+   "fov": 1.1468728189356625e-09,
+   "fov_low": 8.2836493220384e-10,
+   "fov_high": 1.4336762887978693e-09,
+   "yaw": 9.497114206169499e-11,
+   "pitch": 2.4577495594257925e-10,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_lsd": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "segments",
+    "per_axis",
+    "profile"
+   ],
+   "fov": 0.019527361474160898,
+   "fov_low": 0.019901185680339495,
+   "fov_high": 0.013108779781560997,
+   "yaw": 89.97970576409516,
+   "pitch": 3.407806523636481e-05,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": true,
+   "in_range": true
+  },
+  "vs_master_rs_lsd": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "segments",
+    "per_axis",
+    "profile"
+   ],
+   "fov": 0.019527361474160898,
+   "fov_low": 0.019901185680339495,
+   "fov_high": 0.013108779781560997,
+   "yaw": 89.97970576409516,
+   "pitch": 3.407806523636481e-05,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": true,
+   "in_range": true
+  },
+  "result": {
+   "fov": 69.96939864095837,
+   "determined": true,
+   "source": "lines"
+  }
+ },
+ {
+  "name": "fov070/fov070_39_room_f1.png",
+  "cubes": [
+   6.848079009000003,
+   6.807612557999988
+  ],
+  "cubes_rs": [
+   2.675098216000009,
+   2.648374534999988
+  ],
+  "cubes_identical": true,
+  "cubes_fov_diff": 0.0,
+  "cubes_trf": [
+   1.2910187880000024,
+   1.343730875999995
+  ],
+  "cubes_trf_diff": {
+   "fov": 1.4921397450962104e-12,
+   "fov_low": 0.0,
+   "fov_high": 0.05794051776507558,
+   "score": 6.061724342698582e-06
+  },
+  "cubes_trf_same_count": true,
+  "lines_master": [
+   4.518417733000007,
+   4.395615313999997,
+   4.336815890999986
+  ],
+  "lines_rs": [
+   1.7909595440000032,
+   1.7642345600000056,
+   1.8414867040000047
+  ],
+  "lines_rs_fast": [
+   0.6816367400000161,
+   0.7092096319999825,
+   0.7540232629999934
+  ],
+  "lines_rs_trf": [
+   0.6139834500000063,
+   0.6233727839999972,
+   0.6301522759999898
+  ],
+  "lines_rs_lsd": [
+   1.7044626519999895,
+   1.657094896000018,
+   1.663225821000026
+  ],
+  "lines_vs_master_rs": {
+   "identical": true,
+   "fields": [],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs": {
+   "identical": true,
+   "fields": [],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_fast": {
+   "identical": false,
+   "fields": [
+    "profile"
+   ],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs_fast": {
+   "identical": false,
+   "fields": [
+    "profile"
+   ],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_trf": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "profile"
+   ],
+   "fov": 1.7621459846850485e-12,
+   "fov_low": 1.1880274541908875e-11,
+   "fov_high": 1.6996182239381596e-11,
+   "yaw": 5.066169705969514e-12,
+   "pitch": 3.3190596538529293e-12,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs_trf": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "profile"
+   ],
+   "fov": 1.7621459846850485e-12,
+   "fov_low": 1.1880274541908875e-11,
+   "fov_high": 1.6996182239381596e-11,
+   "yaw": 5.066169705969514e-12,
+   "pitch": 3.3190596538529293e-12,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_lsd": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "segments",
+    "per_axis",
+    "profile"
+   ],
+   "fov": 0.00046770967085763004,
+   "fov_low": 0.012596332099022334,
+   "fov_high": 0.014977836148318602,
+   "yaw": 0.0006369684195561831,
+   "pitch": 0.0019218387683232843,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": true,
+   "in_range": true
+  },
+  "vs_master_rs_lsd": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "segments",
+    "per_axis",
+    "profile"
+   ],
+   "fov": 0.00046770967085763004,
+   "fov_low": 0.012596332099022334,
+   "fov_high": 0.014977836148318602,
+   "yaw": 0.0006369684195561831,
+   "pitch": 0.0019218387683232843,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": true,
+   "in_range": true
+  },
+  "result": {
+   "fov": 69.99338334127545,
+   "determined": true,
+   "source": "lines"
+  }
+ },
+ {
+  "name": "fov110/fov110_02_terrain_hud.png",
+  "cubes": [
+   0.01642000800001142,
+   0.015700352999999723
+  ],
+  "cubes_rs": [
+   0.017071180000016284,
+   0.014958007999979372
+  ],
+  "cubes_identical": true,
+  "cubes_trf": [
+   0.018005918000000065,
+   0.013113102999994908
+  ],
+  "cubes_trf_diff": null,
+  "lines_master": [
+   2.5736564530000123,
+   2.6352826430000107,
+   2.5644556729999977
+  ],
+  "lines_rs": [
+   1.0559584909999842,
+   1.1041995960000008,
+   1.065134033999982
+  ],
+  "lines_rs_fast": [
+   0.40517117599998187,
+   0.38736497000002146,
+   0.39731647400000725
+  ],
+  "lines_rs_trf": [
+   0.32068257000000244,
+   0.31245121800000675,
+   0.3234555170000135
+  ],
+  "lines_rs_lsd": [
+   0.9646337549999942,
+   1.031927455999977,
+   1.016081641999989
+  ],
+  "lines_vs_master_rs": {
+   "identical": true,
+   "fields": [],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs": {
+   "identical": true,
+   "fields": [],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_fast": {
+   "identical": false,
+   "fields": [
+    "profile"
+   ],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs_fast": {
+   "identical": false,
+   "fields": [
+    "profile"
+   ],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_trf": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "profile"
+   ],
+   "fov": 2.417849032099184e-09,
+   "fov_low": 1.038856112245412e-09,
+   "fov_high": 9.941345524566714e-10,
+   "yaw": 2.084767913856922e-10,
+   "pitch": 4.402451736496005e-10,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs_trf": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "profile"
+   ],
+   "fov": 2.417849032099184e-09,
+   "fov_low": 1.038856112245412e-09,
+   "fov_high": 9.941345524566714e-10,
+   "yaw": 2.084767913856922e-10,
+   "pitch": 4.402451736496005e-10,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_lsd": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "segments",
+    "per_axis",
+    "profile"
+   ],
+   "fov": 0.0009119077378727525,
+   "fov_low": 0.008693267378333758,
+   "fov_high": 0.025550941822331197,
+   "yaw": 0.01057526978925516,
+   "pitch": 0.01067978515098389,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": true,
+   "in_range": true
+  },
+  "vs_master_rs_lsd": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "segments",
+    "per_axis",
+    "profile"
+   ],
+   "fov": 0.0009119077378727525,
+   "fov_low": 0.008693267378333758,
+   "fov_high": 0.025550941822331197,
+   "yaw": 0.01057526978925516,
+   "pitch": 0.01067978515098389,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": true,
+   "in_range": true
+  },
+  "result": {
+   "fov": 110.0237839152911,
+   "determined": true,
+   "source": "lines"
+  }
+ },
+ {
+  "name": "fov110/fov110_46_room_hud.png",
+  "cubes": [
+   1.5016501579999897,
+   1.5451152149999814
+  ],
+  "cubes_rs": [
+   0.5925856089999968,
+   0.5340124519999847
+  ],
+  "cubes_identical": true,
+  "cubes_fov_diff": 0.0,
+  "cubes_trf": [
+   0.37922683299998994,
+   0.3975553950000119
+  ],
+  "cubes_trf_diff": {
+   "fov": 2.5922375357367855e-10,
+   "fov_low": 0.0,
+   "fov_high": 8.555899983291638,
+   "score": 0.027086370341121047
+  },
+  "cubes_trf_same_count": true,
+  "lines_master": [
+   2.6302959590000228,
+   2.6248930969999833,
+   2.5709264189999885
+  ],
+  "lines_rs": [
+   0.9472790369999871,
+   0.9169763489999809,
+   0.962273348999986
+  ],
+  "lines_rs_fast": [
+   0.38066708299999164,
+   0.37762382700000785,
+   0.3993639089999874
+  ],
+  "lines_rs_trf": [
+   0.3144910819999893,
+   0.28839647699999205,
+   0.3103175139999905
+  ],
+  "lines_rs_lsd": [
+   1.0608001530000024,
+   1.0715220379999835,
+   1.077325122000019
+  ],
+  "lines_vs_master_rs": {
+   "identical": true,
+   "fields": [],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs": {
+   "identical": true,
+   "fields": [],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_fast": {
+   "identical": false,
+   "fields": [
+    "profile"
+   ],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs_fast": {
+   "identical": false,
+   "fields": [
+    "profile"
+   ],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_trf": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "profile"
+   ],
+   "fov": 1.1009859690602752e-09,
+   "fov_low": 7.341327545873355e-11,
+   "fov_high": 1.923297077155439e-09,
+   "yaw": 9.235634479409782e-11,
+   "pitch": 3.433342499192804e-11,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs_trf": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "profile"
+   ],
+   "fov": 1.1009859690602752e-09,
+   "fov_low": 7.341327545873355e-11,
+   "fov_high": 1.923297077155439e-09,
+   "yaw": 9.235634479409782e-11,
+   "pitch": 3.433342499192804e-11,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_lsd": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "segments",
+    "per_axis",
+    "profile"
+   ],
+   "fov": 0.03298896248760741,
+   "fov_low": 0.5831109242385963,
+   "fov_high": 0.009788516654552382,
+   "yaw": 0.013012311432204642,
+   "pitch": 89.99529862684416,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": true,
+   "in_range": true
+  },
+  "vs_master_rs_lsd": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "segments",
+    "per_axis",
+    "profile"
+   ],
+   "fov": 0.03298896248760741,
+   "fov_low": 0.5831109242385963,
+   "fov_high": 0.009788516654552382,
+   "yaw": 0.013012311432204642,
+   "pitch": 89.99529862684416,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": true,
+   "in_range": true
+  },
+  "result": {
+   "fov": 110.07216702870606,
+   "determined": true,
+   "source": "lines"
+  }
+ },
+ {
+  "name": "fov070_grid/fov070_grid_018_room_hud.png",
+  "cubes": [
+   0.01030006099995262,
+   0.011322145999997701
+  ],
+  "cubes_rs": [
+   0.009605930000020635,
+   0.009834479000005558
+  ],
+  "cubes_identical": true,
+  "cubes_trf": [
+   0.010971670000003542,
+   0.011103699000045708
+  ],
+  "cubes_trf_diff": null,
+  "lines_master": [
+   2.5176464529999976,
+   2.50891900900001,
+   2.494217515999992
+  ],
+  "lines_rs": [
+   0.7530866329999526,
+   0.7470453519999865,
+   0.7566423310000232
+  ],
+  "lines_rs_fast": [
+   0.3094914010000025,
+   0.31387233300000617,
+   0.3255008610000232
+  ],
+  "lines_rs_trf": [
+   0.24795995799996717,
+   0.2389537990000008,
+   0.24026076299998067
+  ],
+  "lines_rs_lsd": [
+   0.8558437589999812,
+   0.8245155949999798,
+   0.8359615130000293
+  ],
+  "lines_vs_master_rs": {
+   "identical": true,
+   "fields": [],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs": {
+   "identical": true,
+   "fields": [],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_fast": {
+   "identical": false,
+   "fields": [
+    "profile"
+   ],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs_fast": {
+   "identical": false,
+   "fields": [
+    "profile"
+   ],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_trf": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "profile"
+   ],
+   "fov": 2.649514385666407e-09,
+   "fov_low": 1.1349214901201776e-08,
+   "fov_high": 2.2028245894034626e-09,
+   "yaw": 4.912514839361393e-12,
+   "pitch": 1.2710117403003096e-09,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs_trf": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "profile"
+   ],
+   "fov": 2.649514385666407e-09,
+   "fov_low": 1.1349214901201776e-08,
+   "fov_high": 2.2028245894034626e-09,
+   "yaw": 4.912514839361393e-12,
+   "pitch": 1.2710117403003096e-09,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_lsd": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "segments",
+    "per_axis",
+    "profile"
+   ],
+   "fov": 0.019233602765666546,
+   "fov_low": 0.07350740862513305,
+   "fov_high": 0.07927319578550396,
+   "yaw": 0.0006049795140086189,
+   "pitch": 0.009768832616707357,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": true,
+   "in_range": true
+  },
+  "vs_master_rs_lsd": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "segments",
+    "per_axis",
+    "profile"
+   ],
+   "fov": 0.019233602765666546,
+   "fov_low": 0.07350740862513305,
+   "fov_high": 0.07927319578550396,
+   "yaw": 0.0006049795140086189,
+   "pitch": 0.009768832616707357,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": true,
+   "in_range": true
+  },
+  "result": {
+   "fov": 69.92603147676955,
+   "determined": true,
+   "source": "lines"
+  }
+ },
+ {
+  "name": "fov070_grid/fov070_grid_040_room_hud.png",
+  "cubes": [
+   0.9618948710000268,
+   0.9675428350000175
+  ],
+  "cubes_rs": [
+   0.38396180999995977,
+   0.34400974200002565
+  ],
+  "cubes_identical": true,
+  "cubes_fov_diff": 0.0,
+  "cubes_trf": [
+   0.21210077199998523,
+   0.2543912649999811
+  ],
+  "cubes_trf_diff": {
+   "fov": 1.0351635495453593e-06,
+   "fov_low": 6.780607435530328e-07,
+   "fov_high": 2.7483878426437514e-06,
+   "score": 0.0031354619161376718
+  },
+  "cubes_trf_same_count": true,
+  "lines_master": [
+   3.115486576999956,
+   3.112961712000015,
+   3.2177845680000132
+  ],
+  "lines_rs": [
+   1.3048373190000007,
+   1.2463475680000329,
+   1.3237691780000205
+  ],
+  "lines_rs_fast": [
+   0.4571473980000178,
+   0.46997226000002,
+   0.46147026100004496
+  ],
+  "lines_rs_trf": [
+   0.3888151090000065,
+   0.3697067399999696,
+   0.3730831680000506
+  ],
+  "lines_rs_lsd": [
+   1.101652578000028,
+   1.1077128800000082,
+   1.1454491610000446
+  ],
+  "lines_vs_master_rs": {
+   "identical": true,
+   "fields": [],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs": {
+   "identical": true,
+   "fields": [],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_fast": {
+   "identical": false,
+   "fields": [
+    "profile"
+   ],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs_fast": {
+   "identical": false,
+   "fields": [
+    "profile"
+   ],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_trf": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "profile"
+   ],
+   "fov": 1.1834799806820229e-10,
+   "fov_low": 1.8313528471480822e-10,
+   "fov_high": 1.2092016277165385e-10,
+   "yaw": 5.5152327149698976e-11,
+   "pitch": 1.8919266153716308e-10,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs_trf": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "profile"
+   ],
+   "fov": 1.1834799806820229e-10,
+   "fov_low": 1.8313528471480822e-10,
+   "fov_high": 1.2092016277165385e-10,
+   "yaw": 5.5152327149698976e-11,
+   "pitch": 1.8919266153716308e-10,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_lsd": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "segments",
+    "per_axis",
+    "profile"
+   ],
+   "fov": 0.008377282121983853,
+   "fov_low": 0.010634326788775184,
+   "fov_high": 0.0014935190226879058,
+   "yaw": 0.0010489716595003529,
+   "pitch": 0.005336641167968281,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": true,
+   "in_range": true
+  },
+  "vs_master_rs_lsd": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "segments",
+    "per_axis",
+    "profile"
+   ],
+   "fov": 0.008377282121983853,
+   "fov_low": 0.010634326788775184,
+   "fov_high": 0.0014935190226879058,
+   "yaw": 0.0010489716595003529,
+   "pitch": 0.005336641167968281,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": true,
+   "in_range": true
+  },
+  "result": {
+   "fov": 70.00619876455272,
+   "determined": true,
+   "source": "lines"
+  }
+ },
+ {
+  "name": "fov070_grid/fov070_grid_071_room_hud.png",
+  "cubes": [
+   0.012047535999954562,
+   0.012017420000006496
+  ],
+  "cubes_rs": [
+   0.011845698999991328,
+   0.011988814000005732
+  ],
+  "cubes_identical": true,
+  "cubes_trf": [
+   0.013598139999999148,
+   0.012344782000013765
+  ],
+  "cubes_trf_diff": null,
+  "lines_master": [
+   3.0695485339999777,
+   3.2512811760000204,
+   3.2897400370000014
+  ],
+  "lines_rs": [
+   1.3140622150000354,
+   1.3723085010000204,
+   1.3580506719999903
+  ],
+  "lines_rs_fast": [
+   0.5580530790000466,
+   0.5369855170000051,
+   0.5199206679999975
+  ],
+  "lines_rs_trf": [
+   0.4743326779999961,
+   0.4424245579999706,
+   0.42873662099998455
+  ],
+  "lines_rs_lsd": [
+   1.2756572219999498,
+   1.297228146000009,
+   1.2915248259999998
+  ],
+  "lines_vs_master_rs": {
+   "identical": false,
+   "fields": [
+    "profile"
+   ],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs": {
+   "identical": false,
+   "fields": [
+    "profile"
+   ],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_fast": {
+   "identical": false,
+   "fields": [
+    "profile"
+   ],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs_fast": {
+   "identical": false,
+   "fields": [
+    "profile"
+   ],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_trf": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "profile"
+   ],
+   "fov": 9.767120445758337e-11,
+   "fov_low": 3.483791033431771e-10,
+   "fov_high": 1.6211743059102446e-10,
+   "yaw": 1.4487921973227458e-10,
+   "pitch": 8.094858117146941e-12,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs_trf": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "profile"
+   ],
+   "fov": 9.767120445758337e-11,
+   "fov_low": 3.483791033431771e-10,
+   "fov_high": 1.6211743059102446e-10,
+   "yaw": 1.4487921973227458e-10,
+   "pitch": 8.094858117146941e-12,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_lsd": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "segments",
+    "per_axis",
+    "profile"
+   ],
+   "fov": 0.014566914447726731,
+   "fov_low": 0.006603346625610129,
+   "fov_high": 0.03577001834459281,
+   "yaw": 0.02727123901979156,
+   "pitch": 0.0022540693386776667,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": true,
+   "in_range": true
+  },
+  "vs_master_rs_lsd": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "segments",
+    "per_axis",
+    "profile"
+   ],
+   "fov": 0.014566914447726731,
+   "fov_low": 0.006603346625610129,
+   "fov_high": 0.03577001834459281,
+   "yaw": 0.02727123901979156,
+   "pitch": 0.0022540693386776667,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": true,
+   "in_range": true
+  },
+  "result": {
+   "fov": 69.97782851595771,
+   "determined": true,
+   "source": "lines"
+  }
+ },
+ {
+  "name": "res_fov070_1920x1080/res_fov070_1920x1080_017_building_f1.png",
+  "cubes": [
+   0.026841307999973196,
+   0.023839721000001646
+  ],
+  "cubes_rs": [
+   0.025304318999985753,
+   0.02406011599998692
+  ],
+  "cubes_identical": true,
+  "cubes_trf": [
+   0.025249034000012216,
+   0.023805349000042497
+  ],
+  "cubes_trf_diff": null,
+  "lines_master": [
+   3.5838931760000037,
+   3.623899639000001,
+   3.5815671199999883
+  ],
+  "lines_rs": [
+   0.6227288270000031,
+   0.6432148970000071,
+   0.6661999079999532
+  ],
+  "lines_rs_fast": [
+   0.43779053100001875,
+   0.4373652300000117,
+   0.4609376100000304
+  ],
+  "lines_rs_trf": [
+   0.3984841600000095,
+   0.39342974800001684,
+   0.3906628679999926
+  ],
+  "lines_rs_lsd": [
+   0.49754148400000986,
+   0.5059915470000078,
+   0.5446877759999893
+  ],
+  "lines_vs_master_rs": {
+   "identical": false,
+   "fields": [
+    "profile"
+   ],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs": {
+   "identical": false,
+   "fields": [
+    "profile"
+   ],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_fast": {
+   "identical": false,
+   "fields": [
+    "profile"
+   ],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs_fast": {
+   "identical": false,
+   "fields": [
+    "profile"
+   ],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_trf": {
+   "identical": false,
+   "fields": [
+    "yaw",
+    "pitch",
+    "score",
+    "profile"
+   ],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 1.7533585694451403e-11,
+   "pitch": 9.663381206337363e-13,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs_trf": {
+   "identical": false,
+   "fields": [
+    "yaw",
+    "pitch",
+    "score",
+    "profile"
+   ],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 1.7533585694451403e-11,
+   "pitch": 9.663381206337363e-13,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_lsd": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "yaw",
+    "pitch",
+    "score",
+    "segments",
+    "per_axis",
+    "profile"
+   ],
+   "fov": 120.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.24789899669776508,
+   "pitch": 0.04108209027019427,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": true,
+   "in_range": true
+  },
+  "vs_master_rs_lsd": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "yaw",
+    "pitch",
+    "score",
+    "segments",
+    "per_axis",
+    "profile"
+   ],
+   "fov": 120.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.24789899669776508,
+   "pitch": 0.04108209027019427,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": true,
+   "in_range": true
+  },
+  "result": {
+   "fov": 20.0,
+   "determined": false,
+   "source": "lines"
+  }
+ },
+ {
+  "name": "res_fov070_854x480/res_fov070_854x480_026_building_hud.png",
+  "cubes": [
+   0.006019990999959646,
+   0.006263756999999259
+  ],
+  "cubes_rs": [
+   0.006025011000019731,
+   0.006240160999993805
+  ],
+  "cubes_identical": true,
+  "cubes_trf": [
+   0.0061183749999713655,
+   0.006413215999998556
+  ],
+  "cubes_trf_diff": null,
+  "lines_master": [
+   2.629209815999957,
+   2.839431841000021,
+   2.741404664000015
+  ],
+  "lines_rs": [
+   1.1568226009999876,
+   1.135251989999972,
+   1.138742308000019
+  ],
+  "lines_rs_fast": [
+   0.46284859799999367,
+   0.4554665950000185,
+   0.45219797100003234
+  ],
+  "lines_rs_trf": [
+   0.3691009320000376,
+   0.4045571339999583,
+   0.38033940799999755
+  ],
+  "lines_rs_lsd": [
+   1.1365531480000186,
+   1.1442440320000173,
+   1.1588642589999836
+  ],
+  "lines_vs_master_rs": {
+   "identical": true,
+   "fields": [],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs": {
+   "identical": true,
+   "fields": [],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_fast": {
+   "identical": false,
+   "fields": [
+    "profile"
+   ],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs_fast": {
+   "identical": false,
+   "fields": [
+    "profile"
+   ],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_trf": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "profile"
+   ],
+   "fov": 3.723243935382925e-12,
+   "fov_low": 4.0684255964151816e-10,
+   "fov_high": 2.6851409984374186e-10,
+   "yaw": 3.143441063002683e-11,
+   "pitch": 7.507416910357279e-11,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs_trf": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "profile"
+   ],
+   "fov": 3.723243935382925e-12,
+   "fov_low": 4.0684255964151816e-10,
+   "fov_high": 2.6851409984374186e-10,
+   "yaw": 3.143441063002683e-11,
+   "pitch": 7.507416910357279e-11,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_lsd": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "segments",
+    "per_axis",
+    "profile"
+   ],
+   "fov": 0.01249290404585679,
+   "fov_low": 0.009673943230936288,
+   "fov_high": 0.06400282009168734,
+   "yaw": 0.0036099353818457303,
+   "pitch": 0.005721260036951392,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": true,
+   "in_range": true
+  },
+  "vs_master_rs_lsd": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "segments",
+    "per_axis",
+    "profile"
+   ],
+   "fov": 0.01249290404585679,
+   "fov_low": 0.009673943230936288,
+   "fov_high": 0.06400282009168734,
+   "yaw": 0.0036099353818457303,
+   "pitch": 0.005721260036951392,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": true,
+   "in_range": true
+  },
+  "result": {
+   "fov": 70.00653986714501,
+   "determined": true,
+   "source": "lines"
+  }
+ },
+ {
+  "name": "res_fov100_1024x768/res_fov100_1024x768_006_terrain_hud.png",
+  "cubes": [
+   0.009674130000007608,
+   0.009484462999978405
+  ],
+  "cubes_rs": [
+   0.011645122000004449,
+   0.010238485999991553
+  ],
+  "cubes_identical": true,
+  "cubes_trf": [
+   0.011428276000003734,
+   0.009739360000025954
+  ],
+  "cubes_trf_diff": null,
+  "lines_master": [
+   2.636968378000006,
+   2.6669110459999956,
+   2.396139559000005
+  ],
+  "lines_rs": [
+   1.1279148269999837,
+   1.149977868999997,
+   1.1206434169999966
+  ],
+  "lines_rs_fast": [
+   0.39574166599999216,
+   0.41476386200002935,
+   0.43209629200003974
+  ],
+  "lines_rs_trf": [
+   0.3799095340000349,
+   0.3518285380000066,
+   0.35349468499998693
+  ],
+  "lines_rs_lsd": [
+   0.9674570010000139,
+   0.946569511000007,
+   0.9526243320000276
+  ],
+  "lines_vs_master_rs": {
+   "identical": true,
+   "fields": [],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs": {
+   "identical": true,
+   "fields": [],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_fast": {
+   "identical": false,
+   "fields": [
+    "profile"
+   ],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs_fast": {
+   "identical": false,
+   "fields": [
+    "profile"
+   ],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_trf": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "profile"
+   ],
+   "fov": 1.2844623142882483e-09,
+   "fov_low": 1.0226557378700818e-09,
+   "fov_high": 3.4671927551244153e-09,
+   "yaw": 1.2925127634844102e-09,
+   "pitch": 2.996473985605874e-09,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs_trf": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "profile"
+   ],
+   "fov": 1.2844623142882483e-09,
+   "fov_low": 1.0226557378700818e-09,
+   "fov_high": 3.4671927551244153e-09,
+   "yaw": 1.2925127634844102e-09,
+   "pitch": 2.996473985605874e-09,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_lsd": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "segments",
+    "per_axis",
+    "profile"
+   ],
+   "fov": 0.2290660001228133,
+   "fov_low": 0.47585681553671577,
+   "fov_high": 0.02301395672324702,
+   "yaw": 0.05681708325646895,
+   "pitch": 0.07287513670491452,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": true,
+   "in_range": true
+  },
+  "vs_master_rs_lsd": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "segments",
+    "per_axis",
+    "profile"
+   ],
+   "fov": 0.2290660001228133,
+   "fov_low": 0.47585681553671577,
+   "fov_high": 0.02301395672324702,
+   "yaw": 0.05681708325646895,
+   "pitch": 0.07287513670491452,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": true,
+   "in_range": true
+  },
+  "result": {
+   "fov": 99.80878040124857,
+   "determined": true,
+   "source": "lines"
+  }
+ },
+ {
+  "name": "fx_sprint/fx_sprint_001_platform_hud.png",
+  "cubes": [
+   0.012782622999964133,
+   0.013271928999984084
+  ],
+  "cubes_rs": [
+   0.012930901000004269,
+   0.011942549000025338
+  ],
+  "cubes_identical": true,
+  "cubes_trf": [
+   0.01289915199998859,
+   0.011304693999989013
+  ],
+  "cubes_trf_diff": null,
+  "lines_master": [
+   2.4839969839999867,
+   2.512874732,
+   2.4489894679999793
+  ],
+  "lines_rs": [
+   0.8102154260000134,
+   0.8258153829999628,
+   0.8387864480000076
+  ],
+  "lines_rs_fast": [
+   0.34305944200002614,
+   0.3348456090000127,
+   0.3366159130000028
+  ],
+  "lines_rs_trf": [
+   0.25843693699999903,
+   0.25646441399999276,
+   0.2578116120000118
+  ],
+  "lines_rs_lsd": [
+   0.7466106499999796,
+   0.7211264499999857,
+   0.75876995699997
+  ],
+  "lines_vs_master_rs": {
+   "identical": true,
+   "fields": [],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs": {
+   "identical": true,
+   "fields": [],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_fast": {
+   "identical": false,
+   "fields": [
+    "profile"
+   ],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs_fast": {
+   "identical": false,
+   "fields": [
+    "profile"
+   ],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_trf": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "profile"
+   ],
+   "fov": 1.330377585873066e-09,
+   "fov_low": 1.1022223134204978e-09,
+   "fov_high": 1.2942678040417377e-09,
+   "yaw": 2.0446577764232643e-10,
+   "pitch": 1.8972290405372405e-10,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs_trf": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "profile"
+   ],
+   "fov": 1.330377585873066e-09,
+   "fov_low": 1.1022223134204978e-09,
+   "fov_high": 1.2942678040417377e-09,
+   "yaw": 2.0446577764232643e-10,
+   "pitch": 1.8972290405372405e-10,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_lsd": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "segments",
+    "per_axis",
+    "profile"
+   ],
+   "fov": 0.03306060961476476,
+   "fov_low": 0.07868763938625989,
+   "fov_high": 0.024057804586448128,
+   "yaw": 0.003060997307684943,
+   "pitch": 0.0023768532586458946,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": true,
+   "in_range": true
+  },
+  "vs_master_rs_lsd": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "segments",
+    "per_axis",
+    "profile"
+   ],
+   "fov": 0.03306060961476476,
+   "fov_low": 0.07868763938625989,
+   "fov_high": 0.024057804586448128,
+   "yaw": 0.003060997307684943,
+   "pitch": 0.0023768532586458946,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": true,
+   "in_range": true
+  },
+  "result": {
+   "fov": 80.5023787062007,
+   "determined": true,
+   "source": "lines"
+  }
+ },
+ {
+  "name": "fx_sprint/fx_sprint_002_platform_hud.png",
+  "cubes": [
+   0.01086163200000101,
+   0.009793000000001939
+  ],
+  "cubes_rs": [
+   0.009598555999957625,
+   0.01173297600001888
+  ],
+  "cubes_identical": true,
+  "cubes_trf": [
+   0.011476155000025301,
+   0.013894597999978942
+  ],
+  "cubes_trf_diff": null,
+  "lines_master": [
+   1.9646480179999912,
+   1.8791558359999954,
+   1.9859257090000142
+  ],
+  "lines_rs": [
+   0.4726913149999632,
+   0.48284584900000027,
+   0.46690990300004387
+  ],
+  "lines_rs_fast": [
+   0.2409582839999871,
+   0.25735731800000394,
+   0.2633483160000196
+  ],
+  "lines_rs_trf": [
+   0.16121106800000007,
+   0.1582384060000095,
+   0.15363556099998732
+  ],
+  "lines_rs_lsd": [
+   0.4214133620000098,
+   0.4165927399999987,
+   0.4144274219999602
+  ],
+  "lines_vs_master_rs": {
+   "identical": true,
+   "fields": [],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs": {
+   "identical": true,
+   "fields": [],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_fast": {
+   "identical": false,
+   "fields": [
+    "profile"
+   ],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs_fast": {
+   "identical": false,
+   "fields": [
+    "profile"
+   ],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_trf": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "profile"
+   ],
+   "fov": 8.058975708991056e-11,
+   "fov_low": 2.829381173796719e-11,
+   "fov_high": 2.4083135485852836e-10,
+   "yaw": 2.6915358830592595e-11,
+   "pitch": 1.2877248226073057e-10,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs_trf": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "profile"
+   ],
+   "fov": 8.058975708991056e-11,
+   "fov_low": 2.829381173796719e-11,
+   "fov_high": 2.4083135485852836e-10,
+   "yaw": 2.6915358830592595e-11,
+   "pitch": 1.2877248226073057e-10,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_lsd": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "segments",
+    "per_axis",
+    "profile"
+   ],
+   "fov": 0.0196845997957098,
+   "fov_low": 0.017352629948817366,
+   "fov_high": 0.01166775992091118,
+   "yaw": 0.00725711508611937,
+   "pitch": 0.006838937167112823,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": true,
+   "in_range": true
+  },
+  "vs_master_rs_lsd": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "segments",
+    "per_axis",
+    "profile"
+   ],
+   "fov": 0.0196845997957098,
+   "fov_low": 0.017352629948817366,
+   "fov_high": 0.01166775992091118,
+   "yaw": 0.00725711508611937,
+   "pitch": 0.006838937167112823,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": true,
+   "in_range": true
+  },
+  "result": {
+   "fov": 80.49642270647317,
+   "determined": true,
+   "source": "lines"
+  }
+ },
+ {
+  "name": "cube_room_fov070/cube_room_fov070_020_room.png",
+  "cubes": [
+   1.9246814839999615,
+   1.881089409000026
+  ],
+  "cubes_rs": [
+   0.5803627939999956,
+   0.5973009649999881
+  ],
+  "cubes_identical": true,
+  "cubes_fov_diff": 0.0,
+  "cubes_trf": [
+   0.3745880410000382,
+   0.3693509770000105
+  ],
+  "cubes_trf_diff": {
+   "fov": 4.878998538515589e-09,
+   "fov_low": 3.3626250228735444e-08,
+   "fov_high": 2.3868253151704266e-08,
+   "score": 3.503655698899877e-13
+  },
+  "cubes_trf_same_count": true,
+  "lines_master": [
+   1.3471721970000203,
+   1.3377934600000003,
+   1.3404915549999714
+  ],
+  "lines_rs": [
+   0.2713904500000126,
+   0.27319359099999474,
+   0.2784138920000032
+  ],
+  "lines_rs_fast": [
+   0.13971788900005322,
+   0.14889184600002636,
+   0.15300257799998462
+  ],
+  "lines_rs_trf": [
+   0.10349494899998035,
+   0.10712469500003863,
+   0.10563954099995954
+  ],
+  "lines_rs_lsd": [
+   0.3957311450000134,
+   0.384143521999988,
+   0.38166742600003545
+  ],
+  "lines_vs_master_rs": {
+   "identical": true,
+   "fields": [],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs": {
+   "identical": true,
+   "fields": [],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_fast": {
+   "identical": false,
+   "fields": [
+    "profile"
+   ],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs_fast": {
+   "identical": true,
+   "fields": [],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_trf": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "profile"
+   ],
+   "fov": 2.822275746439118e-11,
+   "fov_low": 4.489209004532313e-11,
+   "fov_high": 6.118128226262343e-09,
+   "yaw": 1.3201884030422661e-11,
+   "pitch": 3.8188119333426584e-11,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs_trf": {
+   "identical": true,
+   "fields": [],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_lsd": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "segments",
+    "per_axis",
+    "determined",
+    "profile",
+    "note"
+   ],
+   "fov": 0.011447550721143784,
+   "fov_low": 0.14577719966779057,
+   "fov_high": 5.241459518923364,
+   "yaw": 0.009483692996568038,
+   "pitch": 90.00282399508268,
+   "roll": 0.0,
+   "decision_changed": true,
+   "lines_changed": true,
+   "in_range": true
+  },
+  "vs_master_rs_lsd": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "segments",
+    "per_axis",
+    "determined",
+    "source",
+    "profile"
+   ],
+   "fov": 0.10743104289167604,
+   "fov_low": 0.3760761263471579,
+   "fov_high": 0.16121404056380584,
+   "yaw": 0.06515728253421571,
+   "pitch": 90.14216558639527,
+   "roll": 0.0,
+   "decision_changed": true,
+   "lines_changed": true,
+   "in_range": true
+  },
+  "result": {
+   "fov": 69.89500501972837,
+   "determined": "True",
+   "source": "cubes"
+  }
+ },
+ {
+  "name": "cube_room_fov070/cube_room_fov070_004_room.png",
+  "cubes": [
+   10.823380917000009,
+   11.632926906000023
+  ],
+  "cubes_rs": [
+   4.924592412999971,
+   4.629484804000015
+  ],
+  "cubes_identical": true,
+  "cubes_fov_diff": 0.0,
+  "cubes_trf": [
+   1.0660636729999737,
+   1.1165903760000333
+  ],
+  "cubes_trf_diff": {
+   "fov": 7.207816565824032e-09,
+   "fov_low": 3.121886038570665e-08,
+   "fov_high": 1.6803227254058584e-08,
+   "score": 6.761778637009996e-13
+  },
+  "cubes_trf_same_count": true,
+  "lines_master": [
+   1.3755102740000211,
+   1.3857270800000379,
+   1.3126011420000054
+  ],
+  "lines_rs": [
+   0.17164138900000125,
+   0.1593045910000228,
+   0.16551509300001044
+  ],
+  "lines_rs_fast": [
+   0.11442391499997484,
+   0.1105830390000051,
+   0.11640517699999009
+  ],
+  "lines_rs_trf": [
+   0.09525947600002382,
+   0.09356970499999306,
+   0.09330432799998789
+  ],
+  "lines_rs_lsd": [
+   0.206349820000014,
+   0.2316227249999656,
+   0.20986514800000577
+  ],
+  "lines_vs_master_rs": {
+   "identical": true,
+   "fields": [],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs": {
+   "identical": true,
+   "fields": [],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_fast": {
+   "identical": false,
+   "fields": [
+    "profile"
+   ],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs_fast": {
+   "identical": false,
+   "fields": [
+    "profile"
+   ],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_trf": {
+   "identical": false,
+   "fields": [
+    "yaw",
+    "pitch",
+    "score",
+    "profile"
+   ],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 1.4832295391897787e-09,
+   "pitch": 6.011617870171904e-10,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs_trf": {
+   "identical": false,
+   "fields": [
+    "yaw",
+    "pitch",
+    "score",
+    "profile"
+   ],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 1.4832295391897787e-09,
+   "pitch": 6.011617870171904e-10,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_lsd": {
+   "identical": false,
+   "fields": [
+    "yaw",
+    "pitch",
+    "score",
+    "segments",
+    "per_axis",
+    "profile"
+   ],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 70.67759345651112,
+   "pitch": 0.12296452548362424,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": true,
+   "in_range": true
+  },
+  "vs_master_rs_lsd": {
+   "identical": false,
+   "fields": [
+    "yaw",
+    "pitch",
+    "score",
+    "segments",
+    "per_axis",
+    "profile"
+   ],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 70.67759345651112,
+   "pitch": 0.12296452548362424,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": true,
+   "in_range": true
+  },
+  "result": {
+   "fov": 140.0,
+   "determined": false,
+   "source": "lines"
+  }
+ },
+ {
+  "name": "cube_room_fov110/cube_room_fov110_015_room.png",
+  "cubes": [
+   5.236657078999997,
+   5.10271547100001
+  ],
+  "cubes_rs": [
+   3.0785917850000146,
+   3.128580550000038
+  ],
+  "cubes_identical": true,
+  "cubes_fov_diff": 0.0,
+  "cubes_trf": [
+   0.9137779920000071,
+   0.7946453929999961
+  ],
+  "cubes_trf_diff": {
+   "fov": 1.1790461940108798e-09,
+   "fov_low": 1.543043026686064e-09,
+   "fov_high": 3.901135414707824e-09,
+   "score": 1.6717183193293295e-13
+  },
+  "cubes_trf_same_count": true,
+  "lines_master": [
+   1.516067519000046,
+   1.43581649500004,
+   1.4568045299999994
+  ],
+  "lines_rs": [
+   0.3772804889999861,
+   0.3547200950000047,
+   0.35097577200008345
+  ],
+  "lines_rs_fast": [
+   0.17802610900002946,
+   0.16420857200000682,
+   0.1682781319999549
+  ],
+  "lines_rs_trf": [
+   0.12661237599991182,
+   0.11981124800001908,
+   0.11355203100004019
+  ],
+  "lines_rs_lsd": [
+   0.3383483500000466,
+   0.32944060299996636,
+   0.3414383539999335
+  ],
+  "lines_vs_master_rs": {
+   "identical": true,
+   "fields": [],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs": {
+   "identical": true,
+   "fields": [],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_fast": {
+   "identical": false,
+   "fields": [
+    "profile"
+   ],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs_fast": {
+   "identical": false,
+   "fields": [
+    "profile"
+   ],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_trf": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "profile"
+   ],
+   "fov": 2.512663854759012e-09,
+   "fov_low": 5.383427037486399e-09,
+   "fov_high": 1.343039457424311e-09,
+   "yaw": 2.1807267103213235e-10,
+   "pitch": 1.0498997227159634e-09,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs_trf": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "profile"
+   ],
+   "fov": 8.759997172091971e-10,
+   "fov_low": 9.336531547887716e-11,
+   "fov_high": 1.8453647498972714e-09,
+   "yaw": 2.1807267103213235e-10,
+   "pitch": 1.0498997227159634e-09,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_lsd": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "segments",
+    "per_axis",
+    "profile"
+   ],
+   "fov": 0.31543302169207266,
+   "fov_low": 0.49614038471165145,
+   "fov_high": 0.3376472155344459,
+   "yaw": 0.054697590979580824,
+   "pitch": 0.0062111227200700725,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": true,
+   "in_range": true
+  },
+  "vs_master_rs_lsd": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "segments",
+    "per_axis",
+    "profile"
+   ],
+   "fov": 0.10086763876952887,
+   "fov_low": 0.1829325226009786,
+   "fov_high": 0.018802754938079147,
+   "yaw": 0.054697590979580824,
+   "pitch": 0.0062111227200700725,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": true,
+   "in_range": true
+  },
+  "result": {
+   "fov": 110.0021269123553,
+   "determined": true,
+   "source": "both"
+  }
+ },
+ {
+  "name": "cube_sky_fov050/cube_sky_fov050_034_sky.png",
+  "cubes": [
+   1.3183198030000085,
+   1.2087996679999833
+  ],
+  "cubes_rs": [
+   0.4758048169999256,
+   0.5211920560000181
+  ],
+  "cubes_identical": true,
+  "cubes_fov_diff": 0.0,
+  "cubes_trf": [
+   0.34069399899999553,
+   0.3453687579999496
+  ],
+  "cubes_trf_diff": {
+   "fov": 9.997904726333218e-10,
+   "fov_low": 1.750640166164885e-08,
+   "fov_high": 1.9505982606915495e-08,
+   "score": 1.166289287368727e-13
+  },
+  "cubes_trf_same_count": true,
+  "lines_master": [
+   1.3510313080000742,
+   1.2480216829999335,
+   1.2095703019999746
+  ],
+  "lines_rs": [
+   0.18509728099991207,
+   0.2067004130000214,
+   0.19043846800002484
+  ],
+  "lines_rs_fast": [
+   0.10671247699997366,
+   0.10883350000005976,
+   0.10943628000006811
+  ],
+  "lines_rs_trf": [
+   0.06529276299988851,
+   0.06475473400007559,
+   0.06565376699995795
+  ],
+  "lines_rs_lsd": [
+   0.18096014200000354,
+   0.17419214899996405,
+   0.18485818800002107
+  ],
+  "lines_vs_master_rs": {
+   "identical": true,
+   "fields": [],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs": {
+   "identical": true,
+   "fields": [],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_fast": {
+   "identical": false,
+   "fields": [
+    "profile"
+   ],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs_fast": {
+   "identical": false,
+   "fields": [
+    "profile"
+   ],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_trf": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "profile"
+   ],
+   "fov": 2.3094770540410536e-09,
+   "fov_low": 2.875204074825888e-09,
+   "fov_high": 3.340545617902535e-10,
+   "yaw": 8.460325773285149e-10,
+   "pitch": 7.922320577335995e-10,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs_trf": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "profile"
+   ],
+   "fov": 1.855326559052628e-09,
+   "fov_low": 3.0379752047338116e-09,
+   "fov_high": 6.726779133714444e-10,
+   "yaw": 8.460325773285149e-10,
+   "pitch": 7.922320577335995e-10,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_lsd": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "segments",
+    "per_axis",
+    "profile"
+   ],
+   "fov": 0.002171371582228687,
+   "fov_low": 0.004151084966537155,
+   "fov_high": 0.013671645811449196,
+   "yaw": 0.0044475576358564695,
+   "pitch": 0.005290110128617798,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": true,
+   "in_range": true
+  },
+  "vs_master_rs_lsd": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "segments",
+    "per_axis",
+    "profile"
+   ],
+   "fov": 0.0018435941200962702,
+   "fov_low": 0.0016433105712820861,
+   "fov_high": 0.0053304988114746266,
+   "yaw": 0.0044475576358564695,
+   "pitch": 0.005290110128617798,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": true,
+   "in_range": true
+  },
+  "result": {
+   "fov": 49.98634175892725,
+   "determined": true,
+   "source": "both"
+  }
+ },
+ {
+  "name": "cube_sky_fov050/cube_sky_fov050_002_sky.png",
+  "cubes": [
+   1.0997498829999586,
+   1.2285529370000177
+  ],
+  "cubes_rs": [
+   0.45844992499996806,
+   0.4291724660000682
+  ],
+  "cubes_identical": true,
+  "cubes_fov_diff": 0.0,
+  "cubes_trf": [
+   0.27233738500001436,
+   0.3064090609999539
+  ],
+  "cubes_trf_diff": {
+   "fov": 6.359055362281651e-07,
+   "fov_low": 2.2835192012848893e-06,
+   "fov_high": 1.011708128828559e-06,
+   "score": 1.2824581674397706e-11
+  },
+  "cubes_trf_same_count": true,
+  "lines_master": [
+   0.042923961000042254,
+   0.03645635599991692,
+   0.039669435999940106
+  ],
+  "lines_rs": [
+   0.019497795999996015,
+   0.020143405999988317,
+   0.02051212599997143
+  ],
+  "lines_rs_fast": [
+   0.019479472000057285,
+   0.019150505999959933,
+   0.018380212000010943
+  ],
+  "lines_rs_trf": [
+   0.020018981999896823,
+   0.02139766499999496,
+   0.019627469000056408
+  ],
+  "lines_rs_lsd": [
+   0.02148809099992377,
+   0.021109077999994952,
+   0.016951250999909462
+  ],
+  "lines_vs_master_rs": {
+   "identical": true
+  },
+  "vs_master_rs": {
+   "identical": true,
+   "fields": [],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_fast": {
+   "identical": true
+  },
+  "vs_master_rs_fast": {
+   "identical": true,
+   "fields": [],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_trf": {
+   "identical": true
+  },
+  "vs_master_rs_trf": {
+   "identical": true,
+   "fields": [],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_lsd": {
+   "identical": true
+  },
+  "vs_master_rs_lsd": {
+   "identical": true,
+   "fields": [],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "result": {
+   "fov": 49.83298785299209,
+   "determined": "False",
+   "source": "cubes"
+  }
+ },
+ {
+  "name": "cube_sky_fov090/cube_sky_fov090_036_sky.png",
+  "cubes": [
+   1.5232748910000282,
+   1.547825274000047
+  ],
+  "cubes_rs": [
+   0.5949632539999357,
+   0.5597720270000082
+  ],
+  "cubes_identical": true,
+  "cubes_fov_diff": 0.0,
+  "cubes_trf": [
+   0.35881281499996476,
+   0.36290099899997585
+  ],
+  "cubes_trf_diff": {
+   "fov": 5.664276159222936e-09,
+   "fov_low": 8.409330121139647e-09,
+   "fov_high": 2.919222197306226e-09,
+   "score": 7.090161791012406e-14
+  },
+  "cubes_trf_same_count": true,
+  "lines_master": [
+   0.0383542590000161,
+   0.041247188999932405,
+   0.04223688700005823
+  ],
+  "lines_rs": [
+   0.025224472999980208,
+   0.023166692000017974,
+   0.021998854999992545
+  ],
+  "lines_rs_fast": [
+   0.022164672000030805,
+   0.021485130000087338,
+   0.022305114999994657
+  ],
+  "lines_rs_trf": [
+   0.026576450999982626,
+   0.021602329999950598,
+   0.022197055999981785
+  ],
+  "lines_rs_lsd": [
+   0.019176532999949814,
+   0.019126584999980878,
+   0.017193359000089004
+  ],
+  "lines_vs_master_rs": {
+   "identical": true
+  },
+  "vs_master_rs": {
+   "identical": true,
+   "fields": [],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_fast": {
+   "identical": true
+  },
+  "vs_master_rs_fast": {
+   "identical": true,
+   "fields": [],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_trf": {
+   "identical": true
+  },
+  "vs_master_rs_trf": {
+   "identical": true,
+   "fields": [],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_lsd": {
+   "identical": true
+  },
+  "vs_master_rs_lsd": {
+   "identical": true,
+   "fields": [],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "result": {
+   "fov": 89.98613526567856,
+   "determined": "True",
+   "source": "cubes"
+  }
+ },
+ {
+  "name": "video/walk70b_00359.png",
+  "cubes": [
+   0.011397436999914135,
+   0.012413755000011406
+  ],
+  "cubes_rs": [
+   0.013550452000004043,
+   0.013078114999984791
+  ],
+  "cubes_identical": true,
+  "cubes_trf": [
+   0.01185722800005351,
+   0.011658775000000787
+  ],
+  "cubes_trf_diff": null,
+  "lines_master": [
+   3.4710516159999543,
+   3.4685911560000022,
+   3.4638394659999676
+  ],
+  "lines_rs": [
+   1.5564194699999234,
+   1.5858843639999805,
+   1.5855224780000299
+  ],
+  "lines_rs_fast": [
+   0.5370485449999478,
+   0.5426131549999127,
+   0.5233452840000155
+  ],
+  "lines_rs_trf": [
+   0.4785846479999236,
+   0.4751418390000026,
+   0.48178019900001345
+  ],
+  "lines_rs_lsd": [
+   1.6446993990000465,
+   1.6288252609999745,
+   1.6649700179999627
+  ],
+  "lines_vs_master_rs": {
+   "identical": true,
+   "fields": [],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs": {
+   "identical": true,
+   "fields": [],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_fast": {
+   "identical": false,
+   "fields": [
+    "profile"
+   ],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs_fast": {
+   "identical": false,
+   "fields": [
+    "profile"
+   ],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_trf": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "profile"
+   ],
+   "fov": 5.256080726212531e-08,
+   "fov_low": 1.6615688025467534e-07,
+   "fov_high": 3.081225941059529e-09,
+   "yaw": 1.7285312736703418e-08,
+   "pitch": 5.5181299529749595e-09,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs_trf": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "profile"
+   ],
+   "fov": 5.256080726212531e-08,
+   "fov_low": 1.6615688025467534e-07,
+   "fov_high": 3.081225941059529e-09,
+   "yaw": 1.7285312736703418e-08,
+   "pitch": 5.5181299529749595e-09,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_lsd": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "segments",
+    "per_axis",
+    "determined",
+    "profile",
+    "note"
+   ],
+   "fov": 1.0107008195591618,
+   "fov_low": 3.48054463648738,
+   "fov_high": 4.974509884616182,
+   "yaw": 0.436773065341189,
+   "pitch": 0.19740211225240678,
+   "roll": 0.0,
+   "decision_changed": true,
+   "lines_changed": true,
+   "in_range": true
+  },
+  "vs_master_rs_lsd": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "segments",
+    "per_axis",
+    "determined",
+    "profile",
+    "note"
+   ],
+   "fov": 1.0107008195591618,
+   "fov_low": 3.48054463648738,
+   "fov_high": 4.974509884616182,
+   "yaw": 0.436773065341189,
+   "pitch": 0.19740211225240678,
+   "roll": 0.0,
+   "decision_changed": true,
+   "lines_changed": true,
+   "in_range": true
+  },
+  "result": {
+   "fov": 79.78515671626278,
+   "determined": false,
+   "source": "lines"
+  }
+ },
+ {
+  "name": "video/walk70b_00719.png",
+  "cubes": [
+   0.012706128999980137,
+   0.016705945000012434
+  ],
+  "cubes_rs": [
+   0.015200592999917717,
+   0.018942857000070035
+  ],
+  "cubes_identical": true,
+  "cubes_trf": [
+   0.015965899999969224,
+   0.013741021000100773
+  ],
+  "cubes_trf_diff": null,
+  "lines_master": [
+   2.9048101180000003,
+   2.917185502999928,
+   2.926956765
+  ],
+  "lines_rs": [
+   1.0135184450000452,
+   1.0300831419999668,
+   1.015412106000099
+  ],
+  "lines_rs_fast": [
+   0.44003989099996943,
+   0.4062500349999709,
+   0.41222616100003506
+  ],
+  "lines_rs_trf": [
+   0.348379647999991,
+   0.36606546699999853,
+   0.3612353419999863
+  ],
+  "lines_rs_lsd": [
+   1.0008474019999767,
+   0.9938738470000317,
+   1.0439169129999755
+  ],
+  "lines_vs_master_rs": {
+   "identical": true,
+   "fields": [],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs": {
+   "identical": true,
+   "fields": [],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_fast": {
+   "identical": false,
+   "fields": [
+    "profile"
+   ],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs_fast": {
+   "identical": false,
+   "fields": [
+    "profile"
+   ],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_trf": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "profile"
+   ],
+   "fov": 4.3446846120787086e-10,
+   "fov_low": 1.6611352293693926e-09,
+   "fov_high": 2.153740297217155e-09,
+   "yaw": 2.000604126806138e-10,
+   "pitch": 3.731681630370076e-11,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs_trf": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "profile"
+   ],
+   "fov": 4.3446846120787086e-10,
+   "fov_low": 1.6611352293693926e-09,
+   "fov_high": 2.153740297217155e-09,
+   "yaw": 2.000604126806138e-10,
+   "pitch": 3.731681630370076e-11,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_lsd": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "segments",
+    "per_axis",
+    "profile"
+   ],
+   "fov": 0.06399067386436741,
+   "fov_low": 0.15151160280339582,
+   "fov_high": 0.18468211056014638,
+   "yaw": 0.026038185165973005,
+   "pitch": 0.012380503344098237,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": true,
+   "in_range": true
+  },
+  "vs_master_rs_lsd": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "segments",
+    "per_axis",
+    "profile"
+   ],
+   "fov": 0.06399067386436741,
+   "fov_low": 0.15151160280339582,
+   "fov_high": 0.18468211056014638,
+   "yaw": 0.026038185165973005,
+   "pitch": 0.012380503344098237,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": true,
+   "in_range": true
+  },
+  "result": {
+   "fov": 69.91099021628686,
+   "determined": true,
+   "source": "lines"
+  }
+ },
+ {
+  "name": "video/walk70b_01079.png",
+  "cubes": [
+   0.01615595399994163,
+   0.020364169999993464
+  ],
+  "cubes_rs": [
+   0.016031250999958502,
+   0.018408756999974685
+  ],
+  "cubes_identical": true,
+  "cubes_trf": [
+   0.013173465000022588,
+   0.01311432300008164
+  ],
+  "cubes_trf_diff": null,
+  "lines_master": [
+   3.5128990279999925,
+   3.652847010999949,
+   3.582853415000045
+  ],
+  "lines_rs": [
+   1.4605261689999907,
+   1.4646926430000349,
+   1.434382428000049
+  ],
+  "lines_rs_fast": [
+   0.5569721440000421,
+   0.5675205820000429,
+   0.5560363829999915
+  ],
+  "lines_rs_trf": [
+   0.49408928899993043,
+   0.4840529110000489,
+   0.4449138630000107
+  ],
+  "lines_rs_lsd": [
+   1.5287675979999449,
+   1.5370291190000671,
+   1.5443859619999785
+  ],
+  "lines_vs_master_rs": {
+   "identical": true,
+   "fields": [],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs": {
+   "identical": true,
+   "fields": [],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_fast": {
+   "identical": false,
+   "fields": [
+    "profile"
+   ],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs_fast": {
+   "identical": false,
+   "fields": [
+    "profile"
+   ],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_trf": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "profile"
+   ],
+   "fov": 1.5487984228457208e-09,
+   "fov_low": 1.0554401796980528e-10,
+   "fov_high": 1.039410335579305e-09,
+   "yaw": 8.67828475747956e-10,
+   "pitch": 9.375700216196492e-11,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs_trf": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "profile"
+   ],
+   "fov": 1.5487984228457208e-09,
+   "fov_low": 1.0554401796980528e-10,
+   "fov_high": 1.039410335579305e-09,
+   "yaw": 8.67828475747956e-10,
+   "pitch": 9.375700216196492e-11,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_lsd": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "segments",
+    "per_axis",
+    "profile"
+   ],
+   "fov": 0.011826660780457132,
+   "fov_low": 0.019333217000749414,
+   "fov_high": 0.017894400330362714,
+   "yaw": 0.0053417638585813165,
+   "pitch": 0.004614811023821552,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": true,
+   "in_range": true
+  },
+  "vs_master_rs_lsd": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "segments",
+    "per_axis",
+    "profile"
+   ],
+   "fov": 0.011826660780457132,
+   "fov_low": 0.019333217000749414,
+   "fov_high": 0.017894400330362714,
+   "yaw": 0.0053417638585813165,
+   "pitch": 0.004614811023821552,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": true,
+   "in_range": true
+  },
+  "result": {
+   "fov": 70.04320887133936,
+   "determined": true,
+   "source": "lines"
+  }
+ },
+ {
+  "name": "video/walk70b_01439.png",
+  "cubes": [
+   0.010859178000032443,
+   0.010881299000061517
+  ],
+  "cubes_rs": [
+   0.010964123999997355,
+   0.011156665000044086
+  ],
+  "cubes_identical": true,
+  "cubes_trf": [
+   0.011996241000019836,
+   0.011783359999981258
+  ],
+  "cubes_trf_diff": null,
+  "lines_master": [
+   3.0176538730000857,
+   3.3355888989999585,
+   3.142659273999925
+  ],
+  "lines_rs": [
+   1.2579464520000556,
+   1.270906492999984,
+   1.2751204979999784
+  ],
+  "lines_rs_fast": [
+   0.4549402390000523,
+   0.4772529870000426,
+   0.44481582499997785
+  ],
+  "lines_rs_trf": [
+   0.3919100550000394,
+   0.38470592700002726,
+   0.3847937240000192
+  ],
+  "lines_rs_lsd": [
+   1.460214532000009,
+   1.4261722559999725,
+   1.447664230999976
+  ],
+  "lines_vs_master_rs": {
+   "identical": true,
+   "fields": [],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs": {
+   "identical": true,
+   "fields": [],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_fast": {
+   "identical": false,
+   "fields": [
+    "profile"
+   ],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs_fast": {
+   "identical": false,
+   "fields": [
+    "profile"
+   ],
+   "fov": 0.0,
+   "fov_low": 0.0,
+   "fov_high": 0.0,
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_trf": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "profile"
+   ],
+   "fov": 3.483746979782154e-08,
+   "fov_low": 2.2849505398880865e-08,
+   "fov_high": 1.3481297855832963e-08,
+   "yaw": 1.6336251462689688e-08,
+   "pitch": 3.0029694286781705e-09,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "vs_master_rs_trf": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "profile"
+   ],
+   "fov": 3.483746979782154e-08,
+   "fov_low": 2.2849505398880865e-08,
+   "fov_high": 1.3481297855832963e-08,
+   "yaw": 1.6336251462689688e-08,
+   "pitch": 3.0029694286781705e-09,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": false,
+   "in_range": true
+  },
+  "lines_vs_master_rs_lsd": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "segments",
+    "per_axis",
+    "profile"
+   ],
+   "fov": 0.034284366066515304,
+   "fov_low": 0.11474669194049625,
+   "fov_high": 0.15161813335015495,
+   "yaw": 0.034114104541359325,
+   "pitch": 0.018992689499493842,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": true,
+   "in_range": true
+  },
+  "vs_master_rs_lsd": {
+   "identical": false,
+   "fields": [
+    "fov",
+    "fov_low",
+    "fov_high",
+    "yaw",
+    "pitch",
+    "score",
+    "segments",
+    "per_axis",
+    "profile"
+   ],
+   "fov": 0.034284366066515304,
+   "fov_low": 0.11474669194049625,
+   "fov_high": 0.15161813335015495,
+   "yaw": 0.034114104541359325,
+   "pitch": 0.018992689499493842,
+   "roll": 0.0,
+   "decision_changed": false,
+   "lines_changed": true,
+   "in_range": true
+  },
+  "result": {
+   "fov": 81.00660810955634,
+   "determined": true,
+   "source": "lines"
+  }
+ }
+]

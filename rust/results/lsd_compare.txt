@@ -1,0 +1,25 @@
+fov030/fov030_13_terrain_f1.png                                opencv  352 in   50.4-  55.3 ms   lsdetect  358 in   50.6-  56.2 ms   opencv's found by lsdetect 59.4%, lsdetect's found by opencv 58.4%
+fov030/fov030_26_building_hud.png                              opencv  609 in   51.4-  54.1 ms   lsdetect  655 in   48.9-  55.8 ms   opencv's found by lsdetect 31.0%, lsdetect's found by opencv 28.9%
+fov070/fov070_47_room_f1.png                                   opencv  399 in   32.0-  34.4 ms   lsdetect  465 in   26.5-  28.0 ms   opencv's found by lsdetect 44.1%, lsdetect's found by opencv 37.8%
+fov070/fov070_39_room_f1.png                                   opencv  708 in   57.0-  64.2 ms   lsdetect  682 in   54.2-  62.1 ms   opencv's found by lsdetect 34.9%, lsdetect's found by opencv 36.2%
+fov110/fov110_02_terrain_hud.png                               opencv  370 in   56.8-  68.5 ms   lsdetect  312 in   58.5-  64.1 ms   opencv's found by lsdetect 25.7%, lsdetect's found by opencv 30.4%
+fov110/fov110_46_room_hud.png                                  opencv  519 in   39.4-  45.8 ms   lsdetect  536 in   40.7-  46.8 ms   opencv's found by lsdetect 36.2%, lsdetect's found by opencv 35.1%
+fov070_grid/fov070_grid_018_room_hud.png                       opencv  416 in   29.9-  40.7 ms   lsdetect  453 in   23.0-  39.7 ms   opencv's found by lsdetect 35.6%, lsdetect's found by opencv 32.7%
+fov070_grid/fov070_grid_040_room_hud.png                       opencv  583 in   44.9-  51.0 ms   lsdetect  499 in   47.4-  49.5 ms   opencv's found by lsdetect 32.1%, lsdetect's found by opencv 37.5%
+fov070_grid/fov070_grid_071_room_hud.png                       opencv  745 in   49.1-  62.1 ms   lsdetect  751 in   54.3-  75.4 ms   opencv's found by lsdetect 35.6%, lsdetect's found by opencv 35.3%
+res_fov070_1920x1080/res_fov070_1920x1080_017_building_f1.png  opencv  850 in   49.7-  55.5 ms   lsdetect  902 in   44.1-  49.3 ms   opencv's found by lsdetect 34.8%, lsdetect's found by opencv 32.8%
+res_fov070_854x480/res_fov070_854x480_026_building_hud.png     opencv  715 in   50.2-  54.5 ms   lsdetect  734 in   52.6-  60.1 ms   opencv's found by lsdetect 29.8%, lsdetect's found by opencv 29.0%
+res_fov100_1024x768/res_fov100_1024x768_006_terrain_hud.png    opencv  406 in   58.8-  64.4 ms   lsdetect  355 in   63.3-  84.3 ms   opencv's found by lsdetect 31.3%, lsdetect's found by opencv 35.8%
+fx_sprint/fx_sprint_001_platform_hud.png                       opencv  492 in   36.9-  40.2 ms   lsdetect  468 in   35.3-  37.0 ms   opencv's found by lsdetect 23.0%, lsdetect's found by opencv 24.1%
+fx_sprint/fx_sprint_002_platform_hud.png                       opencv  362 in   27.5-  31.0 ms   lsdetect  383 in   23.5-  29.3 ms   opencv's found by lsdetect 28.7%, lsdetect's found by opencv 27.2%
+cube_room_fov070/cube_room_fov070_020_room.png                 opencv   66 in   28.8-  31.2 ms   lsdetect  115 in   21.0-  24.1 ms   opencv's found by lsdetect 18.2%, lsdetect's found by opencv 10.4%
+cube_room_fov070/cube_room_fov070_004_room.png                 opencv   46 in   25.3-  26.9 ms   lsdetect   69 in   18.2-  20.3 ms   opencv's found by lsdetect 28.3%, lsdetect's found by opencv 18.8%
+cube_room_fov110/cube_room_fov110_015_room.png                 opencv   55 in   26.3-  27.4 ms   lsdetect   83 in   16.9-  19.8 ms   opencv's found by lsdetect  7.3%, lsdetect's found by opencv  4.8%
+cube_sky_fov050/cube_sky_fov050_034_sky.png                    opencv   21 in   12.3-  15.6 ms   lsdetect   20 in    8.3-  11.2 ms   opencv's found by lsdetect 42.9%, lsdetect's found by opencv 45.0%
+cube_sky_fov050/cube_sky_fov050_002_sky.png                    opencv    5 in   10.1-  14.3 ms   lsdetect    5 in    7.0-  14.5 ms   opencv's found by lsdetect 100.0%, lsdetect's found by opencv 100.0%
+cube_sky_fov090/cube_sky_fov090_036_sky.png                    opencv    7 in   11.0-  13.8 ms   lsdetect    7 in    8.4-  11.1 ms   opencv's found by lsdetect 42.9%, lsdetect's found by opencv 42.9%
+video/walk70b_00359.png                                        opencv  683 in   41.2-  45.6 ms   lsdetect  677 in   39.4-  47.2 ms   opencv's found by lsdetect 19.8%, lsdetect's found by opencv 19.9%
+video/walk70b_00719.png                                        opencv  667 in   43.8-  49.2 ms   lsdetect  635 in   37.0-  41.1 ms   opencv's found by lsdetect 22.0%, lsdetect's found by opencv 23.1%
+video/walk70b_01079.png                                        opencv  777 in   58.6-  61.2 ms   lsdetect  740 in   59.2-  60.2 ms   opencv's found by lsdetect 28.4%, lsdetect's found by opencv 29.9%
+video/walk70b_01439.png                                        opencv  624 in   47.5-  55.5 ms   lsdetect  637 in   45.6-  55.3 ms   opencv's found by lsdetect 21.2%, lsdetect's found by opencv 20.7%
+sum of minimum CPU times: opencv 0.94 s, lsdetect 0.88 s

@@ -1,0 +1,54 @@
+fov030/fov030_13_terrain_f1.png                                        plain  32.04- 33.45 s  timed  35.78 s
+fov030/fov030_26_building_hud.png                                      plain   4.03-  4.11 s  timed   4.31 s
+fov070/fov070_47_room_f1.png                                           plain   2.67-  2.74 s  timed   2.83 s
+fov070/fov070_39_room_f1.png                                           plain  10.92- 12.40 s  timed  11.17 s
+fov110/fov110_02_terrain_hud.png                                       plain   2.39-  2.46 s  timed   2.50 s
+fov110/fov110_46_room_hud.png                                          plain   3.97-  4.16 s  timed   4.25 s
+fov070_grid/fov070_grid_018_room_hud.png                               plain   2.45-  2.51 s  timed   2.55 s
+fov070_grid/fov070_grid_040_room_hud.png                               plain   3.99-  4.13 s  timed   4.21 s
+fov070_grid/fov070_grid_071_room_hud.png                               plain   3.13-  3.15 s  timed   3.14 s
+res_fov070_1920x1080/res_fov070_1920x1080_017_building_f1.png          plain   3.61-  3.71 s  timed   3.70 s
+res_fov070_854x480/res_fov070_854x480_026_building_hud.png             plain   2.66-  2.70 s  timed   2.85 s
+res_fov100_1024x768/res_fov100_1024x768_006_terrain_hud.png            plain   2.39-  2.39 s  timed   2.59 s
+fx_sprint/fx_sprint_001_platform_hud.png                               plain   2.23-  2.33 s  timed   2.35 s
+fx_sprint/fx_sprint_002_platform_hud.png                               plain   1.91-  1.99 s  timed   2.06 s
+cube_room_fov070/cube_room_fov070_020_room.png                         plain   2.99-  3.08 s  timed   3.19 s
+cube_room_fov070/cube_room_fov070_004_room.png                         plain  10.60- 13.51 s  timed  13.44 s
+cube_room_fov110/cube_room_fov110_015_room.png                         plain   6.12-  7.54 s  timed   6.82 s
+cube_sky_fov050/cube_sky_fov050_034_sky.png                            plain   2.43-  2.48 s  timed   2.64 s
+cube_sky_fov050/cube_sky_fov050_002_sky.png                            plain   1.00-  1.02 s  timed   1.12 s
+cube_sky_fov090/cube_sky_fov090_036_sky.png                            plain   1.42-  1.47 s  timed   1.59 s
+video/walk70b_00359.png                                                plain   3.33-  3.47 s  timed   3.58 s
+video/walk70b_00719.png                                                plain   2.72-  2.86 s  timed   2.89 s
+video/walk70b_01079.png                                                plain   3.21-  3.67 s  timed   3.56 s
+video/walk70b_01439.png                                                plain   2.88-  3.13 s  timed   3.22 s
+
+stage                                              s (sum)   share     calls
+cubes: fine residuals                                25.87   20.5%    220822
+fit: coarse grid score                               18.50   14.6%      1342
+cubes: least_squares (scipy own, fine)               17.92   14.2%       808
+fit: Nelder-Mead objective (score)                   16.49   13.1%    432628
+cubes: chamfer residuals                             11.84    9.4%     49615
+lines: refine/_step                                   5.87    4.6%     14534
+cubes: least_squares (scipy own, chamfer)             5.69    4.5%       202
+lines: refine/_fit                                    5.11    4.0%     26613
+fit: Nelder-Mead (scipy own)                          4.78    3.8%      4026
+fit: least_squares (scipy own, 3 params)              2.17    1.7%       352
+cubes: search (_start)                                2.01    1.6%     28451
+fit: least_squares residuals                          1.81    1.4%     23156
+cubes: search (_iou)                                  1.73    1.4%     28152
+lines: join                                           1.63    1.3%        24
+lines: refine/_edge_points (remap profiles)           1.29    1.0%     14740
+lines: find_segments (CLAHE, blur, LSD)               0.96    0.8%        24
+lines: refine (python rest)                           0.87    0.7%        24
+cubes: _associate                                     0.59    0.5%      1533
+cubes: _fit rest (search loop etc.)                   0.46    0.4%        26
+lines: from_lines rest                                0.30    0.2%        24
+cubes: find_blobs                                     0.28    0.2%        24
+cubes: _score                                         0.10    0.1%       240
+cubes: edge_points                                    0.04    0.0%        19
+fit: least_squares (scipy own, roll)                  0.03    0.0%        19
+cubes: covariance                                     0.01    0.0%        11
+cubes: estimate rest                                  0.00    0.0%        24
+rest                                                  0.00    0.0%         0
+total                                               126.34

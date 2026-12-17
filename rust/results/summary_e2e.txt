@@ -1,0 +1,22 @@
+variant                                                sum s  median s  x vs master (sum)   per picture x: median, min-max
+master                                                 119.7      3.06                1.0            1.0, 1.0-1.0
+hybrid, bit-identical (exact kernels, scipy TRF)        40.8      1.14                2.9            2.6, 1.9-5.6
+hybrid, fast score, scipy TRF                           28.5      0.53                4.2            5.8, 2.0-8.0
+hybrid, fast score, Rust TRF                            14.6      0.41                8.2            7.2, 3.9-12.1
+
+line path alone (from_lines):
+  lines_rs         sum   20.5 s (master 57.7)  x  2.8; per picture with lines (n=22): median x 2.7, 2.1-8.2
+  lines_rs_fast    sum    8.2 s (master 57.7)  x  7.0; per picture with lines (n=22): median x 7.0, 5.8-11.9
+  lines_rs_trf     sum    6.9 s (master 57.7)  x  8.4; per picture with lines (n=22): median x 8.4, 6.8-18.7
+  lines_rs_lsd     sum   20.5 s (master 57.7)  x  2.8; per picture with lines (n=22): median x 2.7, 2.1-7.2
+cube part alone (cubes.estimate), pictures where it takes over 0.1 s:
+  cubes_rs         sum   20.2 s (master 62.0)  x  3.1; per picture (n=11): median x 2.6, 1.7-4.7
+  cubes_trf        sum    7.8 s (master 62.0)  x  7.9; per picture (n=11): median x 4.8, 3.5-12.8
+largest spread of repeats: lines master 12%, lines_rs 12%, lines_rs_trf 12%
+
+agreement with master, whole estimate() (cube result of master reused):
+  rs       identical 22/24, only the profile differs 2, largest |dfov| where master is determined 0 deg (n=20), outside master's range 0, determined/source changed 0, lines used changed 0
+  rs_fast  identical 3/24, only the profile differs 21, largest |dfov| where master is determined 0 deg (n=20), outside master's range 0, determined/source changed 0, lines used changed 0
+  rs_trf   identical 3/24, only the profile differs 0, largest |dfov| where master is determined 3.5e-08 deg (n=20), outside master's range 0, determined/source changed 0, lines used changed 0
+  rs_lsd   identical 2/24, only the profile differs 0, largest |dfov| where master is determined 0.23 deg (n=20), outside master's range 0, determined/source changed 2, lines used changed 22
+  cubes rs: identical 24/24; cubes trf: largest |dfov| 0.00029 deg, |d range end| 8.6, |d score| 0.027 (n=11), cube count or at_bound changed 0

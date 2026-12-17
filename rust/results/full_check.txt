@@ -1,0 +1,22 @@
+fov030/fov030_13_terrain_f1.png: cube part master 47.4076 (31.348-63.468, sd_logf 0.152, score 1.2664) vs Rust 47.4079 (31.348-63.468, sd_logf 0.152, score 1.2664)
+   whole estimate: master 30.0332 (29.887-30.184) True lines | Rust 30.0332 (29.887-30.184) True lines; fields that differ: ['fov', 'fov_low', 'fov_high', 'yaw', 'pitch', 'score', 'profile']
+fov030/fov030_26_building_hud.png: cube part master 19.0429 (20.000-36.207, sd_logf 0.367, score 2.8016) vs Rust 19.0429 (20.000-36.230, sd_logf 0.368, score 2.8059)
+   whole estimate: master 30.0387 (29.932-30.148) True lines | Rust 30.0387 (29.932-30.148) True lines; fields that differ: ['fov', 'fov_low', 'fov_high', 'yaw', 'pitch', 'score', 'profile']
+fov070/fov070_39_room_f1.png: cube part master 19.0429 (20.000-36.081, sd_logf 0.365, score 1.1543) vs Rust 19.0429 (20.000-36.139, sd_logf 0.366, score 1.1543)
+   whole estimate: master 69.9934 (69.965-70.022) True lines | Rust 69.9934 (69.965-70.022) True lines; fields that differ: ['fov', 'fov_low', 'fov_high', 'yaw', 'pitch', 'score', 'profile']
+fov110/fov110_46_room_hud.png: cube part master 19.0429 (20.000-44.798, sd_logf 0.551, score 7.0946) vs Rust 19.0429 (20.000-36.242, sd_logf 0.368, score 7.0675)
+   whole estimate: master 110.0722 (109.747-110.393) True lines | Rust 110.0722 (109.747-110.393) True lines; fields that differ: ['fov', 'fov_low', 'fov_high', 'yaw', 'pitch', 'score', 'profile']
+fov070_grid/fov070_grid_040_room_hud.png: cube part master 78.3819 (67.274-89.490, sd_logf 0.0792, score 1.7868) vs Rust 78.3819 (67.274-89.490, sd_logf 0.0792, score 1.7837)
+   whole estimate: master 70.0062 (69.958-70.054) True lines | Rust 70.0062 (69.958-70.054) True lines; fields that differ: ['fov', 'fov_low', 'fov_high', 'yaw', 'pitch', 'score', 'profile']
+cube_room_fov070/cube_room_fov070_020_room.png: cube part master 69.8950 (69.399-70.391, sd_logf 0.00369, score 0.0470) vs Rust 69.8950 (69.399-70.391, sd_logf 0.00369, score 0.0470)
+   whole estimate: master 69.8950 (69.399-70.391) True cubes | Rust 69.8950 (69.399-70.391) True cubes; fields that differ: ['fov', 'fov_low', 'fov_high', 'yaw', 'pitch', 'score']
+cube_room_fov070/cube_room_fov070_004_room.png: cube part master 71.2811 (68.973-73.589, sd_logf 0.017, score 0.0229) vs Rust 71.2811 (68.973-73.589, sd_logf 0.017, score 0.0229)
+   whole estimate: master 140.0000 (20.000-140.000) False lines | Rust 140.0000 (20.000-140.000) False lines; fields that differ: ['yaw', 'pitch', 'score', 'profile']
+cube_room_fov110/cube_room_fov110_015_room.png: cube part master 109.9536 (109.219-110.689, sd_logf 0.00546, score 0.1322) vs Rust 109.9536 (109.219-110.689, sd_logf 0.00546, score 0.1322)
+   whole estimate: master 110.0021 (109.450-110.554) True both | Rust 110.0021 (109.450-110.554) True both; fields that differ: ['fov', 'fov_low', 'fov_high', 'yaw', 'pitch', 'score', 'profile']
+cube_sky_fov050/cube_sky_fov050_034_sky.png: cube part master 49.9969 (49.546-50.448, sd_logf 0.00411, score 0.0751) vs Rust 49.9969 (49.546-50.448, sd_logf 0.00411, score 0.0751)
+   whole estimate: master 49.9863 (49.793-50.180) True both | Rust 49.9863 (49.793-50.180) True both; fields that differ: ['fov', 'fov_low', 'fov_high', 'yaw', 'pitch', 'score', 'profile']
+cube_sky_fov050/cube_sky_fov050_002_sky.png: cube part master 49.8330 (39.980-59.686, sd_logf 0.09, score 0.0410) vs Rust 49.8330 (39.980-59.686, sd_logf 0.09, score 0.0410)
+   whole estimate: master 49.8330 (39.980-59.686) False cubes | Rust 49.8330 (39.980-59.686) False cubes; fields that differ: ['fov', 'fov_low', 'fov_high', 'yaw', 'pitch', 'score']
+cube_sky_fov090/cube_sky_fov090_036_sky.png: cube part master 89.9861 (89.365-90.607, sd_logf 0.00433, score 0.0186) vs Rust 89.9861 (89.365-90.607, sd_logf 0.00433, score 0.0186)
+   whole estimate: master 89.9861 (89.365-90.607) True cubes | Rust 89.9861 (89.365-90.607) True cubes; fields that differ: ['fov', 'fov_low', 'fov_high', 'yaw', 'pitch', 'score']

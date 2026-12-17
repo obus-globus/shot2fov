@@ -1,0 +1,25 @@
+fov030/fov030_13_terrain_f1.png                                master  2.75- 2.85  hybrid  1.22- 1.25  identical
+fov030/fov030_26_building_hud.png                              master  2.89- 3.13  hybrid  1.08- 1.13  identical
+fov070/fov070_47_room_f1.png                                   master  2.68- 2.77  hybrid  0.80- 0.95  identical
+fov070/fov070_39_room_f1.png                                   master  4.24- 4.34  hybrid  1.76- 1.80  identical
+fov110/fov110_02_terrain_hud.png                               master  2.32- 2.39  hybrid  1.06- 1.07  identical
+fov110/fov110_46_room_hud.png                                  master  2.65- 2.69  hybrid  0.92- 0.94  identical
+fov070_grid/fov070_grid_018_room_hud.png                       master  2.40- 2.45  hybrid  0.77- 0.79  identical
+fov070_grid/fov070_grid_040_room_hud.png                       master  3.18- 3.26  hybrid  1.23- 1.29  identical
+fov070_grid/fov070_grid_071_room_hud.png                       master  3.16- 3.27  hybrid  1.28- 1.34  identical
+res_fov070_1920x1080/res_fov070_1920x1080_017_building_f1.png  master  3.60- 3.70  hybrid  0.63- 0.66  identical
+res_fov070_854x480/res_fov070_854x480_026_building_hud.png     master  2.64- 2.78  hybrid  1.13- 1.14  identical
+res_fov100_1024x768/res_fov100_1024x768_006_terrain_hud.png    master  2.39- 2.61  hybrid  1.11- 1.13  identical
+fx_sprint/fx_sprint_001_platform_hud.png                       master  2.30- 2.33  hybrid  0.80- 0.85  identical
+fx_sprint/fx_sprint_002_platform_hud.png                       master  1.93- 2.02  hybrid  0.46- 0.50  identical
+cube_room_fov070/cube_room_fov070_020_room.png                 master  1.31- 1.44  hybrid  0.27- 0.30  identical
+cube_room_fov070/cube_room_fov070_004_room.png                 master  1.29- 1.38  hybrid  0.16- 0.19  identical
+cube_room_fov110/cube_room_fov110_015_room.png                 master  1.46- 1.48  hybrid  0.35- 0.36  identical
+cube_sky_fov050/cube_sky_fov050_034_sky.png                    master  1.15- 1.22  hybrid  0.18- 0.19  identical
+cube_sky_fov050/cube_sky_fov050_002_sky.png                    master  0.03- 0.04  hybrid  0.02- 0.02  identical
+cube_sky_fov090/cube_sky_fov090_036_sky.png                    master  0.04- 0.05  hybrid  0.03- 0.03  identical
+video/walk70b_00359.png                                        master  3.60- 3.83  hybrid  1.61- 1.67  identical
+video/walk70b_00719.png                                        master  2.88- 3.09  hybrid  1.04- 1.09  identical
+video/walk70b_01079.png                                        master  3.67- 3.71  hybrid  1.44- 1.48  identical
+video/walk70b_01439.png                                        master  3.14- 3.30  hybrid  1.28- 1.30  identical
+sum: master 57.7 s, hybrid 20.6 s, x 2.80; per picture with lines (n=22) median x 2.73, 2.15-8.00; identical 24/24
