@@ -222,54 +222,82 @@ def _by_edge(blobs, assoc):
     return out
 
 
-def _residuals(params, blobs, by_edge):
-    res = []
-    for blob, (segs, _), (k_all, root_w, edges) in zip(blobs, project(params, len(blobs)), by_edge):
-        if segs is None:
-            res.append(np.full(int(k_all.sum()), 50.0))
-            continue
-        r = np.zeros(len(blob.points))
-        for e, k, pts in edges:
-            a, b = segs[e]
-            d = b - a
-            n = np.array([-d[1], d[0]]) / max(np.hypot(*d), 1e-9)
-            r[k] = (pts - a) @ n
-        res.append((r * root_w / PX_SIGMA)[k_all])
-    return np.concatenate(res) if res else np.zeros(0)
+def _residuals(params, blob, k_all, root_w, edges):
+    """Distances of a blob's edge points to the edges they belong to (see _by_edge), in units of
+    their error. params: yaw, pitch, log f and the cube's own three."""
+    (segs, _), = project(params, 1)
+    if segs is None:
+        return np.full(int(k_all.sum()), 50.0)
+    r = np.zeros(len(blob.points))
+    for e, k, pts in edges:
+        a, b = segs[e]
+        d = b - a
+        n = np.array([-d[1], d[0]]) / max(np.hypot(*d), 1e-9)
+        r[k] = (pts - a) @ n
+    return (r * root_w / PX_SIGMA)[k_all]
 
 
-def _chamfer(params, blobs, cap=15.0, per_edge=16):
+def _chamfer(params, blob, cap=15.0, per_edge=16):
     """Residuals of the coarse stage: distances from points along every visible predicted edge to
     the nearest edge point, and from a sample of the edge points to the nearest visible predicted
-    edge, both capped. Wide basin, so it works from a rough start."""
-    out = []
+    edge, both capped. Wide basin, so it works from a rough start. params as for _residuals."""
+    (segs, vis), = project(params, 1)
+    if segs is None:
+        return np.full(12 * per_edge + len(blob.sample), cap)
+    hh, ww = blob.dist.shape
     t = (np.arange(per_edge) + 0.5) / per_edge
-    for blob, (segs, vis) in zip(blobs, project(params, len(blobs))):
-        if segs is None:
-            out.append(np.full(12 * per_edge + len(blob.sample), cap))
-            continue
-        hh, ww = blob.dist.shape
-        near = np.zeros((12, per_edge))  # invisible edges count 0
-        pts = blob.points[blob.sample]
-        best = np.full(len(pts), cap)
-        shown = sorted(vis)
-        if shown:
-            a = np.array([segs[e][0] for e in shown])  # (edges, 2)
-            b = np.array([segs[e][1] for e in shown])
-            q = a[:, None] + t[:, None] * (b - a)[:, None] - blob.dist_origin  # (edges, per_edge, 2)
-            inside = (q[..., 0] >= 0) & (q[..., 0] <= ww - 1) & (q[..., 1] >= 0) & (q[..., 1] <= hh - 1)
-            d = _sample(blob.dist, q[..., 0].ravel(), q[..., 1].ravel(), cv2.BORDER_REPLICATE).reshape(inside.shape)
-            near[shown] = np.where(inside, np.minimum(d, cap), cap)
-            d = b - a
-            L = np.maximum(np.hypot(d[:, 0], d[:, 1]), 1e-9)
-            u = d / L[:, None]
-            rel = pts[None] - a[:, None]  # (edges, points, 2)
-            tt = np.matmul(rel, u[:, :, None])[..., 0].clip(0, L[:, None])
-            off = rel - tt[..., None] * u[:, None]
-            best = np.minimum(best, np.hypot(off[..., 0], off[..., 1]).min(0))
-        out.append(near.ravel())
-        out.append(best)
-    return np.concatenate(out)
+    near = np.zeros((12, per_edge))  # invisible edges count 0
+    pts = blob.points[blob.sample]
+    best = np.full(len(pts), cap)
+    shown = sorted(vis)
+    if shown:
+        a = np.array([segs[e][0] for e in shown])  # (edges, 2)
+        b = np.array([segs[e][1] for e in shown])
+        q = a[:, None] + t[:, None] * (b - a)[:, None] - blob.dist_origin  # (edges, per_edge, 2)
+        inside = (q[..., 0] >= 0) & (q[..., 0] <= ww - 1) & (q[..., 1] >= 0) & (q[..., 1] <= hh - 1)
+        d = _sample(blob.dist, q[..., 0].ravel(), q[..., 1].ravel(), cv2.BORDER_REPLICATE).reshape(inside.shape)
+        near[shown] = np.where(inside, np.minimum(d, cap), cap)
+        d = b - a
+        L = np.maximum(np.hypot(d[:, 0], d[:, 1]), 1e-9)
+        u = d / L[:, None]
+        rel = pts[None] - a[:, None]  # (edges, points, 2)
+        tt = np.matmul(rel, u[:, :, None])[..., 0].clip(0, L[:, None])
+        off = rel - tt[..., None] * u[:, None]
+        best = np.minimum(best, np.hypot(off[..., 0], off[..., 1]).min(0))
+    return np.concatenate((near.ravel(), best))
+
+
+class _PerCube:
+    """The residuals of all cubes, from a function of one cube's (_residuals, _chamfer), keeping
+    every cube's part from the last call. least_squares takes the Jacobian by finite differences,
+    one parameter at a time, and a cube's own parameters change only its own part: map, given to
+    least_squares as its workers, works out only that part again."""
+
+    def __init__(self, one, blobs, extra=None):
+        self.one, self.blobs = one, blobs
+        self.extra = extra if extra is not None else [()] * len(blobs)
+        self.x = self.parts = None
+
+    def _part(self, x, i):
+        return self.one(np.concatenate((x[:3], x[3 + 3 * i: 6 + 3 * i])), self.blobs[i], *self.extra[i])
+
+    def __call__(self, x):
+        self.x, self.parts = x.copy(), [self._part(x, i) for i in range(len(self.blobs))]
+        return np.concatenate(self.parts)
+
+    def map(self, fun, points):
+        """[fun(x) for x in points], for fun = this function (as least_squares wraps it)."""
+        out = []
+        for x in points:
+            moved = np.flatnonzero(x != self.x) if self.x is not None else []
+            if len(moved) == 1 and moved[0] >= 3:
+                i = (moved[0] - 3) // 3
+                parts = list(self.parts)
+                parts[i] = self._part(x, i)
+            else:
+                parts = [self._part(x, i) for i in range(len(self.blobs))]
+            out.append(np.concatenate(parts))
+        return out
 
 
 def _start(blob, yaw, pitch, f):
@@ -389,7 +417,8 @@ def _fit(image, blobs, h, starts=None, fov_range=(20.0, 140.0), nstarts=12, know
         lower = np.r_[-10, -np.pi / 2, lim[0] - 0.05, np.tile([-1e5, -1e5, -3.0], len(blobs))]
         upper = np.r_[10, np.pi / 2, lim[1] + 0.05, np.tile([1e5, 1e5, 8.0], len(blobs))]
         x = np.clip(x, lower + 1e-6, upper - 1e-6)
-        x = least_squares(_chamfer, x, args=(blobs,), loss="soft_l1", f_scale=2.0, bounds=(lower, upper),
+        coarse = _PerCube(_chamfer, blobs)
+        x = least_squares(coarse, x, loss="soft_l1", f_scale=2.0, bounds=(lower, upper), workers=coarse.map,
                           x_scale=np.r_[0.01, 0.01, 0.01, np.tile([1.0, 1.0, 0.01], len(blobs))], max_nfev=150).x
         sol = None
         for reach in (4.0, 3.0, 2.0, 2.0):
@@ -397,7 +426,8 @@ def _fit(image, blobs, h, starts=None, fov_range=(20.0, 140.0), nstarts=12, know
             if sum((a >= 0).sum() for a in assoc) < 8 * len(blobs):
                 sol = None
                 break
-            sol = least_squares(_residuals, x, args=(blobs, _by_edge(blobs, assoc)), loss="soft_l1", f_scale=3.0,
+            fine = _PerCube(_residuals, blobs, _by_edge(blobs, assoc))
+            sol = least_squares(fine, x, loss="soft_l1", f_scale=3.0, workers=fine.map,
                                 x_scale=np.r_[0.01, 0.01, 0.01, np.tile([1.0, 1.0, 0.01], len(blobs))],
                                 bounds=(lower, upper), max_nfev=200)
             x = sol.x
