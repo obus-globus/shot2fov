@@ -9,9 +9,16 @@ authors = [
 requires-python = ">=3.12"
 dependencies = ["numpy>=2.2", "opencv-python-headless>=4.10", "scipy>=1.16"]
 
+[project.optional-dependencies]
+# the Rust kernels (rust/kernels): `uv sync --extra rust`, needs a Rust toolchain; see README
+rust = ["shot2fov-kernels"]
+
 [project.scripts]
 shot2fov = "shot2fov.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.13.5,<0.14.0"]
 build-backend = "uv_build"
+
+[tool.uv.sources]
+shot2fov-kernels = { path = "rust/kernels" }

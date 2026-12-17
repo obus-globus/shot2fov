@@ -10,6 +10,7 @@ comparison.
 """
 
 import argparse
+import os
 import json
 import sys
 import time
@@ -23,8 +24,9 @@ sys.path.insert(0, str(Path(__file__).parent))
 import common  # noqa: E402
 
 import importlib  # noqa: E402
-from shot2fov import cubes, lines  # noqa: E402
+from shot2fov import cubes, kernels, lines  # noqa: E402
 est = importlib.import_module("shot2fov.estimate")
+kernels.set_backend(os.environ.get("SHOT2FOV_KERNELS", "python"))  # profiles the Python code unless asked otherwise
 
 clock = time.process_time
 acc = defaultdict(float)

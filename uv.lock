@@ -176,9 +176,27 @@ dependencies = [
     { name = "scipy" },
 ]
 
+[package.optional-dependencies]
+rust = [
+    { name = "shot2fov-kernels" },
+]
+
 [package.metadata]
 requires-dist = [
     { name = "numpy", specifier = ">=2.2" },
     { name = "opencv-python-headless", specifier = ">=4.10" },
     { name = "scipy", specifier = ">=1.16" },
+    { name = "shot2fov-kernels", marker = "extra == 'rust'", directory = "rust/kernels" },
 ]
+provides-extras = ["rust"]
+
+[[package]]
+name = "shot2fov-kernels"
+version = "0.1.0"
+source = { directory = "rust/kernels" }
+dependencies = [
+    { name = "numpy" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "numpy", specifier = ">=2.2" }]

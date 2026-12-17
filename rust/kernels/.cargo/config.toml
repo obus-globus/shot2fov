@@ -1,5 +1,6 @@
-# x86-64-v3 = AVX2 + FMA, what numpy dispatches to on the test machine. f32::mul_add then compiles to
-# one instruction (OpenCV's remap rounds like an FMA, see refine.rs). Rust never fuses a*b+c by itself,
-# so plain arithmetic rounds exactly as numpy's does.
-[build]
-rustflags = ["-C", "target-cpu=x86-64-v3"]
+# Built from source for the machine it runs on: on x86-64 that lets f32::mul_add compile to one FMA
+# instruction (OpenCV's remap rounds like an FMA, see refine.rs) and the fast score use AVX2. The
+# results do not depend on it: Rust never fuses or reorders floating-point operations by itself.
+# Do not ship such a build to other machines; drop this for a portable wheel (slower, same bits).
+[target.'cfg(target_arch = "x86_64")']
+rustflags = ["-C", "target-cpu=native"]

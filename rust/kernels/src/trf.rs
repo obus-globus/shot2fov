@@ -22,6 +22,7 @@ pub struct Solution {
     pub jac: Vec<f64>, // column-major, scaled for the loss as scipy returns it
     pub m: usize,
     pub nfev: usize,
+    pub status: i32, // as scipy: 0 max_nfev, 1 gtol, 2 ftol, 3 xtol, 4 ftol and xtol
 }
 
 const EPS: f64 = f64::EPSILON;
@@ -291,7 +292,7 @@ fn svd_uf(a: &[f64], rows: usize, n: usize, f: &[f64]) -> (Vec<f64>, Vec<f64>, V
         }
     }
     let mut sv: Vec<(f64, usize)> = (0..n).map(|c| (norm(&w[c * n..(c + 1) * n]), c)).collect();
-    sv.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap());
+    sv.sort_by(|a, b| b.0.total_cmp(&a.0));
     let mut s = Vec::with_capacity(n);
     let mut vo = vec![0.0; n * n];
     let mut uf = Vec::with_capacity(n);
@@ -538,5 +539,5 @@ pub fn least_squares(pr: &mut impl Problem, x0: &[f64], lb: &[f64], ub: &[f64], 
             g = grad(&j, m, n, &f);
         }
     }
-    Solution { x, cost, fun: f_true, jac: j, m, nfev }
+    Solution { x, cost, fun: f_true, jac: j, m, nfev, status: status.unwrap_or(0) }
 }

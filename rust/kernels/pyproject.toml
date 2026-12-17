@@ -1,0 +1,14 @@
+[project]
+name = "shot2fov-kernels"
+version = "0.1.0"
+description = "Rust kernels for shot2fov: edge refinement, the coarse search, the line and cube fits"
+requires-python = ">=3.12"
+dependencies = ["numpy>=2.2"]
+
+[build-system]
+requires = ["maturin>=1.8,<2"]
+build-backend = "maturin"
+
+[tool.maturin]
+module-name = "shot2fov_kernels"
+features = ["pyo3/extension-module"]

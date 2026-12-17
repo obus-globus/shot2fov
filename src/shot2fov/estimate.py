@@ -20,6 +20,7 @@ from scipy.optimize import least_squares, minimize
 
 from .geometry import axes_in_camera, f_of, fov_of
 from . import cubes as cubes_mod
+from . import kernels
 from . import tiles as tiles_mod
 from .lines import find_segments, join, refine
 
@@ -130,17 +131,23 @@ def from_lines(image: np.ndarray, mask: np.ndarray | None = None, fov_range=(20.
     gy, gp = gy.ravel(), gp.ravel()
     grid = axes_in_camera(gy, gp)
     profile = []
-    for fov in np.arange(fov_range[0], fov_range[1] + 1e-9, 2.0):
-        f = f_of(fov, h)
-        coarse = L.score_axes(grid, f, sigma=2 * COARSE)
-        best = None
-        for k in np.argsort(-coarse)[:3]:
-            x0 = np.array([gy[k], gp[k]])
-            r = minimize(lambda x: -float(L.score(x[0], x[1], f)[0]), x0, method="Nelder-Mead",
-                         options={"xatol": 2e-4, "fatol": 1e-7, "initial_simplex": [x0, x0 + [0.01, 0], x0 + [0, 0.01]]})
-            if best is None or -r.fun > best[2]:
-                best = (float(r.x[0]), float(r.x[1]), float(-r.fun))
-        profile.append((float(fov), *best))
+    R = None if kernels.backend == "python" else kernels.lines(L)
+    if R is None:
+        for fov in np.arange(fov_range[0], fov_range[1] + 1e-9, 2.0):
+            f = f_of(fov, h)
+            coarse = L.score_axes(grid, f, sigma=2 * COARSE)
+            best = None
+            for k in np.argsort(-coarse)[:3]:
+                x0 = np.array([gy[k], gp[k]])
+                r = minimize(lambda x: -float(L.score(x[0], x[1], f)[0]), x0, method="Nelder-Mead",
+                             options={"xatol": 2e-4, "fatol": 1e-7, "initial_simplex": [x0, x0 + [0.01, 0], x0 + [0, 0.01]]})
+                if best is None or -r.fun > best[2]:
+                    best = (float(r.x[0]), float(r.x[1]), float(-r.fun))
+            profile.append((float(fov), *best))
+    else:  # the same search in Rust (kernels.py)
+        fovs = np.arange(fov_range[0], fov_range[1] + 1e-9, 2.0)
+        best = kernels.profile(R, grid, gy, gp, np.array([f_of(fov, h) for fov in fovs]), 2 * COARSE, COARSE)
+        profile = [(float(fov), float(b[0]), float(b[1]), float(b[2])) for fov, b in zip(fovs, best)]
     pf = np.array(profile)
     # Starting points all over the range. The first search is too coarse to say which FOV is right
     # when all of them fit roughly (a view straight up, where every FOV fits about equally); the fit
@@ -152,8 +159,11 @@ def from_lines(image: np.ndarray, mask: np.ndarray | None = None, fov_range=(20.
     for k in range(0, len(pf), 4):
         k = k + int(np.argmax(pf[k:k + 4, 3]))
         x0 = np.clip([pf[k, 1], pf[k, 2], np.log(f_of(pf[k, 0], h))], lower + 1e-4, upper - 1e-4)
-        sol = least_squares(lambda x: L.residuals(x)[0], x0, loss="cauchy", f_scale=3.0, x_scale=[0.01, 0.01, 0.01],
-                            bounds=(lower, upper))
+        if R is None:
+            sol = least_squares(lambda x: L.residuals(x)[0], x0, loss="cauchy", f_scale=3.0, x_scale=[0.01, 0.01, 0.01],
+                                bounds=(lower, upper))
+        else:
+            sol = kernels.least_squares_lines(R, x0, (lower, upper), [0.01, 0.01, 0.01], "cauchy", 3.0)
         r, axis = L.residuals(sol.x)
         fits.append((float((L.w * np.exp(-0.5 * (r / 3) ** 2)).sum()), sol, r, axis, np.abs(r) < 4))
     fits.sort(key=lambda t: -t[0])
@@ -164,8 +174,12 @@ def from_lines(image: np.ndarray, mask: np.ndarray | None = None, fov_range=(20.
         # free one there costs a little precision for nothing. Looking steeply up or down, roll
         # and yaw turn the picture alike, so a fitted roll there can be confidently wrong.
         lo4, hi4 = np.append(lower, -ROLL_MAX), np.append(upper, ROLL_MAX)
-        rolled = least_squares(lambda x: L.residuals(x)[0], np.clip(np.append(sol.x, 0.0), lo4 + 1e-4, hi4 - 1e-4),
-                               loss="cauchy", f_scale=3.0, x_scale=[0.01] * 4, bounds=(lo4, hi4))
+        x0 = np.clip(np.append(sol.x, 0.0), lo4 + 1e-4, hi4 - 1e-4)
+        if R is None:
+            rolled = least_squares(lambda x: L.residuals(x)[0], x0, loss="cauchy", f_scale=3.0, x_scale=[0.01] * 4,
+                                   bounds=(lo4, hi4))
+        else:
+            rolled = kernels.least_squares_lines(R, x0, (lo4, hi4), [0.01] * 4, "cauchy", 3.0)
         if sol.cost - rolled.cost >= ROLL_GAIN:
             sol, npar = rolled, 4
             r, axis = L.residuals(sol.x)

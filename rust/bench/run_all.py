@@ -4,6 +4,7 @@ usage: py-spy record --native --format raw -o out.txt -- python rust/bench/run_a
 """
 
 import argparse
+import os
 import sys
 from pathlib import Path
 
@@ -11,7 +12,10 @@ import cv2
 
 sys.path.insert(0, str(Path(__file__).parent))
 import common  # noqa: E402
+from shot2fov import kernels  # noqa: E402
 from shot2fov.estimate import estimate  # noqa: E402
+
+kernels.set_backend(os.environ.get("SHOT2FOV_KERNELS", "python"))
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--only")

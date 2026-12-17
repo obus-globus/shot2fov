@@ -27,11 +27,13 @@ from scipy.optimize import least_squares, minimize
 sys.path.insert(0, str(Path(__file__).parent))
 import common  # noqa: E402
 
-import s2f_kernels as rk  # noqa: E402
+import shot2fov_kernels as rk  # noqa: E402
+from shot2fov import kernels as _backend  # noqa: E402
 from shot2fov import lines as ln  # noqa: E402
 from shot2fov.geometry import axes_in_camera, f_of  # noqa: E402
 
 est = importlib.import_module("shot2fov.estimate")
+_backend.set_backend("python")  # the Python side of every comparison is the Python code
 clock = time.process_time
 
 

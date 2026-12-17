@@ -1,9 +1,75 @@
 # shot2fov in Rust: measurements and plan
 
-Should shot2fov be rewritten in Rust, and how much faster would it get? This directory holds
-prototype Rust kernels for the hot stages (`kernels/`), the benchmarks that measured them
-(`bench/`), and this plan. Everything below marked *measured* was run on the inputs and machine
-described under [Method](#method); everything marked *estimate* or *extrapolation* was not.
+Should shot2fov be rewritten in Rust, and how much faster would it get? This directory holds the
+Rust kernels for the hot stages (`kernels/`), the benchmarks and checks (`bench/`), and this plan.
+Everything below marked *measured* was run on the inputs and machine described under
+[Method](#method); everything marked *estimate* or *extrapolation* was not.
+
+The hybrid is now implemented: `src/shot2fov/kernels.py` chooses the backend, and
+[Implementation](#implementation) has its verification on every ground-truth picture. The sections
+from Recommendation to Risks are the plan as it was written from the prototypes; the scripts that
+measured those (`bench/hybrid.py`, `e2e.py`, `identity.py`, `lines_exact.py`, `hybrid_profile.py`,
+which ran master's source with the kernel calls swapped in) are in the commit that added this
+directory, and their outputs in `results/`.
+
+## Implementation
+
+Step 1 is the default and step 2 an option, on top of master with the block-grid fallback
+(`tiles.py`):
+
+- `rust/kernels` is the extension `shot2fov_kernels`, built by maturin as an abi3 wheel (Python
+  3.12+); `uv sync --extra rust` builds and installs it (`[project.optional-dependencies] rust` with
+  a path source). A plain `uv sync` needs no Rust and leaves it out (checked in a fresh copy without
+  cargo on the PATH). It is compiled with `target-cpu=native` on x86-64 (`kernels/.cargo/config.toml`):
+  a build for this machine only, which does not change any result.
+- `src/shot2fov/kernels.py` chooses the backend: `exact` when the extension imports, else `python`;
+  `SHOT2FOV_KERNELS=python|exact|fast` forces one. `lines.refine`, the coarse search in `from_lines`,
+  the two line fits and the two cube fit stages call it; with `python` they run master's code
+  unchanged. `tiles.py` stays Python in every backend.
+
+**Verification** (`bench/verify.py`, `bench/summarise_verify.py`, outputs in `results/hybrid/`): every
+ground-truth picture with all three backends, 3 worker processes.
+
+```
+exact against python, every Result field (cube edges as arrays):
+  screenshot sets (all of them)        1302 of 1302 bit-identical
+  versions (all of them)                504 of  504 bit-identical
+  tools/summarise.py, tools/eval_combine.py on the eval rows: byte-identical output
+  video, 60 frames, --workers 3, --json: byte-identical JSON
+
+CPU per picture (process time around estimate())   sum s   median s   x sum   x median
+  python                                            7708     3.24       1.0      1.0
+  exact                                             3107     1.24       2.5      2.6
+  fast                                              1769     0.45       4.4      7.3
+video, 60 frames, --workers 3 (wall / CPU)       python 102.5 / 256 s, exact 50.2 / 122 s, fast 29.1 / 69 s
+```
+
+The sums gain less than the medians because `tiles.py`, tried on every picture the lines and cubes
+leave undetermined, is Python: in `fast` it is most of what remains on those pictures.
+
+**The fast backend against Python**, all 1806 pictures (`results/hybrid/verify_summary.txt`):
+
+- determined changed on 1 (`res_fov070_1024x768_030`: undetermined 62.14 to 70.29 in Python,
+  determined 69.68 to 70.29 in `fast`, truth 70); source changed on none; lines used per axis on 11;
+- answered 1539 in Python, 1540 in `fast`; truth in range 1529 and 1530, and on no picture did it go
+  from inside to outside or back;
+- where both answered: |d fov| at most 0.01 degrees (more than 1e-6 on 5 pictures), |d low| at most
+  0.012, |d high| at most 0.41 (more than 0.01 on 4 pictures, all inside the truth either way);
+- `tools/summarise.py`: 5 cells in 3 rows differ in the last digit (a p90 of 0.15 against 0.14, one
+  answered share 93 % against 94 %); `tools/eval_combine.py` (single pictures): setting right 77.0 %
+  against 77.1 %, everything else equal;
+- the video: one frame's range end 70.344 against 70.372 (a start of the Rust TRF stopped at a
+  worse point, cost 323 against 302, and became a rival FOV); the combined answer is equal.
+
+Is `fast` safe as the default? On accuracy, yes as far as these sets go: no picture lost its answer or
+its truth-in-range, one gained an answer, and the summary tables move in the last digit. Against it:
+it is not bit-identical, so every number in docs/accuracy.md would be re-measured with it, and its
+differences come from where scipy's and the Rust TRF's paths split on ill-conditioned fits (one of 16
+starts, or a cube fit cut off by max_nfev), so they are not bounded by a tolerance one can state in
+advance. Making it the default is a decision to re-baseline, not a free speed-up.
+
+**Stable argsort in the coarse search** (`bench/stable_check.py`): see the separate commit after
+this one.
 
 ## Recommendation
 
@@ -330,15 +396,16 @@ clip) first, see `bench/common.py`; `CARGO_TARGET_DIR` to keep build artefacts e
 temp dir. The outputs behind this plan are in `results/`.
 
 ```
-rust/build.sh                                  # builds the kernels into .venv (2 jobs, at most 4 GB)
+rust/build.sh                                  # uv sync --extra rust, capped at 2 jobs and 4 GB
+.venv/bin/python rust/bench/verify.py DATA/* VERSIONS/* --out OUT --workers 3
+.venv/bin/python rust/bench/summarise_verify.py OUT/verify.jsonl
+.venv/bin/python rust/bench/stable_check.py OUT/verify.jsonl
+.venv/bin/python tools/summarise.py OUT/eval_python.csv     # and eval_fast.csv; tools/eval_combine.py the same
+.venv/bin/python rust/bench/video_check.py VIDEO --frames 60 --workers 3
 .venv/bin/python rust/bench/stages.py --json S.json && .venv/bin/python rust/bench/summarise_stages.py S.json
 py-spy record --native --format raw -o P.txt -- .venv/bin/python rust/bench/run_all.py   # 70 MB, not kept
 .venv/bin/python rust/bench/pyspy_split.py P.txt
 .venv/bin/python rust/bench/kernels.py --json K.json && .venv/bin/python rust/bench/summarise_kernels.py K.json
-.venv/bin/python rust/bench/e2e.py --json E.json && .venv/bin/python rust/bench/summarise_e2e.py E.json
-.venv/bin/python rust/bench/lines_exact.py
-.venv/bin/python rust/bench/identity.py        # bit-identity, 74 pictures; --fast-trf for the tolerance check
-.venv/bin/python rust/bench/hybrid_profile.py
-RAYON_NUM_THREADS=1 .venv/bin/python rust/bench/lsd_compare.py
+RAYON_NUM_THREADS=1 .venv/bin/python rust/bench/lsd_compare.py   # needs the kernels built with -F lsd
 rust/cargo.sh run --release --example bench_score
 ```

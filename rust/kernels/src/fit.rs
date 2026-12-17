@@ -328,7 +328,7 @@ pub fn profile(l: &Lines, grid: &[[[f64; 3]; 3]], gy: &[f64], gp: &[f64], fs: &[
         }
         // np.argsort(-coarse)[:3]; ties by index
         let mut idx: Vec<usize> = (0..grid.len()).collect();
-        idx.sort_by(|&a, &b| (-coarse[a]).partial_cmp(&-coarse[b]).unwrap().then(a.cmp(&b)));
+        idx.sort_by(|&a, &b| (-coarse[a]).total_cmp(&-coarse[b]).then(a.cmp(&b)));
         let mut best: Option<[f64; 3]> = None;
         for &k in &idx[..3.min(idx.len())] {
             let x0 = [gy[k], gp[k]];

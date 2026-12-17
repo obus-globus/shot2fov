@@ -1,0 +1,2 @@
+   k  groups  truth in 95 %  median err  p90 err   worst  median width  setting right  its prob.
+   1    1806         97.0%       0.035    0.915  110.00          0.45         77.0%       0.75

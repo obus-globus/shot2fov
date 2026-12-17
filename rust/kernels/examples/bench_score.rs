@@ -1,5 +1,5 @@
 //! Timing of the grid score alone, without Python: rust/cargo.sh run --release --example bench_score
-use s2f_kernels::fit::{Lines, axes};
+use shot2fov_kernels::fit::{Lines, axes};
 use std::time::Instant;
 
 fn main() {

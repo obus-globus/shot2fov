@@ -2,6 +2,7 @@
 blurred), on the fixed inputs (common.py). Run with RAYON_NUM_THREADS=1 (lsdetect uses rayon).
 
 usage: RAYON_NUM_THREADS=1 python rust/bench/lsd_compare.py [--repeats 3]
+Needs the kernels built with the lsd feature: maturin develop --release -F lsd (in rust/kernels).
 
 Per picture: segments found by each (at least MIN_LEN of the width long, as find_segments keeps),
 how many of OpenCV's have a counterpart in lsdetect's (both ends within 1.5 px at WORK_WIDTH, either
@@ -18,7 +19,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
 import common  # noqa: E402
-import s2f_kernels as rk  # noqa: E402
+import shot2fov_kernels as rk  # noqa: E402
 from shot2fov import lines as ln  # noqa: E402
 
 clock = time.process_time

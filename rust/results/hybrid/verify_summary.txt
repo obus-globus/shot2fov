@@ -1,0 +1,74 @@
+bit-identity of exact with python (every Result field, cube edges included):
+  screenshot sets  1302 of 1302 identical
+  versions         504 of 504 identical
+  all              1806 of 1806 identical
+
+CPU time per picture (time.process_time around estimate(), 3 worker processes):
+                   backend     sum s  median s  x sum  x median   x per picture: median, p10-p90
+  screenshot sets  python       5778      3.32   1.00      1.00             1.00, 1.00-1.00
+  screenshot sets  exact        2309      1.27   2.50      2.61             2.67, 1.87-3.73
+  screenshot sets  fast         1331      0.47   4.34      7.11             6.53, 2.22-8.47
+  versions         python       1930      3.10   1.00      1.00             1.00, 1.00-1.00
+  versions         exact         799      1.20   2.42      2.58             2.61, 1.87-3.22
+  versions         fast          438      0.41   4.41      7.66             7.77, 2.15-9.31
+  all              python       7708      3.24   1.00      1.00             1.00, 1.00-1.00
+  all              exact        3107      1.24   2.48      2.61             2.65, 1.87-3.66
+  all              fast         1769      0.45   4.36      7.26             6.96, 2.20-8.74
+
+fast against python, per picture:
+  screenshot sets: 1302 pictures, 107 bit-identical; determined changed 1, source changed 0, lines per axis changed 8
+    answered: python 1100, fast 1101; truth in range: python 1098 of 1100, fast 1099 of 1101; pictures where it changed 0
+    where both answered (n=1100): max |d fov| 0.01, |d low| 0.012, |d high| 0.41; |d| > 1e-6 in fov 4, in a range end 6, > 0.01 in a range end 3
+    res_fov070_1024x768/res_fov070_1024x768_030_building_hud.png: python 69.985 (62.14-70.29) False lines | fast 69.985 (69.68-70.29) True lines
+    largest range change: fov090_speed2/fov090_speed2_31_building_f1.png: python 108.0905 (107.8808-108.6879) | fast 108.0905 (107.8808-108.2756); truth 108.0
+    largest range change: cube_room_fov110/cube_room_fov110_016_room.png: python 109.9548 (109.2950-110.6145) | fast 109.9446 (109.2834-110.6057); truth 110.0
+    largest range change: cube_sky_fov090/cube_sky_fov090_005_sky.png: python 89.3748 (87.8601-90.8895) | fast 89.3713 (87.8631-90.8794); truth 90.0
+    largest range change: cube_sky_fov070/cube_sky_fov070_024_sky.png: python 69.9126 (69.6715-70.1537) | fast 69.9125 (69.6714-70.1536); truth 70.0
+    largest range change: fov030/fov030_10_terrain_hud.png: python 30.0196 (29.7083-30.2984) | fast 30.0196 (29.7083-30.2985); truth 30.0
+  versions: 504 pictures, 47 bit-identical; determined changed 0, source changed 0, lines per axis changed 3
+    answered: python 439, fast 439; truth in range: python 431 of 439, fast 431 of 439; pictures where it changed 0
+    where both answered (n=439): max |d fov| 1.2e-06, |d low| 6e-05, |d high| 0.11; |d| > 1e-6 in fov 1, in a range end 3, > 0.01 in a range end 1
+    largest range change: v1.21.11/v1.21.11_fov070_003_terrain_still.png: python 70.0709 (69.8454-70.2502) | fast 70.0709 (69.8454-70.3650); truth 70.0
+    largest range change: v1.8.9/v1.8.9_fov090_046_terrain_still.png: python 103.4076 (101.9147-104.8263) | fast 103.4076 (101.9147-104.8263); truth 90.0
+    largest range change: v1.8.9_nobob/v1.8.9_nobob_fov070_030_platform_sprint.png: python 79.7849 (79.0266-80.5707) | fast 79.7849 (79.0266-80.5707); truth 80.5
+  all: 1806 pictures, 154 bit-identical; determined changed 1, source changed 0, lines per axis changed 11
+    answered: python 1539, fast 1540; truth in range: python 1529 of 1539, fast 1530 of 1540; pictures where it changed 0
+    where both answered (n=1539): max |d fov| 0.01, |d low| 0.012, |d high| 0.41; |d| > 1e-6 in fov 5, in a range end 9, > 0.01 in a range end 4
+    res_fov070_1024x768/res_fov070_1024x768_030_building_hud.png: python 69.985 (62.14-70.29) False lines | fast 69.985 (69.68-70.29) True lines
+    largest range change: fov090_speed2/fov090_speed2_31_building_f1.png: python 108.0905 (107.8808-108.6879) | fast 108.0905 (107.8808-108.2756); truth 108.0
+    largest range change: v1.21.11/v1.21.11_fov070_003_terrain_still.png: python 70.0709 (69.8454-70.2502) | fast 70.0709 (69.8454-70.3650); truth 70.0
+    largest range change: cube_room_fov110/cube_room_fov110_016_room.png: python 109.9548 (109.2950-110.6145) | fast 109.9446 (109.2834-110.6057); truth 110.0
+    largest range change: cube_sky_fov090/cube_sky_fov090_005_sky.png: python 89.3748 (87.8601-90.8895) | fast 89.3713 (87.8631-90.8794); truth 90.0
+    largest range change: cube_sky_fov070/cube_sky_fov070_024_sky.png: python 69.9126 (69.6715-70.1537) | fast 69.9125 (69.6714-70.1536); truth 70.0
+
+coarse search: pictures where a stable argsort would choose other starts: 326 of 1806 (1709 FOVs)
+  cube_room_fov030/cube_room_fov030_014_room.png: 1 FOVs
+  cube_room_fov030/cube_room_fov030_018_room.png: 1 FOVs
+  cube_room_fov030/cube_room_fov030_019_room.png: 1 FOVs
+  cube_room_fov030/cube_room_fov030_020_room.png: 2 FOVs
+  cube_room_fov050/cube_room_fov050_011_room.png: 1 FOVs
+  cube_room_fov050/cube_room_fov050_012_room.png: 1 FOVs
+  cube_room_fov050/cube_room_fov050_013_room.png: 2 FOVs
+  cube_room_fov050/cube_room_fov050_014_room.png: 1 FOVs
+  cube_room_fov050/cube_room_fov050_018_room.png: 2 FOVs
+  cube_room_fov050/cube_room_fov050_020_room.png: 4 FOVs
+  cube_room_fov070/cube_room_fov070_011_room.png: 1 FOVs
+  cube_room_fov070/cube_room_fov070_010_room.png: 1 FOVs
+  cube_room_fov070/cube_room_fov070_013_room.png: 2 FOVs
+  cube_room_fov070/cube_room_fov070_014_room.png: 1 FOVs
+  cube_room_fov070/cube_room_fov070_020_room.png: 1 FOVs
+  cube_room_fov090/cube_room_fov090_009_room.png: 2 FOVs
+  cube_room_fov090/cube_room_fov090_010_room.png: 1 FOVs
+  cube_room_fov090/cube_room_fov090_012_room.png: 2 FOVs
+  cube_room_fov090/cube_room_fov090_014_room.png: 1 FOVs
+  cube_room_fov090/cube_room_fov090_013_room.png: 1 FOVs
+  cube_room_fov090/cube_room_fov090_020_room.png: 2 FOVs
+  cube_room_fov110/cube_room_fov110_001_room.png: 14 FOVs
+  cube_room_fov110/cube_room_fov110_002_room.png: 1 FOVs
+  cube_room_fov110/cube_room_fov110_000_room.png: 9 FOVs
+  cube_room_fov110/cube_room_fov110_006_room.png: 12 FOVs
+  cube_room_fov110/cube_room_fov110_008_room.png: 6 FOVs
+  cube_room_fov110/cube_room_fov110_011_room.png: 10 FOVs
+  cube_room_fov110/cube_room_fov110_010_room.png: 8 FOVs
+  cube_room_fov110/cube_room_fov110_012_room.png: 1 FOVs
+  cube_room_fov110/cube_room_fov110_007_room.png: 5 FOVs

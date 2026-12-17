@@ -1,0 +1,3 @@
+python  wall  102.5 s  CPU  255.7 s
+exact   wall   50.2 s  CPU  121.9 s  byte-identical to python
+fast    wall   29.1 s  CPU   69.1 s  DIFFERS from python

@@ -13,6 +13,8 @@ from dataclasses import dataclass
 import cv2
 import numpy as np
 
+from . import kernels
+
 
 WORK_WIDTH = 960  # the picture is brought to this width before looking for edges
 MIN_LEN = 0.02  # shortest edge that counts, as a fraction of the picture's width
@@ -146,6 +148,10 @@ def _step(t, s, w, min_part=14):
 def refine(gray: np.ndarray, seg: np.ndarray):
     """Measure segments (rows x1, y1, x2, y2 in pixels) again on the full picture. Returns a list of
     (points (n, 2), weights (n,)) per segment that could be measured, in pixels."""
+    if kernels.backend != "python":
+        out = kernels.refine(gray, seg)  # the same in Rust; None for pictures that are not 8-bit
+        if out is not None:
+            return out
     g = gray.astype(np.float32)
     out = []
     for x1, y1, x2, y2 in seg:

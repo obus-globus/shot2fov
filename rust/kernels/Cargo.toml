@@ -1,18 +1,22 @@
 [package]
-name = "s2f_kernels"
+name = "shot2fov_kernels"
 version = "0.1.0"
 edition = "2024"
-description = "Prototype Rust kernels for shot2fov (line fit, sub-pixel refine), callable from Python"
+description = "Rust kernels for shot2fov: edge refinement, the coarse search, the line and cube fits"
 publish = false
 
 [lib]
-name = "s2f_kernels"
+name = "shot2fov_kernels"
 crate-type = ["cdylib", "rlib"]
 
+[features]
+# the pure-Rust LSD of the lsdetect crate, only to compare it with OpenCV's (rust/bench/lsd_compare.py)
+lsd = ["dep:lsdetect"]
+
 [dependencies]
-pyo3 = { version = "0.30", features = ["extension-module"] }
+pyo3 = { version = "0.30", features = ["abi3-py312"] }
 numpy = "0.30"
-lsdetect = "0.4"
+lsdetect = { version = "0.4", optional = true }
 
 [profile.release]
 opt-level = 3

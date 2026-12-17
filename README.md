@@ -176,12 +176,38 @@ From Python: `shot2fov.estimate(image, mask)` gives one picture's answer,
 `shot2fov.probability.combine(answers)` combines several with one effect, and
 `shot2fov.probability.combine_frames(answers)` lets the effect change from picture to picture.
 
+## Faster with the Rust kernels
+
+The slow inner loops (measuring the edges, the search over every FOV, the line and cube fits) also
+exist in Rust, in `rust/kernels`. With them installed, shot2fov gives exactly the same answers, bit
+for bit, in less time: the median test screenshot took 1.2 s of CPU instead of 3.2 s, all 1806 of
+them 2.5 times less CPU time in all, and a 60-frame video with three workers 50 s instead of 103 s
+(on a busy machine). Building them needs a [Rust toolchain](https://rustup.rs):
+
+```
+uv sync --extra rust
+```
+
+Keep `--extra rust` on later `uv sync` calls, or it uninstalls them again; `uv run` leaves them be.
+They are compiled for the machine that builds them; do not copy the build to another one.
+Without them everything works as before, in Python.
+
+`SHOT2FOV_KERNELS` chooses what runs: `python` (never the kernels), `exact` (the default when they
+are installed) or `fast`. `fast` also moves the least-squares fits and a vectorised search into Rust:
+the median screenshot then takes 0.45 s, but the answers are no longer bit-identical to the Python
+ones. On the 1806 test screenshots one more got an answer, the others moved by at most 0.01 degrees
+and their ranges by at most 0.4, and the truth was inside the range as often. The block-grid
+fallback (`tiles.py`) is Python in every backend. See [rust/PLAN.md](rust/PLAN.md) for the
+measurements.
+
 ## The files
 
 - `src/shot2fov/`: `lines.py` (finding and measuring edges), `estimate.py` (the fit), `cubes.py`
   (cubes), `tiles.py` (the block grid of floors and walls, for head-on views), `probability.py`
-  (probabilities and combining), `geometry.py` (camera conventions),
-  `cli.py` (the command).
+  (probabilities and combining), `geometry.py` (camera conventions), `cli.py` (the command),
+  `kernels.py` (the choice between Python and the Rust kernels).
+- `rust/`: the Rust kernels (`kernels/`), their benchmarks and checks (`bench/`), and the plan
+  and measurements behind them (`PLAN.md`).
 - `tools/`: the test harness (`eval_shots.py`, `eval_frames.py`, `eval_combine.py`, `summarise.py`),
   and the scripts that made the test pictures in a running game: `capture_session.sh` starts the
   game at a given FOV, `build_scene.txt` builds the test scene, `capture_shots.py` and

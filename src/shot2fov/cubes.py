@@ -20,6 +20,7 @@ import cv2
 import numpy as np
 from scipy.optimize import least_squares
 
+from . import kernels
 from .geometry import axes_in_camera, f_of, fov_of
 
 TARGET_HSV = (12, 35, 120, 80)  # hue from, hue to, minimum saturation, minimum value (OpenCV HSV)
@@ -407,6 +408,7 @@ def _fit(image, blobs, h, starts=None, fov_range=(20.0, 140.0), nstarts=12, know
             if len(starts) == nstarts:
                 break
     lim = np.log([f_of(fov_range[1], h), f_of(fov_range[0], h)])
+    rust = None if kernels.backend == "python" else kernels.cubes(blobs)
     best = None
     for yaw, pitch, fov in starts:
         f = f_of(fov, h)
@@ -417,19 +419,27 @@ def _fit(image, blobs, h, starts=None, fov_range=(20.0, 140.0), nstarts=12, know
         lower = np.r_[-10, -np.pi / 2, lim[0] - 0.05, np.tile([-1e5, -1e5, -3.0], len(blobs))]
         upper = np.r_[10, np.pi / 2, lim[1] + 0.05, np.tile([1e5, 1e5, 8.0], len(blobs))]
         x = np.clip(x, lower + 1e-6, upper - 1e-6)
-        coarse = _PerCube(_chamfer, blobs)
-        x = least_squares(coarse, x, loss="soft_l1", f_scale=2.0, bounds=(lower, upper), workers=coarse.map,
-                          x_scale=np.r_[0.01, 0.01, 0.01, np.tile([1.0, 1.0, 0.01], len(blobs))], max_nfev=150).x
+        if rust is None:
+            coarse = _PerCube(_chamfer, blobs)
+            x = least_squares(coarse, x, loss="soft_l1", f_scale=2.0, bounds=(lower, upper), workers=coarse.map,
+                              x_scale=np.r_[0.01, 0.01, 0.01, np.tile([1.0, 1.0, 0.01], len(blobs))], max_nfev=150).x
+        else:  # the same in Rust (kernels.py)
+            x_scale = np.r_[0.01, 0.01, 0.01, np.tile([1.0, 1.0, 0.01], len(blobs))]
+            x = kernels.least_squares_cubes(rust, False, x, (lower, upper), x_scale, "soft_l1", 2.0, 150).x
         sol = None
         for reach in (4.0, 3.0, 2.0, 2.0):
             assoc = [_associate(b, pr, reach) for b, pr in zip(blobs, project(x, len(blobs)))]
             if sum((a >= 0).sum() for a in assoc) < 8 * len(blobs):
                 sol = None
                 break
-            fine = _PerCube(_residuals, blobs, _by_edge(blobs, assoc))
-            sol = least_squares(fine, x, loss="soft_l1", f_scale=3.0, workers=fine.map,
-                                x_scale=np.r_[0.01, 0.01, 0.01, np.tile([1.0, 1.0, 0.01], len(blobs))],
-                                bounds=(lower, upper), max_nfev=200)
+            if rust is None:
+                fine = _PerCube(_residuals, blobs, _by_edge(blobs, assoc))
+                sol = least_squares(fine, x, loss="soft_l1", f_scale=3.0, workers=fine.map,
+                                    x_scale=np.r_[0.01, 0.01, 0.01, np.tile([1.0, 1.0, 0.01], len(blobs))],
+                                    bounds=(lower, upper), max_nfev=200)
+            else:
+                rust.set_assoc([np.asarray(a, np.int64) for a in assoc])
+                sol = kernels.least_squares_cubes(rust, True, x, (lower, upper), x_scale, "soft_l1", 3.0, 200)
             x = sol.x
         if sol is None:
             continue

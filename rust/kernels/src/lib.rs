@@ -1,4 +1,4 @@
-//! Prototype Rust kernels for shot2fov, exposed to Python with PyO3. See ../../PLAN.md.
+//! Rust kernels for shot2fov, exposed to Python with PyO3 (used by src/shot2fov/kernels.py). See ../PLAN.md.
 
 pub mod cubes;
 pub mod fit;
@@ -10,13 +10,13 @@ use numpy::ndarray::{Array1, Array2};
 use numpy::{IntoPyArray, PyArray1, PyArray2, PyReadonlyArray1, PyReadonlyArray2, PyReadonlyArray3};
 use pyo3::prelude::*;
 
-/// what least_squares returns that shot2fov uses: x, cost, fun, jac (m x n), nfev
-type LsqOut<'py> = (Bound<'py, PyArray1<f64>>, f64, Bound<'py, PyArray1<f64>>, Bound<'py, PyArray2<f64>>, usize);
+/// what least_squares returns that shot2fov uses: x, cost, fun, jac (m x n), nfev, status
+type LsqOut<'py> = (Bound<'py, PyArray1<f64>>, f64, Bound<'py, PyArray1<f64>>, Bound<'py, PyArray2<f64>>, usize, i32);
 
 fn lsq_out<'py>(py: Python<'py>, s: trf::Solution) -> LsqOut<'py> {
     let n = s.x.len();
     let jac = Array2::from_shape_vec((n, s.m), s.jac).unwrap().reversed_axes();
-    (s.x.into_pyarray(py), s.cost, s.fun.into_pyarray(py), jac.into_pyarray(py), s.nfev)
+    (s.x.into_pyarray(py), s.cost, s.fun.into_pyarray(py), jac.into_pyarray(py), s.nfev, s.status)
 }
 
 fn loss_of(name: &str) -> PyResult<trf::Loss> {
@@ -209,6 +209,7 @@ fn refine_py<'py>(py: Python<'py>, gray: PyReadonlyArray2<u8>, seg: PyReadonlyAr
 
 /// Line segments of a grey picture by the pure-Rust LSD of the lsdetect crate: rows (x1, y1, x2, y2),
 /// for comparison with cv2.createLineSegmentDetector (same defaults: scale 0.8, tolerance 22.5 degrees).
+#[cfg(feature = "lsd")]
 #[pyfunction]
 fn lsd<'py>(py: Python<'py>, gray: PyReadonlyArray2<u8>, scale: f64) -> Bound<'py, PyArray2<f64>> {
     let g = gray.as_array();
@@ -271,11 +272,11 @@ impl PyCubes {
     }
 
     fn chamfer<'py>(&self, py: Python<'py>, x: PyReadonlyArray1<f64>) -> Bound<'py, PyArray1<f64>> {
-        self.c.residuals(x.as_array().as_slice().unwrap(), false).0.into_pyarray(py)
+        self.c.residuals(&x.as_array().to_vec(), false).0.into_pyarray(py)
     }
 
     fn fine<'py>(&self, py: Python<'py>, x: PyReadonlyArray1<f64>) -> Bound<'py, PyArray1<f64>> {
-        self.c.residuals(x.as_array().as_slice().unwrap(), true).0.into_pyarray(py)
+        self.c.residuals(&x.as_array().to_vec(), true).0.into_pyarray(py)
     }
 
     /// least_squares on the chamfer (fine=False) or fine residuals, in Rust (trf.rs).
@@ -291,16 +292,17 @@ impl PyCubes {
 
     fn jac<'py>(&self, py: Python<'py>, x: PyReadonlyArray1<f64>, lb: PyReadonlyArray1<f64>, ub: PyReadonlyArray1<f64>, fine: bool) -> Bound<'py, PyArray2<f64>> {
         let x = x.as_array().to_vec();
-        let (j, m) = self.c.jacobian(&x, lb.as_array().as_slice().unwrap(), ub.as_array().as_slice().unwrap(), fine);
+        let (j, m) = self.c.jacobian(&x, &lb.as_array().to_vec(), &ub.as_array().to_vec(), fine);
         Array2::from_shape_vec((x.len(), m), j).unwrap().reversed_axes().into_pyarray(py)
     }
 }
 
 #[pymodule]
-fn s2f_kernels(m: &Bound<'_, PyModule>) -> PyResult<()> {
+fn shot2fov_kernels(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<PyLines>()?;
     m.add_class::<PyCubes>()?;
     m.add_function(wrap_pyfunction!(refine_py, m)?)?;
+    #[cfg(feature = "lsd")]
     m.add_function(wrap_pyfunction!(lsd, m)?)?;
     Ok(())
 }
