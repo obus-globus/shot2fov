@@ -1,12 +1,14 @@
 """shot2fov: the field of view of Minecraft screenshots and videos.
 
-usage: shot2fov PICTURE_OR_VIDEO [...] [--combine] [--frames 20] [--workers 4] [--verbose] [--no-hud-mask]
-                [--mask x0,y0,x1,y1] [--cube-colour h0,h1,s,v] [--no-cubes] [--json] [--debug OUT.png]
+usage: shot2fov PICTURE_OR_VIDEO [...] [--combine] [--frames 20] [--even-frames] [--workers 4] [--verbose]
+                [--no-hud-mask] [--mask x0,y0,x1,y1] [--cube-colour h0,h1,s,v] [--no-cubes] [--json]
+                [--debug OUT.png]
 
 Every picture gets the most likely effective FOV, a 95 % interval and the most likely settings.
-A video is sampled at --frames frames, which are combined: one player and one FOV setting, while the
-effect (sprinting, flying, Speed, Slowness) may change from frame to frame. --combine does the same
-for all pictures given.
+A video is cut into --frames equal stretches and the sharpest frame of each is measured (the encoder
+smears some frames far more than others). The frames are combined: one player and one FOV setting,
+while the effect (sprinting, flying, Speed, Slowness) may change from frame to frame. --combine does
+the same for all pictures given.
 """
 
 import argparse
@@ -55,6 +57,35 @@ def draw(image, res, mask, path):
     cv2.imwrite(str(path), out)
 
 
+def sharpness(image):
+    """Mean brightness gradient of a picture at 640 pixels wide. An encoder at a low bitrate smears
+    the edges of some frames far more than others (fast camera turns, frames given few bits); the
+    sharper frames of a stretch of video are the ones whose edges can still be measured."""
+    g = image if image.ndim == 2 else cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+    g = cv2.resize(g, (640, max(1, round(g.shape[0] * 640 / g.shape[1]))), interpolation=cv2.INTER_AREA).astype(np.float32)
+    return float(np.hypot(cv2.Sobel(g, cv2.CV_32F, 1, 0), cv2.Sobel(g, cv2.CV_32F, 0, 1)).mean())
+
+
+def pick_frames(path, n, even=False):
+    """n frame indices of a video: in each of n equal stretches, the sharpest frame (see sharpness),
+    or with even=True the frames evenly spaced."""
+    cap = cv2.VideoCapture(str(path))
+    total = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+    if total <= 0:
+        raise SystemExit(f"cannot read {path}")
+    if even or n >= total:
+        return np.linspace(0, total - 1, min(n, total) + 2)[1:-1].astype(int)
+    score = np.full(total, -np.inf)
+    for i in range(total):
+        if not cap.grab():
+            break
+        ok, img = cap.retrieve()
+        if ok:
+            score[i] = sharpness(img)
+    edges = np.linspace(0, total, n + 1).astype(int)
+    return np.array([a + int(np.argmax(score[a:b])) for a, b in zip(edges[:-1], edges[1:])])
+
+
 def _mask(args, h, w):
     mask = np.ones((h, w), bool) if args["no_hud_mask"] else hud_mask(h, w)
     for x0, y0, x1, y1 in args["rects"]:
@@ -98,6 +129,8 @@ def main(argv=None):
     p.add_argument("inputs", nargs="+", type=Path, metavar="PICTURE_OR_VIDEO")
     p.add_argument("--combine", action="store_true", help="combine all pictures given: one player, one FOV")
     p.add_argument("--frames", type=int, default=20, help="frames to sample from each video (default 20)")
+    p.add_argument("--even-frames", action="store_true",
+                   help="take evenly spaced frames instead of the sharpest frame of each stretch of the video")
     p.add_argument("--workers", type=int, default=4, help="pictures measured at the same time (default 4)")
     p.add_argument("--no-hud-mask", action="store_true", help="use the whole picture (a screenshot taken with F1)")
     p.add_argument("--mask", action="append", default=[], metavar="x0,y0,x1,y1", help="ignore this rectangle (repeatable)")
@@ -114,11 +147,9 @@ def main(argv=None):
     jobs, labels, groups = [], [], []
     for path in a.inputs:
         if path.suffix.lower() in VIDEO:
-            n = int(cv2.VideoCapture(str(path)).get(cv2.CAP_PROP_FRAME_COUNT))
-            if n <= 0:
-                raise SystemExit(f"cannot read {path}")
+            frames = pick_frames(path, a.frames, a.even_frames)
             fps = cv2.VideoCapture(str(path)).get(cv2.CAP_PROP_FPS) or 60
-            for fr in np.linspace(0, n - 1, min(a.frames, n) + 2)[1:-1].astype(int):
+            for fr in frames:
                 jobs.append(("video", str(path), int(fr), jargs))
                 labels.append(f"{path} at {fr / fps:.2f} s")
                 groups.append(str(path))

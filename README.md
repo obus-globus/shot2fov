@@ -30,8 +30,8 @@ uv run shot2fov shot1.png shot2.png shot3.png --combine
 ```
 
 - **A screenshot** gets its own answer.
-- **A video** is sampled at 20 frames, and their answers are combined into one. Use `--frames 40`
-  for more.
+- **A video** is cut into 20 stretches and the sharpest frame of each is measured; their answers
+  are combined into one. Use `--frames 40` for more.
 - **Several screenshots of the same player** can be combined with `--combine`. Leave it out if they
   come from different people.
 
@@ -81,8 +81,9 @@ tool says so (17 to 22 % each). A few frames without the effect settle it.
   showing (aim-trainer targets, for example), that alone gives the FOV, even looking straight at a
   wall. Other colours: `--cube-colour`.
 - **For videos, quality matters, and more frames make up for it.** At 8 Mbit/s 90 % of the frames
-  give an answer; at 1 Mbit/s only about 60 % do. Combining ten frames of a 1 Mbit/s video still
-  gets the typical error down to about 0.06°.
+  give an answer; at 1 Mbit/s only about 60 % do. Taking the sharpest frame of each stretch instead
+  of evenly spaced ones raised that to 86 % at 1 Mbit/s and from 36 to 68 % at 0.5 Mbit/s.
+  Combining ten frames of a 1 Mbit/s video still gets the typical error down to about 0.06°.
 - **Hide or mask overlays.** The hotbar and hand are left out automatically. For a big minimap or
   overlay, add `--mask x0,y0,x1,y1`. Screenshots taken with F1: add `--no-hud-mask`.
 
@@ -161,7 +162,7 @@ The details are in [docs/how-it-works.md](docs/how-it-works.md).
 ## All options
 
 ```
-shot2fov PICTURE_OR_VIDEO [...] [--combine] [--frames 20] [--workers 4] [--verbose]
+shot2fov PICTURE_OR_VIDEO [...] [--combine] [--frames 20] [--even-frames] [--workers 4] [--verbose]
          [--no-hud-mask] [--mask x0,y0,x1,y1] [--cube-colour h0,h1,s,v] [--no-cubes]
          [--json] [--debug OUT.png]
 ```
@@ -170,6 +171,7 @@ shot2fov PICTURE_OR_VIDEO [...] [--combine] [--frames 20] [--workers 4] [--verbo
   magenta. The first thing to look at when an answer seems off.
 - `--json` for scripts. It includes the probability of each setting.
 - `--verbose` prints every frame of a video, not just the combined answer.
+- `--even-frames` takes evenly spaced frames of a video instead of the sharpest of each stretch.
 - `--workers` sets how many pictures are measured at once.
 
 From Python: `shot2fov.estimate(image, mask)` gives one picture's answer,

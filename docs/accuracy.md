@@ -215,6 +215,34 @@ whose FOV is known exactly (a rendered room and two real Minecraft recordings at
 which played no part in tuning the combination, the 95 % interval held the truth for 98 to 100 % of
 the groups of 3, 10 and 40 frames.
 
+### Which frames
+
+At a constant bitrate the encoder does not smear every frame alike: keyframes get many more bits,
+and a fast camera turn leaves few bits for each frame. The sharpest frame of a stretch of video, by
+the mean brightness gradient of the decoded picture, is the one whose edges can still be measured.
+So a video is cut into `--frames` equal stretches and the sharpest frame of each is measured
+(`--even-frames` takes evenly spaced frames instead). 20 frames from each of the six recordings,
+evenly spaced or the sharpest of each stretch:
+
+```
+                          answered   median |error|   worst   truth in range   combined: median |error|   worst
+0.5 Mbit/s     even          36 %        0.280°       2.51°        81 %                  0.140°           1.29°
+               sharpest      68 %        0.142°       1.26°        98 %                  0.027°           0.31°
+1 Mbit/s       even          60 %        0.126°       1.95°        97 %                  0.100°           0.32°
+               sharpest      86 %        0.107°       1.32°       100 %                  0.035°           0.12°
+2 Mbit/s       even          76 %        0.098°       1.30°        99 %                  0.030°           0.13°
+               sharpest      91 %        0.071°       1.73°        99 %                  0.008°           0.05°
+near-lossless  even          91 %        0.036°       0.46°       100 %                  0.012°           0.02°
+               sharpest      97 %        0.033°       0.66°       100 %                  0.010°           0.04°
+```
+
+("Combined" is the answer of the 20 frames of one recording, over the six recordings; its 95 %
+interval held the truth in all six for the sharpest frames, and in five of six for even frames at
+0.5 Mbit/s.) The keyframes alone do almost as well (56, 82 and 88 % answered at 0.5, 1 and 2 Mbit/s),
+and about a third of the sharpest frames are keyframes; the sharpness needs no access to the
+encoded stream. Reading every frame to find the sharpest ones took 10 s for one of these 40 s
+720p60 recordings on a busy machine, where measuring one frame took 8 to 12 s.
+
 ## A real video
 
 A Bedwars video from 2015 on YouTube (1080p, 22 minutes; webcam and scoreboard masked with
