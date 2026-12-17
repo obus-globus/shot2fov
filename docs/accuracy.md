@@ -57,6 +57,57 @@ cubes are large, and most were cut off by the picture's edge or overlapped anoth
 
 With cubes switched on, none of the 972 earlier screenshots got a different answer.
 
+## Block grid (head-on views)
+
+The tables above are without the block grid (`tiles.py`), which is tried only on pictures the lines
+and cubes leave undetermined. Run on all 972 screenshots with it switched on, every picture the
+lines had answered kept its answer (five differ from the earlier run by up to 0.37° from changes
+before the block grid; with it switched off they come out the same as with it on), and:
+
+```
+                                  pictures   answered   median |error|   90th pct   worst   truth in range
+previously not determined            200      86 (43 %)      0.085°         0.27°     0.45°     86 of 86
+  head-on, pitch near 0              135      84 (62 %)      0.085°         0.26°     0.45°     84 of 84
+  straight up or down                 28       0
+  the rest (3° to 45° off)            37       2
+all 972                              972     858 (88 %)      0.017°         0.10°     0.55°    857 of 858
+```
+
+The head-on answers came from the room (60 of its 71 head-on views at pitch 0; one more was answered
+by the lines), the house (23 of 37: the plank floor in front of it) and one of 28 terrain views.
+Narrow FOVs show little floor or wall before the far wall: at 30 none of the 8 head-on views got an
+answer, at 70 30 of 46, at 100 18 of 24 (the misses there are terrain). The head-on ranges are
+0.99° wide in the median. Of the 86 answers, 41 rest on a single plane (worst error 0.45°), 32 on
+two (0.30°) and 13 on three (0.26°).
+
+Picture by picture, one plane is off by 0.3 % of the focal length typically and 1.1 % at worst, and
+this repeats for the same pose and FOV with and without the HUD, so pictures of one pose are not
+independent tests. The range was set from these same pictures (each plane taken to be known to
+0.45 %); only the cube rooms and the 60 pictures below took no part in setting it.
+
+In the cube sets (all F1), the block grid answered 15 of the 103 pictures the lines and cubes had
+left undetermined, all in the pink clay room (floor, ceiling and walls of hardened clay): 14 head-on
+and one at pitch -10, within 0.25° and every one inside its range. It answered none of the cubes
+against the sky. One cube answer differs from the earlier run by 0.003°, the same with the block
+grid on and off.
+
+On 60 randomly chosen test pictures that are not head-on, the block grid alone answered 3 (yaw 1 to
+8, pitch 10 or -10, all within 0.01°) and declined the rest.
+
+**Eye height.** The planes' distances from the eye, against the /tp positions (eye 1.62 above the
+floor the player stands on; Minecraft 1.8's camera 0.1 behind the eye, so 0.017 higher at pitch 10):
+
+```
+                   measured   median |error|   worst
+floor                  57      0.0003 blocks    0.005 blocks
+ceiling                58      0.0002           0.0008
+side walls             28      0.0002           0.008   (one on terrain without a known distance)
+clay room, all         47      0.0015           0.011   (floor 3.62, ceiling 3.38, walls 6.5 away)
+```
+
+The results are in `data/results/exp_tiles_main.csv` and `exp_tiles_cubes.csv` (column `planes`:
+plane, distance and FOV of each plane used).
+
 ## Picture size
 
 

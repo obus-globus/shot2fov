@@ -67,6 +67,47 @@ Speed, in CPU time on one core of a busy shared machine: 2 to 4.5 seconds for mo
 video frames, with or without cubes. Pictures with many patches of the target colour take longer,
 because each is tried as a cube (20 seconds for the slowest of 63 test pictures).
 
+## Block grid
+
+Looking straight along the blocks, what is left is that a block is square: a floor tile is as deep as
+it is wide. Seen head-on at pitch 0, a floor seam at depth Z is drawn v = f h / Z below the horizon
+(h is the eye's height above the floor), one block across is f / Z = v / h pixels wide whatever the
+FOV, and the next seam is at f h / (Z + 1). So the width of a block gives h, and with it the depth
+of a block gives f. The same holds for a ceiling and the two side walls, and in general for any
+plane that contains the view direction (metric rectification of a plane with known squares). This
+is `tiles.py`, tried only when the lines and cubes leave a picture undetermined.
+
+1. **Pose.** Yaw and pitch are fitted to the lines for a trial focal length, starting from straight
+   along a block axis. Near head-on the point the lines run into hardly depends on the focal length.
+2. **Planes.** The wedges below, above, left and right of that point are taken to be the floor, the
+   ceiling and the side walls. Each is put at distance 1 in front of the camera: then every picture
+   point has a position on the plane, and a block is 1 / distance long.
+3. **Self-similarity.** A block's texture repeats every block, so the picture of a plane, shifted by
+   one block along the plane and projected back, matches itself. For a range of shifts across (one
+   direction) and in depth (the other), the share of point pairs whose brightness agrees is
+   measured, after taking out lighting (local mean and contrast). Its peaks are the periods of the
+   texture: one block, two, three, and parts of a block that look alike (brick rows, plank boards).
+4. **Which peak is the block.** Minecraft textures are 16 texels to a block. Where the edges inside
+   the plane fall in a grid of a sixteenth of a trial block (summed as phasors), the trial is one
+   block or a half or quarter of it; two blocks put every other texel edge in opposite phase and the
+   sum cancels. Of the strongest peak that lines up with the texels, the block is the largest
+   doubling that still does.
+5. **Fit.** Across, the block does not depend on the focal length and gives the plane's distance.
+   In depth it does: the focal length is scaled by the ratio of the two until a block is as deep
+   as it is wide, refitting yaw and pitch each time.
+6. **Check.** A plane counts if its block was found without doubling twice and, alone, if each of
+   four parts of it shows the same peaks. Planes that disagree beyond their errors make the
+   picture not determined; otherwise they are averaged. The range assumes each plane is known to
+   0.45 % in focal length, which is what the floors, ceilings and walls of the test pictures
+   showed (0.3 % typically, 1.1 % at worst), not what the scatter between parts of a plane would
+   claim (ten times less). The error is shared by all parts of a plane and repeats for the same
+   pose and FOV with and without the HUD, so it lies in how that view is drawn, not in noise; a
+   floor and a ceiling were often off in opposite directions, and averaging them helps.
+
+The plane distances come out too: the floor's is the eye height, 1.62 blocks standing. On a busy
+machine the block grid took 1.7 s per undetermined picture in the median, 9 s at the 90th
+percentile and 16 s at most (four planes with much floor and wall).
+
 ## Probabilities and combining
 
 Every answer becomes a likelihood over the effective FOV: a split normal whose two sides come from
@@ -95,9 +136,12 @@ in six.
 
 - **Looking straight along the blocks.** With yaw a multiple of 90° and pitch near 0, or straight up
   or down, two of the three vanishing points are infinitely far away and the edges carry no
-  information about the focal length. Only a whole cube with a side face showing helps there. Within 3° of that, 1 of 164 test screenshots got an answer;
-  from 3° to 12° off, 91 %; from 25° on, 97 %. Turning the camera by five or ten degrees before
-  taking the screenshot is enough. The tables under [Angles](accuracy.md#angles) show where it starts to work.
+  information about the focal length. Only a whole cube with a side face showing, or a floor,
+  ceiling or side wall whose block grid shows, helps there. Straight up or down, the floor or
+  ceiling faces the camera and its blocks are all the same size: nothing helps. From 3° to 12° off,
+  91 % got an answer from the lines; from 25° on, 97 %. Turning the camera by five or ten degrees
+  before taking the screenshot is enough. The tables under [Angles](accuracy.md#angles) show where
+  it starts to work.
 - **Scenes with few straight block edges**: open water, sky, a view that is all floor, the inside
   of an aim-trainer room with plain walls. Compressed, moving video frames also do worse: at 1 Mbit/s
   60 % got an answer, see [Video frames and bitrate](accuracy.md#video-frames-and-bitrate).

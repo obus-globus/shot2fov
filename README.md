@@ -72,7 +72,9 @@ tool says so (17 to 22 % each). A few frames without the effect settle it.
 
 - **Don't look straight at a wall, or straight up or down.** Turned a few degrees, almost every
   screenshot works; dead straight along the blocks, edges simply don't carry the FOV. Five to ten
-  degrees of yaw, or a little tilt, is enough.
+  degrees of yaw, or a little tilt, is enough. Dead straight, a floor, ceiling or side wall with a
+  visible block grid can still give it (62 % of such test views did); straight up or down, nothing
+  does.
 - **Blocks with clear edges help.** Buildings, rooms and terrain all work. Open water, sky or a view
   of nothing but floor don't give it much.
 - **A single cube can be enough.** If a whole yellow or orange cube is in view with one side face
@@ -130,6 +132,9 @@ directly, even looking straight at it.
 
 ![A cube seen straight on, with its near and far edge measured](docs/images/cube.png)
 
+**Or the floor.** Floor and wall blocks are square too. Looking straight along them, one block across
+the floor gives your eye height, and one block deeper, which must be just as long, gives the FOV.
+
 **Probabilities, combined.** Every answer is a probability over the FOV. Frames of a video multiply
 their probabilities, so many vague frames add up to a sharp answer.
 
@@ -139,7 +144,9 @@ The details are in [docs/how-it-works.md](docs/how-it-works.md).
 
 ## What it can't do
 
-- Views straight along the blocks with no whole cube in sight.
+- Views straight along the blocks with no whole cube and no floor, ceiling or side wall with a
+  clear block grid in sight (water, grass, a narrow FOV that shows only the far wall), and views
+  straight up or down.
 - Third-person view, mods that tilt the camera by more than a few degrees, and screenshots that were
   cropped or resized afterwards: it assumes the middle of the picture is where you're looking.
 - Two cubes exactly behind each other look like one cube at a different FOV. It can't tell, and it
@@ -172,7 +179,8 @@ From Python: `shot2fov.estimate(image, mask)` gives one picture's answer,
 ## The files
 
 - `src/shot2fov/`: `lines.py` (finding and measuring edges), `estimate.py` (the fit), `cubes.py`
-  (cubes), `probability.py` (probabilities and combining), `geometry.py` (camera conventions),
+  (cubes), `tiles.py` (the block grid of floors and walls, for head-on views), `probability.py`
+  (probabilities and combining), `geometry.py` (camera conventions),
   `cli.py` (the command).
 - `tools/`: the test harness (`eval_shots.py`, `eval_frames.py`, `eval_combine.py`, `summarise.py`),
   and the scripts that made the test pictures in a running game: `capture_session.sh` starts the
