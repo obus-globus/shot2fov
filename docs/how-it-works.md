@@ -119,23 +119,28 @@ what is left of it. The HUD says where the window was, because the game draws it
   screen pixels (the GUI scale) and square.
 
 `hud.py` finds the hotbar by its frame (a template of the opaque frame, with the box of the selected
-slot over whichever slot fits best), roughly at every size and with GUI pixels up to a third taller
-or shorter, then fits its position and the size of a GUI pixel across and down to a fraction of a
-pixel. It finds the crosshair as a plus of 9 GUI pixels whose four arms and middle each have, on
-average, the inverted colour of the ground on both sides, and that stops at its ends; with the
-hotbar found, only straight above its middle. Without the hotbar it is looked for at whole GUI
-scales only and must pass every test more closely: grass against the sky and brick walls otherwise
-made crosshairs of their own.
+slot over whichever slot fits best), roughly at every size, and with GUI pixels up to a third taller
+or shorter if nothing square fits; then it fits the position and the size of a GUI pixel across and
+down to a fraction of a pixel. It finds the crosshair as a plus of 9 GUI pixels whose four arms and
+middle each have, on average, the inverted colour of the ground on both sides, and that stops at its
+ends; with the hotbar found, only in the strip straight above its middle. Without the hotbar it is
+looked for everywhere, at whole GUI scales only, and must pass every test more closely: grass
+against the sky and brick walls otherwise made crosshairs of their own. A crosshair on the edge
+between two kinds of ground (stone against the sky) is missed.
 
 From them:
 
 - **The optical axis**: across from the hotbar's middle, down from the crosshair. Neither is exactly
   on the axis: the game rounds the window to whole GUI pixels before placing them, which puts the
-  hotbar's middle within half a GUI pixel of it and the crosshair half a GUI pixel below it (1.8.9,
-  1.12.2) or above it (1.20.1, 1.21.11, 26.4) for common window sizes. The axis is therefore known
-  to about half a GUI pixel down, and better across. That is not good enough: the fit is so
-  sensitive to the axis that a cropped picture comes out a few tenths of a degree off (see
-  [accuracy](accuracy.md#cropped-and-resized-pictures)), against a few hundredths uncropped.
+  hotbar's middle within half a GUI pixel of it, and the crosshair half a GUI pixel below it (1.8.9,
+  1.12.2) or above it (1.20.1, 1.21.11, 26.4) for common window sizes. The fit is sensitive to that
+  half pixel: a cropped picture measured about the crosshair as found came out 0.15 degrees off
+  (median), against 0.02 degrees about the true axis.
+- **Which version**: from 1.20.2 on, the box around the selected slot is 23 GUI pixels tall and
+  covers the hotbar's black bottom row with grey; and only in newer versions can the crosshair sit
+  left of the hotbar's middle. Either says "newer". Otherwise (1.8.9 to 1.20.1 look alike) both
+  axes are tried and the one whose lines fit better (the larger share of edge length that fits)
+  is taken.
 - **The window height**: the window reaches as far on both sides of the axis, so twice the distance
   from the axis to the uncut edge. Exact when the top or the bottom was left alone; when both were
   cut, it is the smallest window that holds the picture, and too small.
@@ -145,9 +150,14 @@ From them:
   changes nothing for the FOV.
 - **A stretch**: GUI pixels that are not square. The picture is resampled to square pixels first.
 
-The estimate is then made about that axis and with that height (`estimate(..., centre, height)`).
-Where the axis is within 1.5 GUI pixels of the middle and the pixels are square to 0.5 %, nothing
-is changed, so a picture straight from the game gives exactly the answer it gives without `--hud`.
+The estimate (lines, cubes and the block grid alike) is then made about that axis and with that
+height (`estimate(..., centre=, height=)`; `hud.estimate_about` does all of it). Its range spans the
+ranges at both versions' axes, each widened by what moving the axis by its own rounding error (0.3
+GUI pixels across and down, the window height moving with it) does to the FOV, so that it holds the
+axis's uncertainty as well as the lines'. That takes three to five estimates instead of one. Where
+the axis is within 1.5 GUI pixels of the middle and the pixels are square to 0.5 %, nothing is
+changed, so a picture straight from the game gives exactly the answer it gives without `--hud`.
+
 
 ## Probabilities and combining
 

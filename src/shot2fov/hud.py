@@ -20,6 +20,7 @@ from scipy.optimize import minimize
 
 HOTBAR_W, HOTBAR_H = 182, 22
 ARM = 4  # GUI pixels of each crosshair arm beyond its middle pixel
+SOFT_MIN = 0.7  # correlation on the blurred picture a rough place must reach to be fitted
 HOTBAR_MIN = 0.9  # correlation a hotbar must reach (straight from the game: 0.99; below 0.9 the fits found were all wrong)
 RESIZED = 0.005  # a GUI pixel this far (share) from a whole number of pixels means the picture was resized
 STRETCHED = 0.005  # and GUI pixels this far from square, that it was stretched
@@ -333,7 +334,9 @@ def find_hotbar(image, region=0.45) -> Hotbar | None:
                 starts.append((score, x0, y0, px, py, slot))
         starts.sort(key=lambda s: -s[0])
         sol = None
-        for _, x0, y0, px, py, slot in starts[:4]:  # until one fits as well as a bar straight from the game
+        # until one fits as well as a bar straight from the game; one that fits this badly blurred
+        # (a hotbar fits better than 0.9 blurred) is not tried
+        for _, x0, y0, px, py, slot in [st for st in starts if st[0] > SOFT_MIN][:4]:
             r = _refine(gray, cache, x0, y0, px, py, slot)
             if sol is None or r.fun < sol.fun:
                 sol = r
@@ -436,7 +439,7 @@ def find_crosshair(image, p=None, column=None, above=None) -> Crosshair | None:
     for q in ([p] if p else [2, 3, 4, 5, 6, 7, 8]):
         n, L = max(1, int(round(q))), int(round(ARM * q))
         # the background from the nearest pixels off the arm, and (resized pictures) one further
-        for t in sorted({n, int(np.ceil(q)) + 1}):
+        for t in sorted({n, int(np.ceil(q)) + 1}) if p else (n,):  # without the hotbar, whole scales only
             m = {"h": _maps(img, t, 0), "v": _maps(img, t, 1)}
             # the middle GUI pixel's top left corner is at the pixel; each arm is L long and n thick
             arms = [("h", (0, n, -L, 0)), ("h", (0, n, n, n + L)), ("v", (-L, 0, 0, n)), ("v", (n, n + L, 0, n))]
