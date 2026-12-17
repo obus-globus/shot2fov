@@ -68,8 +68,14 @@ differences come from where scipy's and the Rust TRF's paths split on ill-condit
 starts, or a cube fit cut off by max_nfev), so they are not bounded by a tolerance one can state in
 advance. Making it the default is a decision to re-baseline, not a free speed-up.
 
-**Stable argsort in the coarse search** (`bench/stable_check.py`): see the separate commit after
-this one.
+**Stable argsort in the coarse search** (`bench/stable_check.py`, `results/hybrid/stable_check.txt`):
+not adopted, because it changes results. On 326 of the 1806 pictures the coarse grid has exact ties
+that numpy's default argsort orders differently from a stable one, at 1709 FOVs in all; estimated
+again with a stable argsort, 81 of those 326 pictures give another Result: 70 only in the profile,
+11 also in yaw, pitch, score, per-axis counts, roll or the FOV (by at most 3e-6 degrees where
+determined); no determined or source changed. The order numpy gives ties is an implementation
+detail of its sort, so master's results depend on it; switching would be a deliberate re-baseline
+(tiny, by these numbers), and the `exact` backend then has to switch with it (`kernels.profile`).
 
 ## Recommendation
 
