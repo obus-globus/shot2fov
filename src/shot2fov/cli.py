@@ -80,6 +80,8 @@ def _job(job):
 
 
 def _source(res):
+    if res.source == "tiles":
+        return "the block grid of the " + ", ".join(f"{name} ({d:.2f} blocks away)" for name, d, _ in res.planes)
     return {"lines": f"{res.segments} lines", "cubes": f"{res.cubes} cube(s)",
             "both": f"{res.segments} lines and {res.cubes} cube(s)"}[res.source]
 
@@ -144,6 +146,7 @@ def main(argv=None):
         d = {"picture": label, "determined": res.determined, "fov": round(res.fov, 3), "fov_low": round(res.fov_low, 3),
              "fov_high": round(res.fov_high, 3), "yaw_mod_90": round(res.yaw, 2), "pitch": round(res.pitch, 2), "roll": round(res.roll, 2),
              "lines": res.segments, "lines_per_axis": res.per_axis, "cubes": res.cubes, "source": res.source,
+             "planes": [{"plane": name, "distance_blocks": round(d, 3), "fov": round(fv, 3)} for name, d, fv in res.planes],
              "note": res.note, "probability": _summary(c)}
         out.append(d)
         if not a.json and (single or a.verbose or a.combine):

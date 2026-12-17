@@ -27,11 +27,13 @@ def _task(item):
     r = estimate(img, hud_mask(*img.shape[:2]) if item["hud"] else None)
     if r is None:
         return {**item, "fov": np.nan, "low": np.nan, "high": np.nan, "est_yaw": np.nan, "est_pitch": np.nan,
-                "determined": False, "segments": 0, "score": np.nan, "source": "none", "cubes": 0, "axis_x": 0, "axis_y": 0, "axis_z": 0}
+                "determined": False, "segments": 0, "score": np.nan, "source": "none", "cubes": 0, "axis_x": 0, "axis_y": 0, "axis_z": 0,
+                "planes": ""}
     return {**item, "fov": r.fov, "low": r.fov_low, "high": r.fov_high, "est_yaw": r.yaw, "est_pitch": r.pitch,
             "determined": r.determined, "segments": r.segments, "score": r.score, "source": r.source, "cubes": r.cubes,
             "axis_x": r.per_axis[0],
-            "axis_y": r.per_axis[1], "axis_z": r.per_axis[2]}
+            "axis_y": r.per_axis[1], "axis_z": r.per_axis[2],
+            "planes": ";".join(f"{name}:{d:.4f}:{fv:.4f}" for name, d, fv in r.planes)}
 
 
 def off_axis(yaw, pitch):

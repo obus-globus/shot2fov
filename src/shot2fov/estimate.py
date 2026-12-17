@@ -20,6 +20,7 @@ from scipy.optimize import least_squares, minimize
 
 from .geometry import axes_in_camera, f_of, fov_of
 from . import cubes as cubes_mod
+from . import tiles as tiles_mod
 from .lines import find_segments, join, refine
 
 LEVEL = np.radians(0.05)  # a line this close to level or upright is taken to be drawn on the screen
@@ -49,6 +50,7 @@ class Result:
     cubes: int = 0  # whole cubes of the target colour used
     cube_edges: list = field(default_factory=list)  # visible edges of the fitted cubes, pixel pairs about the centre
     roll: float = 0.0  # degrees, fitted camera roll (view bobbing while walking)
+    planes: list = field(default_factory=list)  # tiles: (plane, distance from the eye in blocks, fov) per plane used
 
 
 class Lines:
@@ -208,7 +210,7 @@ def from_lines(image: np.ndarray, mask: np.ndarray | None = None, fov_range=(20.
 
 
 def estimate(image: np.ndarray, mask: np.ndarray | None = None, fov_range=(20.0, 140.0),
-             cube_hsv=cubes_mod.TARGET_HSV) -> Result | None:
+             cube_hsv=cubes_mod.TARGET_HSV, tiles=True) -> Result | None:
     """Estimate the FOV of a screenshot (BGR array). mask: True where the picture shows the world
     (not HUD, hand or menus). Returns None if there is nothing to measure.
 
@@ -216,7 +218,21 @@ def estimate(image: np.ndarray, mask: np.ndarray | None = None, fov_range=(20.0,
     and whole cubes of the target colour (cubes.py; cube_hsv=None to leave them out). When both are
     determined and agree, they are combined, each weighted by how well it is known; when they
     disagree, the result is marked as not determined. When only one is determined, it is the answer.
+    When neither is, the square block grid of floors, ceilings and side walls is tried (tiles.py,
+    tiles=False to leave it out): it is made for views straight along the blocks, where the other two
+    have nothing to go on.
     """
+    res = _lines_and_cubes(image, mask, fov_range, cube_hsv)
+    if tiles and (res is None or not res.determined):
+        T = tiles_mod.estimate(image, mask, fov_range)
+        if T is not None and T.determined:
+            return Result(T.fov, T.fov_low, T.fov_high, T.yaw % 90, T.pitch, 0.0, 0, (0, 0, 0), True, [], "", "tiles",
+                          res.cubes if res is not None else 0,
+                          planes=[(p.name, p.distance, p.fov) for p in T.planes if p.used])
+    return res
+
+
+def _lines_and_cubes(image, mask, fov_range, cube_hsv):
     L = from_lines(image, mask, fov_range)
     C = raw = None
     if cube_hsv is not None and image.ndim == 3:
