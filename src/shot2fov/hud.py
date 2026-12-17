@@ -539,11 +539,13 @@ def estimate_about(image, mask, found: Hud, **kw):
     stretched, with a range that holds the uncertainty of the axis and the window height.
 
     The axis is tried where each version would have it: half a GUI pixel above the crosshair (1.8.9,
-    1.12.2) and below it (newer), unless the HUD says which. The answer is the mean of the two, and
-    its range spans both ranges, each widened by what moving the axis by its own rounding error (0.3
-    GUI pixels, across and down; the window height moves with it) does to the FOV. Without a crop
-    this is the plain estimate of the straightened picture, so a picture straight from the game gets
-    exactly the answer it gets without the HUD. Returns (result, mask actually used, the estimates
+    1.12.2) and below it (newer), unless the HUD says which. The answer is the one whose lines fit
+    better (the larger share of edge length that fits; on the test copies it took the right version's
+    axis in three cases of four, and where not, the two differ little), and its range spans both
+    ranges, each widened by what moving the axis by its own rounding error (0.3 GUI pixels, across
+    and down; the window height moves with it) does to the FOV. Without a crop this is the plain
+    estimate of the straightened picture, so a picture straight from the game gets exactly the
+    answer it gets without the HUD. Returns (result, mask actually used, the estimates
     at each axis tried as (axis, result))."""
     from .estimate import MAX_RANGE, estimate
 
@@ -564,17 +566,17 @@ def estimate_about(image, mask, found: Hud, **kw):
     axes = [((cx, y), r) for y, r in zip(ys, tries)]
     if any(r is None for r in tries):
         return next((r for r in tries if r is not None), None), mask, axes
-    base = tries[0]
+    k = int(np.argmax([r.score for r in tries]))  # the first of equals
+    base, y = tries[k], ys[k]
     moved = []
     if found.cropped_x:
-        moved.append(estimate(img, mask, centre=(cx + sd, ys[0]), height=window(ys[0]), **kw))
+        moved.append(estimate(img, mask, centre=(cx + sd, y), height=window(y), **kw))
     if found.cropped_y:
-        moved.append(estimate(img, mask, centre=(cx, ys[0] + sd), height=window(ys[0] + sd), **kw))
+        moved.append(estimate(img, mask, centre=(cx, y + sd), height=window(y + sd), **kw))
     spread = np.hypot.reduce([2.5 * (m.fov - base.fov) if m is not None else np.inf for m in moved] + [0.0])
     low = min(r.fov - np.hypot(r.fov - r.fov_low, spread) for r in tries)
     high = max(r.fov + np.hypot(r.fov_high - r.fov, spread) for r in tries)
-    fov = float(np.mean([r.fov for r in tries]))
-    out = dataclasses.replace(base, fov=fov, fov_low=float(low), fov_high=float(high),
+    out = dataclasses.replace(base, fov_low=float(low), fov_high=float(high),
                               determined=bool(all(r.determined for r in tries) and high - low <= MAX_RANGE))
     if len(tries) > 1:
         out.note = (out.note + "; " if out.note else "") + ("axis as in 1.8 to 1.12: %.2f, as in newer versions: %.2f"
