@@ -108,8 +108,8 @@ def _mask(args, h, w, found=None):
 
 
 def _prepare(img, args):
-    """The picture, mask, optical axis and window height to estimate with, and what the HUD said
-    (None without --hud)."""
+    """The picture, mask, optical axis and window height to draw with, and what the HUD said (None
+    without --hud)."""
     if not args.get("hud"):
         return img, _mask(args, *img.shape[:2]), None, None, None
     found = hud.analyse(img)
@@ -133,8 +133,11 @@ def _job(job):
         img = img if ok else None
     if img is None:
         return None, "cannot read", None
-    img, mask, centre, height, found = _prepare(img, args)
-    res = estimate(img, mask, cube_hsv=args["cube_hsv"], centre=centre, height=height)
+    if args.get("hud"):
+        found = hud.analyse(img)
+        res, _, _ = hud.estimate_about(img, _mask(args, *img.shape[:2], found), found, cube_hsv=args["cube_hsv"])
+    else:
+        found, res = None, estimate(img, _mask(args, *img.shape[:2]), cube_hsv=args["cube_hsv"])
     return res, None if res is not None else "too few straight edges", found.note() if found else None
 
 
@@ -206,7 +209,7 @@ def main(argv=None):
                 print(f"{label}: {err}" + (f"\n  HUD: {note}" if note else ""))
             continue
         c = combine([res])
-        d = {"picture": label, "determined": res.determined, "fov": round(res.fov, 3), "fov_low": round(res.fov_low, 3),
+        d = {"picture": label, "determined": bool(res.determined), "fov": round(res.fov, 3), "fov_low": round(res.fov_low, 3),
              "fov_high": round(res.fov_high, 3), "yaw_mod_90": round(res.yaw, 2), "pitch": round(res.pitch, 2), "roll": round(res.roll, 2),
              "lines": res.segments, "lines_per_axis": res.per_axis, "cubes": res.cubes, "source": res.source,
              "planes": [{"plane": name, "distance_blocks": round(d, 3), "fov": round(fv, 3)} for name, d, fv in res.planes],

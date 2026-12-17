@@ -11,6 +11,7 @@ the crosshair up to half a GUI pixel before and one GUI pixel after it, and the 
 to half a GUI pixel either side. The centre given here is therefore good to about half a GUI pixel.
 """
 
+import dataclasses
 from dataclasses import dataclass, field
 
 import cv2
@@ -81,6 +82,7 @@ def _with_selection(slot):
 CANVAS, CANVAS_KNOWN = _hotbar_template()
 TEMPLATE, KNOWN = CANVAS[1:, 1:-1], CANVAS_KNOWN[1:, 1:-1]
 SELECTED = [_with_selection(k) for k in range(9)]
+SELECTED_STACK = [np.stack([t, kn]) for t, kn in SELECTED]  # drawing and known share, drawn together
 
 
 @dataclass
@@ -90,6 +92,7 @@ class Hotbar:
     px: float  # screen pixels per GUI pixel across
     py: float  # and down
     score: float  # correlation with the template
+    slot: int = 0  # the selected slot (0 to 8)
 
     @property
     def middle(self):
@@ -126,6 +129,8 @@ class Hud:
     cropped_y: bool = False
     window: tuple | None = None  # smallest window (width, height) in picture pixels that fits; exact
     # where one side of the picture is uncut
+    newer: bool | None = None  # True: the HUD is drawn as from 1.20.2 on (crosshair half a GUI pixel above
+    # the axis); None: cannot tell
 
     def note(self):
         """One line on what the HUD says."""
@@ -153,11 +158,24 @@ def _gray(image):
 
 
 def _cover(n_gui, origin, p, lo, hi):
-    """Share of screen pixels lo..hi-1 covered by each GUI pixel when GUI pixel j spans
-    origin + p*j to origin + p*(j+1): shape (hi - lo, n_gui)."""
-    edges = origin + p * np.arange(n_gui + 1)
-    i = np.arange(lo, hi)[:, None]
-    return np.clip(np.minimum(i + 1, edges[None, 1:]) - np.maximum(i, edges[None, :-1]), 0, None)
+    """Which GUI pixels cover screen pixels lo..hi-1, and by what share, when GUI pixel j spans
+    origin + p*j to origin + p*(j+1): (index, share), each (hi - lo, k) with k the most GUI pixels
+    one screen pixel can meet. Drawing with these needs no matrix product (and so no BLAS threads)."""
+    k = int(np.ceil(1 / p)) + 1
+    i = np.arange(lo, hi, dtype=np.float64)[:, None]
+    j = np.floor((i - origin) / p).astype(np.int64) + np.arange(k)
+    share = np.clip(np.minimum(i + 1, origin + p * (j + 1)) - np.maximum(i, origin + p * j), 0, None)
+    share[(j < 0) | (j >= n_gui)] = 0
+    return np.clip(j, 0, n_gui - 1), share.astype(np.float32)
+
+
+def _draw(m, cx, cy):
+    """The GUI-resolution pictures m (..., rows, columns) drawn with the coverings cx (across) and cy
+    (down) from _cover: (..., len(cy), len(cx))."""
+    jx, sx = cx
+    jy, sy = cy
+    across = (m[..., jx] * sx).sum(-1)  # (..., rows, screen columns)
+    return (across[..., jy, :] * sy[..., None]).sum(-2)
 
 
 def _hotbar_ncc(gray, x0, y0, px, py, slot=None, sigma=0.0):
@@ -165,8 +183,7 @@ def _hotbar_ncc(gray, x0, y0, px, py, slot=None, sigma=0.0):
     selection box over slot (0 to 8; None: the slot that fits best), over the picture pixels that
     known parts of the drawing cover, weighted by how nearly they cover them all (so that the
     correlation changes smoothly with the position). Area-weighted drawing, so a resized picture fits
-    too. sigma: the
-    picture is already blurred by this much (pixels), and the drawing is blurred to match, which
+    too. sigma: the picture is already blurred by this much (pixels), and the drawing is blurred to match, which
     widens the peak for a first fit; it is then taken at every int(sigma)th pixel only.
     Returns (correlation, slot)."""
     h, w = gray.shape
@@ -178,13 +195,12 @@ def _hotbar_ncc(gray, x0, y0, px, py, slot=None, sigma=0.0):
     hx = min(w, int(np.ceil(cx + (HOTBAR_W + 2) * px)) + m)
     hy = min(h, int(np.ceil(cy + (HOTBAR_H + 1) * py)) + m)
     st = max(1, int(sigma))
-    ax = _cover(HOTBAR_W + 2, cx, px, lx, hx)[::st].astype(np.float32)
-    ay = _cover(HOTBAR_H + 1, cy, py, ly, hy)[::st].astype(np.float32)
+    ax = tuple(v[::st] for v in _cover(HOTBAR_W + 2, cx, px, lx, hx))
+    ay = tuple(v[::st] for v in _cover(HOTBAR_H + 1, cy, py, ly, hy))
     patch = gray[ly:hy:st, lx:hx:st]
     best = (-1.0, slot)
     for k in ([slot] if slot is not None else range(9)):
-        t, kn = SELECTED[k]
-        drawn, cov = ay @ t @ ax.T, ay @ kn @ ax.T
+        drawn, cov = _draw(SELECTED_STACK[k], ax, ay)
         if sigma > 0:
             drawn = cv2.GaussianBlur(drawn, (0, 0), sigma / st)
             cov = cv2.GaussianBlur(cov, (0, 0), sigma / st)
@@ -256,6 +272,7 @@ def _refine(gray, cache, x0, y0, px, py, slot):
         s0 = r.x
     xm, yb, px, py = r.x
     r.x = np.array([xm - HOTBAR_W / 2 * px, yb - HOTBAR_H * py, px, py])
+    r.slot = slot
     return r
 
 
@@ -344,7 +361,7 @@ def find_hotbar(image, region=0.45) -> Hotbar | None:
     x0, y0, px, py = sol.x
     if -sol.fun < HOTBAR_MIN or not 0.7 < px / py < 1.43:
         return None
-    return Hotbar(float(x0), float(y0), float(px), float(py), float(-sol.fun))
+    return Hotbar(float(x0), float(y0), float(px), float(py), float(-sol.fun), int(sol.slot))
 
 
 def _sums(img, r):
@@ -399,11 +416,18 @@ def find_crosshair(image, p=None, column=None, above=None) -> Crosshair | None:
     its middle is tested on its mean colour, which on textured ground is far steadier than single
     pixels; past the arms' ends and beside them it must stop. p: screen pixels per GUI pixel if known
     (from the hotbar), and then the middle and three arms are enough; otherwise the GUI scales 2 to 8
-    are tried, and all of it must pass, more closely. A crosshair on the edge between two kinds of ground has
-    uneven ground on both sides of an arm and is missed. column: (x, tol), only where the crosshair's middle is within tol of x;
-    above: only above this row (both from the hotbar, which is centred under the crosshair)."""
+    are tried, and all of it must pass, more closely. A crosshair on the edge between two kinds of
+    ground has uneven ground on both sides of an arm and is missed. column: (x, tol), only where the
+    crosshair's middle is within tol of x (only that strip of the picture is looked at); above: only
+    above this row (both from the hotbar, which is centred under the crosshair)."""
     if image.ndim == 2:
         return None
+    if p and column is not None:
+        reach = int(column[1] + (ARM + 3) * p + 2 * np.ceil(p) + 4)  # arms, their ends and their neighbours
+        x0, x1 = max(0, int(column[0]) - reach), min(image.shape[1], int(column[0]) + reach + 1)
+        if x0 > 0 or x1 < image.shape[1]:
+            c = find_crosshair(image[:, x0:x1], p, (column[0] - x0, column[1]), above)
+            return None if c is None else dataclasses.replace(c, x=c.x + x0)
     img = image.astype(np.float32)
     h, w = img.shape[:2]
     # a crosshair on grey stone is faint; without the hotbar, grass and brick walls can look like one
@@ -478,10 +502,13 @@ def analyse(image) -> Hud:
         hud.scale = None if hud.resized else s
         hud.bottom_intact = -0.5 <= hb.bottom - h <= hb.py - 0.5
     # The game rounds the window to whole GUI pixels before it places them: the hotbar's middle is
-    # within half a GUI pixel of the axis, the crosshair's half a GUI pixel before it (1.8 to 1.12) or
-    # after it (1.17 on) for common window sizes. Only the crosshair tells the height.
+    # within half a GUI pixel of the axis, the crosshair half a GUI pixel below it (1.8.9, 1.12.2) or
+    # above it (1.20.1 on) for common window sizes. Only the crosshair tells the height; its own
+    # position is kept here, and estimate_about tries both.
     cx = hb.middle if hb is not None else ch.x
     cy = ch.y if ch is not None else None
+    if hb is not None:
+        hud.newer = _newer(image, hb, ch) or None
     hud.centre = (cx, cy)
     hud.cropped_x = abs(cx - (w - 1) / 2) > 1.5 * p
     hud.cropped_y = cy is not None and abs(cy - (h - 1) / 2) > 1.5 * p
@@ -491,6 +518,68 @@ def analyse(image) -> Hud:
     if hud.resized:
         hud.scales = scales(p, hud.window[1], hud.window[0], auto_only=True) or scales(p, hud.window[1], hud.window[0])
     return hud
+
+
+def _newer(image, hb, ch):
+    """Whether the HUD is drawn as in newer versions, where the crosshair sits half a GUI pixel above
+    the axis: from 1.20.2 on the box around the selected slot is 23 GUI pixels tall and covers the
+    hotbar's bottom row (black elsewhere) with grey; and in newer versions only, the crosshair can be
+    half a GUI pixel left of the hotbar's middle (in older ones it is always half a pixel right)."""
+    g = _gray(image)
+    y = int(hb.y0 + 21.25 * hb.py)
+    if y < g.shape[0]:
+        cols = np.array([int(hb.x0 + (20 * hb.slot + c + 0.5) * hb.px) for c in range(3, 19)])
+        if g[y, np.clip(cols, 0, g.shape[1] - 1)].mean() > 60:
+            return True
+    return ch is not None and ch.x - hb.middle < -0.25 * hb.px
+
+
+def estimate_about(image, mask, found: Hud, **kw):
+    """The estimate (estimate.estimate, with kw) of a picture whose HUD says it was cropped or
+    stretched, with a range that holds the uncertainty of the axis and the window height.
+
+    The axis is tried where each version would have it: half a GUI pixel above the crosshair (1.8.9,
+    1.12.2) and below it (newer), unless the HUD says which. The answer is the mean of the two, and
+    its range spans both ranges, each widened by what moving the axis by its own rounding error (0.3
+    GUI pixels, across and down; the window height moves with it) does to the FOV. Without a crop
+    this is the plain estimate of the straightened picture, so a picture straight from the game gets
+    exactly the answer it gets without the HUD. Returns (result, mask actually used, the estimates
+    at each axis tried as (axis, result))."""
+    from .estimate import MAX_RANGE, estimate
+
+    img, centre, height = straighten(image, found)
+    if mask is not None and img.shape != image.shape:
+        mask = cv2.resize(mask.astype(np.uint8), (img.shape[1], img.shape[0]), interpolation=cv2.INTER_NEAREST) > 0
+    if centre is None:
+        return estimate(img, mask, **kw), mask, []
+    h = img.shape[0]
+    cx, cy = centre
+    p, sd = found.p, 0.3 * found.p
+
+    def window(y):
+        return max(2 * y + 1, 2 * (h - y) - 1, h) if found.cropped_y else None
+
+    ys = [cy] if not found.cropped_y else [cy + p / 2] if found.newer else [cy - p / 2, cy + p / 2]
+    tries = [estimate(img, mask, centre=(cx, y), height=window(y), **kw) for y in ys]
+    axes = [((cx, y), r) for y, r in zip(ys, tries)]
+    if any(r is None for r in tries):
+        return next((r for r in tries if r is not None), None), mask, axes
+    base = tries[0]
+    moved = []
+    if found.cropped_x:
+        moved.append(estimate(img, mask, centre=(cx + sd, ys[0]), height=window(ys[0]), **kw))
+    if found.cropped_y:
+        moved.append(estimate(img, mask, centre=(cx, ys[0] + sd), height=window(ys[0] + sd), **kw))
+    spread = np.hypot.reduce([2.5 * (m.fov - base.fov) if m is not None else np.inf for m in moved] + [0.0])
+    low = min(r.fov - np.hypot(r.fov - r.fov_low, spread) for r in tries)
+    high = max(r.fov + np.hypot(r.fov_high - r.fov, spread) for r in tries)
+    fov = float(np.mean([r.fov for r in tries]))
+    out = dataclasses.replace(base, fov=fov, fov_low=float(low), fov_high=float(high),
+                              determined=bool(all(r.determined for r in tries) and high - low <= MAX_RANGE))
+    if len(tries) > 1:
+        out.note = (out.note + "; " if out.note else "") + ("axis as in 1.8 to 1.12: %.2f, as in newer versions: %.2f"
+                                                            % (tries[0].fov, tries[1].fov))
+    return out, mask, axes
 
 
 def straighten(image, hud: Hud):

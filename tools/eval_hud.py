@@ -110,21 +110,30 @@ def _fov(job):
     row = {**item, "variant": variant, "w": img.shape[1], "h": img.shape[0], "true_cx": cx, "true_cy": cy,
            "true_H": H, "fx": fx, "fy": fy}
     r = estimate(img, mask)
+    t = time.time()
     a = hud.analyse(img)
+    row["hud_seconds"] = round(time.time() - t, 2)
     img2, centre, height = hud.straighten(img, a)
     mask2 = mask
     if mask is not None and img2.shape != img.shape:
         mask2 = cv2.resize(mask.astype(np.uint8), (img2.shape[1], img2.shape[0]), interpolation=cv2.INTER_NEAREST) > 0
     same = centre is None and img2 is img
-    r2 = r if same else estimate(img2, mask2, centre=centre, height=height)
-    for tag, res in (("plain", r), ("hud", r2)):
+    # one estimate about the crosshair as found, and estimate_about with its range for the axis's error
+    r1 = r if same else estimate(img2, mask2, centre=centre, height=height)
+    r2, _, axes = (r, mask, []) if same else hud.estimate_about(img, mask, a)
+    # the true axis and window height, in the straightened picture
+    k = img2.shape[1] / img.shape[1]
+    ro = r if same else estimate(img2, mask2, centre=((cx + 0.5) * k - 0.5, cy), height=H)
+    for tag, res in (("plain", r), ("hud1", r1), ("hud", r2), ("oracle", ro)):
         row[f"{tag}_fov"] = res.fov if res else np.nan
         row[f"{tag}_low"] = res.fov_low if res else np.nan
         row[f"{tag}_high"] = res.fov_high if res else np.nan
         row[f"{tag}_det"] = bool(res and res.determined)
     row.update({"corrected": not same, "cx": centre[0] if centre else np.nan, "cy": centre[1] if centre else np.nan,
                 "height": height if height else np.nan, "stretch": a.stretch if a.stretch else np.nan,
-                "hotbar": a.hotbar is not None, "crosshair": a.crosshair is not None})
+                "hotbar": a.hotbar is not None, "crosshair": a.crosshair is not None, "newer": a.newer,
+                "true_newer": item["set"].startswith(("v1.20", "v1.21", "v26")),
+                "axes": ";".join(f"{c[1]:.2f}:{q.fov:.4f}:{q.score:.6f}" if q else f"{c[1]:.2f}:nan:nan" for c, q in axes)})
     return row
 
 
