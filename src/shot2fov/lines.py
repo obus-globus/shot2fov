@@ -121,16 +121,21 @@ def _step(t, s, w, min_part=14):
     if n < 2 * min_part:
         return None
     a, b, sig, _ = _fit(t, s, w)
-    base = np.average((s - a - b * t) ** 2, weights=w)
+    # weighted means written out as np.average computes them, without its overhead per call
+    W = w.sum()
+    base = (((s - a - b * t) ** 2) * w).sum() / W
+    tw, sw = t * w, s * w
     best = None
     for k in range(min_part, n - min_part + 1, 2):
         # common slope, own offset on either side of k
-        tl, tr = np.average(t[:k], weights=w[:k]), np.average(t[k:], weights=w[k:])
-        sl, sr = np.average(s[:k], weights=w[:k]), np.average(s[k:], weights=w[k:])
-        tc = np.r_[t[:k] - tl, t[k:] - tr]
-        sc = np.r_[s[:k] - sl, s[k:] - sr]
-        bb = (w * tc * sc).sum() / max((w * tc * tc).sum(), 1e-9)
-        res = np.average((sc - bb * tc) ** 2, weights=w)
+        wl, wr = w[:k].sum(), w[k:].sum()
+        tl, tr = tw[:k].sum() / wl, tw[k:].sum() / wr
+        sl, sr = sw[:k].sum() / wl, sw[k:].sum() / wr
+        tc = np.concatenate((t[:k] - tl, t[k:] - tr))
+        sc = np.concatenate((s[:k] - sl, s[k:] - sr))
+        wtc = w * tc
+        bb = (wtc * sc).sum() / max((wtc * tc).sum(), 1e-9)
+        res = (((sc - bb * tc) ** 2) * w).sum() / W
         jump = (sr - sl) - bb * (tr - tl)
         if best is None or res < best[0]:
             best = (res, k, jump)

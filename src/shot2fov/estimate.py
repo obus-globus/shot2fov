@@ -62,10 +62,10 @@ class Lines:
     def __len__(self):
         return len(self.m)
 
-    def signed(self, yaw, pitch, f, roll=0.0):
-        """Signed angle (rad) from each line to the direction of each vanishing point at the line's
-        middle: shape (hypotheses, 3, lines). roll turns the camera about its view axis."""
-        d = axes_in_camera(np.atleast_1d(yaw), np.atleast_1d(pitch))[..., None]
+    def _tangent(self, d, f, roll=0.0):
+        """Tangent of the signed angle from each line to the direction of each vanishing point, for
+        the world axes d from axes_in_camera: shape (hypotheses, 3, lines)."""
+        d = d[..., None]
         cr, sr = np.cos(roll), np.sin(roll)
         dx, dy = cr * d[:, :, 0] - sr * d[:, :, 1], sr * d[:, :, 0] + cr * d[:, :, 1]
         rx, ry = self.m[:, 0] / f, self.m[:, 1] / f
@@ -73,11 +73,25 @@ class Lines:
         vy = dy - ry * d[:, :, 2]
         cross = self.u[:, 0] * vy - self.u[:, 1] * vx
         dot = self.u[:, 0] * vx + self.u[:, 1] * vy
-        return np.arctan(cross / np.where(np.abs(dot) < 1e-12, 1e-12, dot))
+        return cross / np.where(np.abs(dot) < 1e-12, 1e-12, dot)
+
+    def signed(self, yaw, pitch, f, roll=0.0):
+        """Signed angle (rad) from each line to the direction of each vanishing point at the line's
+        middle: shape (hypotheses, 3, lines). roll turns the camera about its view axis."""
+        return np.arctan(self._tangent(axes_in_camera(np.atleast_1d(yaw), np.atleast_1d(pitch)), f, roll))
 
     def score(self, yaw, pitch, f, sigma=COARSE):
-        a = np.abs(self.signed(yaw, pitch, f)).min(1)
-        return (self.w * np.exp(-0.5 * (a / sigma) ** 2)).sum(-1)
+        return self.score_axes(axes_in_camera(np.atleast_1d(yaw), np.atleast_1d(pitch)), f, sigma)
+
+    def score_axes(self, d, f, sigma=COARSE, block=128):
+        """score for the world axes d from axes_in_camera, BLOCK hypotheses at a time so that the
+        intermediate arrays stay in the cache."""
+        out = []
+        for i in range(0, len(d), block):
+            # arctan is odd and increasing: the smallest angle is the arctan of the smallest |tangent|
+            a = np.arctan(np.abs(self._tangent(d[i:i + block], f)).min(1))
+            out.append((self.w * np.exp(-0.5 * (a / sigma) ** 2)).sum(-1))
+        return np.concatenate(out)
 
     def residuals(self, x):
         """For the fit: per line, the angle to the best-fitting vanishing point in units of the line's
@@ -112,10 +126,11 @@ def from_lines(image: np.ndarray, mask: np.ndarray | None = None, fov_range=(20.
     L = Lines(found)
     gy, gp = np.meshgrid(np.radians(np.arange(0, 90, 2.5)), np.radians(np.arange(-87.5, 88, 2.5)), indexing="ij")
     gy, gp = gy.ravel(), gp.ravel()
+    grid = axes_in_camera(gy, gp)
     profile = []
     for fov in np.arange(fov_range[0], fov_range[1] + 1e-9, 2.0):
         f = f_of(fov, h)
-        coarse = L.score(gy, gp, f, sigma=2 * COARSE)
+        coarse = L.score_axes(grid, f, sigma=2 * COARSE)
         best = None
         for k in np.argsort(-coarse)[:3]:
             x0 = np.array([gy[k], gp[k]])

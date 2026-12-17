@@ -20,8 +20,9 @@ def axes_in_camera(yaw, pitch):
     Camera x is right, y down, z forward; the world's y is down."""
     yaw, pitch = np.asarray(yaw, float), np.asarray(pitch, float)
     cy, sy, cp, sp = np.cos(yaw), np.sin(yaw), np.cos(pitch), np.sin(pitch)
-    z = np.zeros_like(cy)
     # C = Ry(yaw) Rx(-pitch); world axis k in camera coordinates is row k of C
-    return np.stack([np.stack([cy, -sy * sp, sy * cp], -1),
-                     np.stack([z, cp, sp], -1),
-                     np.stack([-sy, -cy * sp, cy * cp], -1)], -2)
+    C = np.zeros(np.broadcast_shapes(cy.shape, cp.shape) + (3, 3))
+    C[..., 0, 0], C[..., 0, 1], C[..., 0, 2] = cy, -sy * sp, sy * cp
+    C[..., 1, 1], C[..., 1, 2] = cp, sp
+    C[..., 2, 0], C[..., 2, 1], C[..., 2, 2] = -sy, -cy * sp, cy * cp
+    return C
