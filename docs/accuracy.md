@@ -105,8 +105,11 @@ side walls             28      0.0002           0.008   (one on terrain without 
 clay room, all         47      0.0015           0.011   (floor 3.62, ceiling 3.38, walls 6.5 away)
 ```
 
-The results are in `data/results/exp_tiles_main.csv` and `exp_tiles_cubes.csv` (column `planes`:
-plane, distance and FOV of each plane used).
+**On pictures that took no part in it.** The 504 screenshots of the five Minecraft versions (see
+"Minecraft versions and view bobbing") were run afterwards: the block grid answered 47 that the lines
+had left undetermined, all in 1.8.9 to 26.4 alike, with a median error of 0.10°; the truth was inside
+the range for 46 of 47, and the one outside (a house view in 1.20.1) was 1.13° off. The floor came out
+1.62 above the eye's floor and the ceiling 1.38 below, as in 1.8.9.
 
 ## Picture size
 
