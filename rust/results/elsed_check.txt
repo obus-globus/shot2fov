@@ -1,0 +1,5 @@
+1099 pictures
+core_grey    identical pictures 1099/1099  segments: reference 549343, Rust 549343, reference rows found in Rust 549343 (100.0000%)
+core_clahe   identical pictures 1099/1099  segments: reference 797928, Rust 797928, reference rows found in Rust 797928 (100.0000%)
+full_clahe   identical pictures 1099/1099  segments: reference 797928, Rust 797928, reference rows found in Rust 797928 (100.0000%)
+time per picture (CPU, s): reference median 0.0146 (blur included), Rust median 0.0161 (blur not included)

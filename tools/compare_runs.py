@@ -4,7 +4,7 @@ usage: uv run python tools/compare_runs.py BASE.csv OTHER.csv [...] [--wrong 0.5
 
 The CSVs are written by tools/eval_shots.py (pictures, by set and file name) or tools/eval_frames.py (video
 frames, by name and frame); runs are compared on the pictures they all have. Per group (all; for
-screenshots the parent directory of the sets and the scene; for frames the part of the name after
+screenshots the parent directory of the sets, the scene and how far the view is off a block axis; for frames the part of the name after
 its first word, the bitrate in the bitrate test, and the scene) and run:
 
 - answered: share of pictures with a determined answer; median, 90th percentile and worst |error|
@@ -33,6 +33,13 @@ def _f(v):
     return float(v) if v not in ("", None) else np.nan
 
 
+def _view(yaw, pitch):
+    """How far the view is off the nearest block axis, as a bin of degrees."""
+    y, p = np.radians(yaw), np.radians(pitch)
+    off = np.degrees(np.arccos(min(1.0, np.abs([np.cos(p) * np.sin(y), np.sin(p), np.cos(p) * np.cos(y)]).max())))
+    return next(f"{lo:02d}-{hi} deg off" for lo, hi in ((0, 3), (3, 12), (12, 25), (25, 90)) if off < hi)
+
+
 def load(path):
     """{key: row} with true, fov, low, high, det, secs, video, top, scene."""
     out = {}
@@ -40,12 +47,13 @@ def load(path):
         if "path" in r:
             key, video = "/".join(Path(r["path"]).parts[-2:]), ""  # set/file, wherever the data was
             row = dict(true=_f(r["true"]), fov=_f(r["fov"]), low=_f(r["low"]), high=_f(r["high"]),
-                       det=r["determined"] == "True", top=Path(r["path"]).parent.parent.name, scene=r["scene"])
+                       det=r["determined"] == "True", top=Path(r["path"]).parent.parent.name, scene=r["scene"],
+                       view=_view(_f(r["yaw"]), _f(r["pitch"])))
         else:
             key, video = f"{r['name']}#{r['frame']}", r["name"]
             row = dict(true=_f(r["true_fov"]), fov=_f(r["fov"]), low=_f(r["fov_low"]), high=_f(r["fov_high"]),
                        det=_f(r["determined"]) > 0.5, top=(r["name"].split(" ", 1) + [""])[1],
-                       scene=re.match(r"[a-z]*", r["name"]).group(0))
+                       scene=re.match(r"[a-z]*", r["name"]).group(0), view="")
         row["video"] = video
         row["secs"] = _f(r.get("secs"))
         out[key] = row
@@ -59,7 +67,7 @@ class Run:
 
         self.true, self.fov, self.low, self.high = col("true"), col("fov"), col("low"), col("high")
         self.det, self.secs = col("det").astype(bool), col("secs").astype(float)
-        self.video, self.top, self.scene = col("video"), col("top"), col("scene")
+        self.video, self.top, self.scene, self.view = col("video"), col("top"), col("scene"), col("view")
         self.err = np.abs(self.fov - self.true)
         with np.errstate(invalid="ignore"):
             self.inside = (self.true >= self.low) & (self.true <= self.high)
@@ -101,7 +109,7 @@ def main():
     base = runs[0]
     frames = bool(len(keys)) and (base.video != "").all()
     groups = [("all", np.ones(len(keys), bool))]
-    for attr in ("top", "scene"):
+    for attr in ("top", "scene", "view"):
         vals = sorted(set(getattr(base, attr)))
         if len(vals) > 1:
             groups += [(f"{attr} {v}", getattr(base, attr) == v) for v in vals]

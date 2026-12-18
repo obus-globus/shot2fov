@@ -171,7 +171,7 @@ The details are in [docs/how-it-works.md](docs/how-it-works.md).
 ```
 shot2fov PICTURE_OR_VIDEO [...] [--combine] [--frames 20] [--even-frames] [--workers 4] [--verbose]
          [--no-hud-mask] [--mask x0,y0,x1,y1] [--cube-colour h0,h1,s,v] [--no-cubes]
-         [--hud] [--json] [--debug OUT.png]
+         [--hud] [--detector lsd|elsed|both] [--json] [--debug OUT.png]
 ```
 
 - `--hud` finds the crosshair and the hotbar and says what they tell: the GUI scale, whether the
@@ -179,6 +179,12 @@ shot2fov PICTURE_OR_VIDEO [...] [--combine] [--frames 20] [--even-frames] [--wor
   about the crosshair and over the original window, with a range that allows for the crosshair's
   own half-pixel uncertainty; that takes three to five estimates instead of one. Finding the HUD
   takes about a second, three without a hotbar in the picture.
+
+- `--detector` chooses what finds the edges: `lsd` (the default), `elsed` or `both`. ELSED keeps more
+  of the edges that video compression smears: with `both`, 77 % of the sharpest frames of 0.5 Mbit/s
+  test videos got an answer instead of 68 %, and 96 % instead of 88 % at 1 Mbit/s, for about 60 %
+  more time per picture. `elsed` and `both` need the Rust kernels (below). See
+  [Which edge detector](docs/accuracy.md#which-edge-detector).
 
 - `--debug OUT.png` draws what it measured: block edges coloured by direction, fitted cubes in
   magenta. The first thing to look at when an answer seems off.
@@ -205,7 +211,9 @@ uv sync --extra rust
 
 Keep `--extra rust` on later `uv sync` calls, or it uninstalls them again; `uv run` leaves them be.
 They are compiled for the machine that builds them; do not copy the build to another one.
-Without them everything works as before, in Python.
+Without them everything works as before, in Python. They also hold the ELSED line detector
+(`--detector elsed` or `both`), which has no Python version; it is a translation of
+[ELSED](https://github.com/iago-suarez/ELSED) (Apache-2.0, see `rust/kernels/LICENSE-ELSED`).
 
 `SHOT2FOV_KERNELS` chooses what runs: `python` (never the kernels), `exact` (the default when they
 are installed) or `fast`. `fast` also moves the least-squares fits and a vectorised search into Rust:
@@ -224,7 +232,7 @@ measurements.
 - `rust/`: the Rust kernels (`kernels/`), their benchmarks and checks (`bench/`), and the plan
   and measurements behind them (`PLAN.md`).
 - `tools/`: the test harness (`eval_shots.py`, `eval_frames.py`, `eval_combine.py`, `summarise.py`,
-  `eval_hud.py` for cropped and resized copies),
+  `eval_hud.py` for cropped and resized copies, `compare_runs.py` to compare two runs picture by picture),
   and the scripts that made the test pictures in a running game: `capture_session.sh` starts the
   game at a given FOV, `build_scene.txt` builds the test scene, `capture_shots.py` and
   `capture_cubes.py` take the screenshots (with `game.py`), `record_video.sh` and `drive_camera.py` record video while

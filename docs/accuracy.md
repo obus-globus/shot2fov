@@ -243,6 +243,63 @@ and about a third of the sharpest frames are keyframes; the sharpness needs no a
 encoded stream. Reading every frame to find the sharpest ones took 10 s for one of these 40 s
 720p60 recordings on a busy machine, where measuring one frame took 8 to 12 s.
 
+### Which edge detector
+
+`--detector` chooses what finds the edges before they are measured: LSD (the default, everything
+above), [ELSED](https://github.com/iago-suarez/ELSED) (Suarez et al. 2022) on the picture at its own
+size, or both (LSD's segments and those of ELSED that LSD does not already have). Everything after
+that is the same. ELSED draws edges along the brightness gradient and follows a line across gaps and
+junctions, which keeps more of the block edges that compression has smeared. It needs the Rust
+kernels; the Rust version gives segments identical to the original C++ (rust/results/elsed_check.txt).
+
+The 20 sharpest frames of each of the six recordings, as in the table above but measured again with
+the current code (the LSD rows differ from it a little: one recording now combines wrongly, see
+below), and all 1806 screenshots (`tools/eval_frames.py --sharpest`, `tools/eval_shots.py`, compared
+by `tools/compare_runs.py`):
+
+```
+(degrees)                 answered   median |error|   worst   truth in range   combined: median |error|   worst   in 95 %
+0.5 Mbit/s     LSD          68.3 %       0.146        1.26        97.6 %                 0.040            11.9     5 of 6
+               ELSED        75.8 %       0.099        1.50        97.8 %                 0.030            11.9     5 of 6
+               both         76.7 %       0.121        0.96        97.8 %                 0.035            0.19     6 of 6
+1 Mbit/s       LSD          87.5 %       0.107        1.32       100 %                   0.035            0.12     6 of 6
+               ELSED        96.7 %       0.089        2.97        98.3 %                 0.030            0.16     6 of 6
+               both         95.8 %       0.114        1.54       100 %                   0.035            0.12     6 of 6
+2 Mbit/s       LSD          90.8 %       0.071        1.73        99.1 %                 0.008            0.05     6 of 6
+               ELSED        93.3 %       0.061        0.60       100 %                   0.015            0.07     6 of 6
+               both         92.5 %       0.068        1.75        99.1 %                 0.030            0.05     6 of 6
+near-lossless  LSD          97.5 %       0.033        0.66       100 %                   0.007            0.04     6 of 6
+               ELSED        98.3 %       0.038        0.66       100 %                   0.010            0.05     6 of 6
+               both         99.2 %       0.036        0.66       100 %                   0.025            0.05     6 of 6
+screenshots    LSD          85.2 %       0.024       26.45        99.4 %
+               ELSED        87.1 %       0.021       26.45        98.9 %
+               both         87.3 %       0.021       26.45        99.2 %
+```
+
+- **More answers**, most on compressed video: at 1 Mbit/s ELSED answered 11 frames LSD did not and
+  lost none. On the screenshots ELSED gained 52 and lost 18, both 49 and 11; the net gain is in views
+  3 degrees or more off a block axis (head-on views stay at 56 %), most in the building scene (86 %
+  to 91 and 92 %).
+- **Ranges a little too narrow with ELSED alone.** It finds more lines, and the ranges, whose width
+  was set with LSD's lines, come out narrower: the truth was outside the range in 17 screenshot
+  answers against LSD's 10 (both: 12), all of the new ones within 0.39 degrees of the truth.
+- **Answers more than half a degree off with the truth outside the range**: on the screenshots 3 with
+  each detector, the cube pair and a 1.20.1 house view with all three, the river view (13.4 degrees
+  off with LSD) still 10.7 off with ELSED, and with both replaced by a 26.4 terrain view 1.83 off. On
+  video 3 with each: with ELSED none of LSD's three but three new ones (0.57, 0.74 and 2.97 degrees
+  off, two of them at 1 Mbit/s); with both two of LSD's and one new (0.53 off).
+- **Combined**: the one recording combined wrongly, terrain at FOV 70 at 0.5 Mbit/s (9 of 20 frames
+  answered), came out as setting 58 (times Speed II's 1.2) with LSD and with ELSED, and as 70 with
+  both.
+- **Time**: CPU seconds per picture, median (mean), four at a time on a busy machine: screenshots
+  1.25 (1.85) with LSD, 1.80 (2.38) with ELSED, 2.00 (2.37) with both; video frames 1.14 (1.32), 1.50
+  (1.48), 1.87 (1.84). ELSED itself takes about 0.02 s; the rest is measuring and fitting the
+  additional lines.
+
+LSD stays the default: ELSED needs the Rust kernels, and the answer should not depend on whether
+they are installed; its ranges are slightly too narrow; and it costs 40 to 60 % more time. For
+compressed video `--detector both` gets the most answers with ranges as well calibrated as LSD's.
+
 ## A real video
 
 A Bedwars video from 2015 on YouTube (1080p, 22 minutes; webcam and scoreboard masked with

@@ -174,7 +174,10 @@ The crate `kernels/` (PyO3, about 1850 lines, 540 of them the TRF port) has:
 - `cubes.rs`: the cube projection, `_chamfer`, `_residuals`, and the 2-point Jacobian (only the moved
   cube's part recomputed, as `_PerCube` does);
 - `trf.rs`: scipy's `least_squares` (TRF with bounds, cauchy and soft_l1 loss, x_scale), own SVD;
-- `lsd`: a binding of the `lsdetect` crate, to compare its LSD with OpenCV's.
+- `lsd`: a binding of the `lsdetect` crate, to compare its LSD with OpenCV's;
+- `elsed.rs`: the ELSED line detector, translated from the C++ original (Apache-2.0,
+  `kernels/LICENSE-ELSED`) without OpenCV, for `--detector elsed|both`. Its segments are bit-identical
+  to the original's on 1099 pictures (376 screenshots, 723 video frames; `results/elsed_check.txt`).
 
 `bench/hybrid.py` builds master's `estimate()` from master's own source with only the calls to
 these kernels swapped in, so everything else is master's code.
@@ -414,4 +417,5 @@ py-spy record --native --format raw -o P.txt -- .venv/bin/python rust/bench/run_
 .venv/bin/python rust/bench/kernels.py --json K.json && .venv/bin/python rust/bench/summarise_kernels.py K.json
 RAYON_NUM_THREADS=1 .venv/bin/python rust/bench/lsd_compare.py   # needs the kernels built with -F lsd
 rust/cargo.sh run --release --example bench_score
+SHOT2FOV_ELSED_REF=DIR .venv/bin/python rust/bench/elsed_check.py DATA/* VERSIONS/* --frames FRAMES   # DIR: pyelsed
 ```

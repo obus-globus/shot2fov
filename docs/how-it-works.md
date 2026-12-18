@@ -7,7 +7,8 @@ length, because Minecraft's camera looks through the middle of the picture and d
 for view bobbing, which rolls it by a fraction of a degree while the player walks.
 
 1. **Find the edges.** Line segments are detected roughly (LSD on a reduced copy with raised
-   local contrast).
+   local contrast; with `--detector elsed` or `both`, ELSED on the picture at its own size, see
+   [Which edge detector](accuracy.md#which-edge-detector)).
 2. **Measure them.** Each segment is measured again on the full picture: at every pixel along it,
    the sub-pixel position of the brightness step across it, then a robust straight-line fit. Where
    the edge jumps from one row of texels to the next (pixel-art textures do that), it is split into
