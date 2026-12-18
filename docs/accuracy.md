@@ -236,9 +236,13 @@ near-lossless  even          91 %        0.036°       0.46°       100 %       
                sharpest      97 %        0.033°       0.66°       100 %                  0.010°           0.04°
 ```
 
-("Combined" is the answer of the 20 frames of one recording, over the six recordings; its 95 %
-interval held the truth in all six for the sharpest frames, and in five of six for even frames at
-0.5 Mbit/s.) The keyframes alone do almost as well (56, 82 and 88 % answered at 0.5, 1 and 2 Mbit/s),
+("Combined" is the effective FOV of the 20 frames of one recording combined, over the six
+recordings; its 95 % interval held the truth in all six for the sharpest frames, and in five of six
+for even frames at 0.5 Mbit/s.) The setting the command reports from them can still be another one
+with an effect whose factor lands on nearly the same FOV: at 0.5 Mbit/s the terrain recording at 70
+gives 9 answered frames from 69.2 to 70.1, and the most likely setting is 58 with Speed II
+(58 x 1.2 = 69.6) at 45 %, then 70 at 32 %; with `--detector both`, 70 at 66 %. Such a result says
+"setting 58 with Speed II" while its effective FOV is right; the lower ranks show the alternative. The keyframes alone do almost as well (56, 82 and 88 % answered at 0.5, 1 and 2 Mbit/s),
 and about a third of the sharpest frames are keyframes; the sharpness needs no access to the
 encoded stream. Reading every frame to find the sharpest ones took 10 s for one of these 40 s
 720p60 recordings on a busy machine, where measuring one frame took 8 to 12 s.
