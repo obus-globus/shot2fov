@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Ground truth for any Minecraft version: screenshots at known FOV settings, poses and effects.
 
-usage: capture_versions.py VERSION OUT_DIR [--fovs 70,90] [--no-bob]
+usage: capture_versions.py VERSION OUT_DIR [--fovs 70,90] [--no-bob] [--fresh SEED [--count 40] [--record SECONDS]]
 
 The game joins a local vanilla server of the same version, driven from the server console (/tp,
 /effect, /fill), so nothing is typed in chat and the commands work the same in every version but
@@ -73,8 +73,49 @@ def scene_commands(new):
     return [lift(c) for c in cmds]
 
 
+FRESH = (200, Y, -40)  # corner of the village of the fresh plan
+
+
+def fresh_commands(new):
+    """A village of small houses in several materials on a stone floor, log posts and target-coloured
+    cubes on posts, at FRESH: other blocks and other places than the standard scene."""
+    b = (dict(stone="stone", cobble="cobblestone", planks="spruce_planks", brick="bricks", sand="sandstone",
+              sbrick="stone_bricks", log="birch_log", yellow="yellow_terracotta", orange="orange_terracotta",
+              glass="glass", wool="light_blue_wool") if new else
+         dict(stone="stone 0", cobble="cobblestone", planks="planks 1", brick="brick_block", sand="sandstone",
+              sbrick="stonebrick 0", log="log 2", yellow="stained_hardened_clay 4", orange="stained_hardened_clay 1",
+              glass="glass", wool="wool 3"))
+    x0, y, z0 = FRESH
+    cmds = [f"fill {x0} {y} {z0} {x0 + 40} {y} {z0 + 40} {b['stone']}",
+            f"fill {x0} {y + 1} {z0} {x0 + 40} {y + 12} {z0 + 40} air"]
+    houses = [(4, 4, "cobble", "planks"), (18, 3, "brick", "sbrick"), (30, 6, "sand", "planks"),
+              (6, 22, "sbrick", "cobble"), (22, 20, "planks", "brick"), (31, 28, "wool", "sand")]
+    for i, (dx, dz, wall, roof) in enumerate(houses):
+        w, d, h = 6 + i % 3, 5 + (i * 2) % 4, 3 + i % 2
+        xa, za = x0 + dx, z0 + dz
+        cmds += [f"fill {xa} {y + 1} {za} {xa + w} {y + h} {za + d} {b[wall]} hollow",
+                 f"fill {xa} {y + h + 1} {za} {xa + w} {y + h + 1} {za + d} {b[roof]}",
+                 f"fill {xa + w // 2} {y + 1} {za} {xa + w // 2} {y + 2} {za} air",
+                 f"fill {xa + 1} {y + 2} {za + d} {xa + 2} {y + 2} {za + d} {b['glass']}"]
+    for k, (dx, dz) in enumerate(((14, 14), (26, 12), (12, 33), (36, 16), (20, 36), (3, 15))):
+        cmds += [f"fill {x0 + dx} {y + 1} {z0 + dz} {x0 + dx} {y + 2 + k % 3} {z0 + dz} {b['log']}",
+                 f"setblock {x0 + dx} {y + 3 + k % 3} {z0 + dz} {b['yellow' if k % 2 else 'orange']}"]
+    return cmds
+
+
+def fresh_poses(rng, n):
+    """Standing places on the village floor away from the houses' walls, and random views."""
+    x0, y, z0 = FRESH
+    spots = [(15.5, 18.5), (27.5, 15.5), (10.5, 30.5), (34.5, 22.5), (19.5, 32.5), (24.5, 4.5), (3.5, 36.5), (38.5, 38.5)]
+    out = []
+    for _ in range(n):
+        sx, sz = rng.choice(spots)
+        out.append(((x0 + sx, y + 1, z0 + sz), round(rng.uniform(-180, 180), 1), round(rng.uniform(-25, 35), 1)))
+    return out
+
+
 class Server:
-    def __init__(self, version, java):
+    def __init__(self, version, java, seed="shot2fov"):
         self.dir = WORK / f"server-{version}"
         self.dir.mkdir(parents=True, exist_ok=True)
         meta = json.loads((MAIN / "versions" / version / f"{version}.json").read_text())
@@ -85,7 +126,8 @@ class Server:
         old = not flattened(version) or version.startswith(("1.13", "1.14"))
         # 1.16.5's client crashes on falling gravel in freshly generated caves (twice at spawn): flat world
         flat = version.startswith("1.16")
-        props = {"online-mode": "false", "server-ip": "127.0.0.1", "level-seed": "shot2fov",
+        props = {"online-mode": "false", "server-ip": "127.0.0.1", "level-seed": seed,
+                 "level-name": "world" if seed == "shot2fov" else f"world-{seed}",
                  "gamemode": "1" if old else "creative", "difficulty": "0" if old else "peaceful",
                  "spawn-monsters": "false", "spawn-animals": "false", "spawn-npcs": "false", "view-distance": "10",
                  "spawn-protection": "0", **({"level-type": "flat"} if flat else {}), "max-tick-time": "-1", "broadcast-console-to-ops": "false",
@@ -158,6 +200,7 @@ def write_options(game, fov, bob):
     path = game / "options.txt"
     opts = dict(line.split(":", 1) for line in path.read_text().splitlines() if ":" in line) if path.exists() else {}
     opts.update({"fov": str((fov - 70) / 40), "fullscreen": "false", "pauseOnLostFocus": "false",
+                 "mouseSensitivity": "0.5",
                  "onboardAccessibility": "false", "skipMultiplayerWarning": "true", "joinedFirstServer": "true",
                  "tutorialStep": "none", "narrator": "0", "fovEffectScale": "1.0", "bobView": "true" if bob else "false",
                  "renderClouds": '"true"' if "renderClouds" not in opts else opts["renderClouds"]})
@@ -201,6 +244,11 @@ def main():
     ap.add_argument("--no-bob", action="store_true")
     ap.add_argument("--client-java", help="run the game on this java instead of the version's own")
     ap.add_argument("--launcher-arg", action="append", default=[], help="extra argument for the launcher's start")
+    ap.add_argument("--fresh", metavar="SEED", help="instead of the standard plan: a new world from SEED with a village "
+                    "of other materials, random views there and on its terrain (pictures in vVERSION_fresh-SEED)")
+    ap.add_argument("--count", type=int, default=40, help="views per FOV in the fresh plan (default 40)")
+    ap.add_argument("--record", type=float, metavar="SECONDS", help="fresh plan: also record the window while the "
+                    "camera turns along drive_camera.py's path from a known yaw (written to the manifest)")
     a = ap.parse_args()
     v = a.version
     new = flattened(v)
@@ -211,10 +259,10 @@ def main():
         raise SystemExit(f"no JVM at {java}")
     game = WORK / f"game-{v}"
     game.mkdir(parents=True, exist_ok=True)
-    label = f"v{v}" + ("_nobob" if a.no_bob else "")
+    label = f"v{v}" + ("_nobob" if a.no_bob else "") + (f"_fresh-{a.fresh}" if a.fresh else "")
     out = a.out / label
     out.mkdir(parents=True, exist_ok=True)
-    server = Server(v, str(java))
+    server = Server(v, str(java), a.fresh or "shot2fov")
     entries, built = [], False
 
     def tp(pos, yaw, pitch, settle=1.6):
@@ -244,12 +292,56 @@ def main():
                 x("keyup", "Control_L")
             time.sleep(0.8)
 
+    def fresh(fov, first):
+        import random
+        import zlib
+
+        rng = random.Random(zlib.crc32(a.fresh.encode()) * 1000 + fov)
+        if first:
+            for c in ("gamerule doDaylightCycle false", "time set 6000", "weather clear 999999",
+                      "gamerule doMobSpawning false", "gamerule sendCommandFeedback false"):
+                server.send(c)
+            tp((FRESH[0] + 20.5, FRESH[1] + 15, FRESH[2] + 20.5), 0, 0, 6)
+            for c in fresh_commands(new):
+                server.send(c, 0.3)
+            time.sleep(3)
+        server.send(f"gamemode {'creative' if new else '1'} {PLAYER}")
+        for pos, yaw, pitch in fresh_poses(rng, a.count):
+            tp(pos, yaw, pitch)
+            shot(fov, "village", yaw, pitch)
+        for cx, cz in [(rng.randint(-3000, 3000), rng.randint(-3000, 3000)) for _ in range(3)]:
+            server.send(f"spreadplayers {cx} {cz} 0 16 false {PLAYER}", 8)
+            for _ in range(4):
+                yaw, pitch = round(rng.uniform(-180, 180), 1), round(rng.uniform(-20, 30), 1)
+                turn(yaw, pitch)
+                shot(fov, "terrain", yaw, pitch)
+        if a.record and first:
+            start = (FRESH[0] + 15.5, FRESH[1] + 1, FRESH[2] + 18.5, 37.0, 8.0)
+            tp(start[:3], start[3], start[4], 3)
+            name = f"{label}_fov{fov:03d}_turning.mkv"
+            gx, gy, gw, gh = client_area(window())
+            rec = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "x11grab", "-draw_mouse", "0", "-framerate", "60",
+                                    "-video_size", f"{gw}x{gh}", "-i", f"{os.environ.get('DISPLAY', ':0')}+{gx},{gy}",
+                                    "-t", str(a.record), "-c:v", "libx264", "-preset", "ultrafast", "-crf", "8",
+                                    str(out / name)])
+            time.sleep(0.5)
+            subprocess.run([sys.executable, str(Path(__file__).with_name("drive_camera.py")), str(a.record - 1)])
+            rec.wait()
+            entries.append({"file": name, "version": v, "scene": "village", "kind": "video", "fov_setting": fov,
+                            "fov_effective": fov, "yaw_start": start[3], "pitch_start": start[4],
+                            "yaw_range": [start[3] - 25, start[3] + 50],
+                            "note": "yaw at the first frame; drive_camera.py keeps it within yaw_range"})
+
     try:
         for fov in [int(f) for f in a.fovs.split(",")]:
             write_options(game, fov, not a.no_bob)
             client = start_client(v, game, server, a.client_java, a.launcher_arg)
             try:
                 server.send(f"op {PLAYER}")
+                if a.fresh:
+                    fresh(fov, not built)
+                    built = True
+                    continue
                 if not built:
                     for c in ("gamerule doDaylightCycle false", "time set 6000", "weather clear 999999",
                               "gamerule doMobSpawning false", "gamerule sendCommandFeedback false",
