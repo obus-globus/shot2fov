@@ -135,7 +135,7 @@ From them:
   hotbar's middle within half a GUI pixel of it, and the crosshair half a GUI pixel below it (1.8.9,
   1.12.2) or above it (1.20.1, 1.21.11, 26.4) for common window sizes. The fit is sensitive to that
   half pixel: a cropped picture measured about the crosshair as found came out 0.15 degrees off
-  (median), against 0.02 degrees about the true axis.
+  (median), against 0.025 degrees about the true axis.
 - **Which version**: from 1.20.2 on, the box around the selected slot is 23 GUI pixels tall and
   covers the hotbar's black bottom row with grey; and only in newer versions can the crosshair sit
   left of the hotbar's middle. Either says "newer". Otherwise (1.8.9 to 1.20.1 look alike) both
@@ -204,7 +204,7 @@ in six.
   test picture: 56.5° for a true 30°, with a narrow range). A cube must also be lined up with the
   world's axes; a block on a turned armor stand is not. A cube seen square-on, with only its front
   face, says nothing.
-- **Third-person views, a camera rolled by more than 3°** (a mod, a replay), and pictures that were
+- **Third-person views, a camera rolled by more than 3 degrees** (a mod, a replay), and pictures that were
   cropped without the crosshair left in them: the method takes the middle of the picture, or with
   `--hud` the crosshair, as the optical axis. A picture cut at both top and bottom has its axis
   right with `--hud`, but not the window's height (see above).

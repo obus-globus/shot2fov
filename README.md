@@ -105,10 +105,11 @@ angles, rooms, buildings, terrain and single cubes.
   typically on standing screenshots, and 0.028° while walking and sprinting with view bobbing on.
 - **A real YouTube video** (Bedwars from 2015, 1080p): 43 of 80 frames got an answer, walking at
   70 and sprinting at 80.5, combined into setting 70 with every sprinting frame recognised.
-- **Cropped and stretched copies** of the test screenshots, with `--hud`: cropped ones from 7° to
-  36° off (median) to 0.08° to 0.57°, unless cut at both top and bottom (then the window's height
-  is unknown); stretched ones from 0.14° to 0.28° off to 0.036° to 0.055°. Resized ones need
-  nothing. Unmodified screenshots give exactly the same answer with or without it.
+- **Cropped and stretched copies** of the test screenshots, with `--hud`: cropped ones from 9 to
+  17 degrees off (median) to 0.04 to 0.11, with the truth inside the stated range 91 % of the time,
+  unless cut at both top and bottom (then the window's height is unknown); stretched ones from 7 to
+  12 degrees off to 0.03 to 0.04. Resized ones need nothing. Unmodified screenshots give exactly the
+  same answer with or without it.
 
 The full numbers, and how they were measured, are in [docs/accuracy.md](docs/accuracy.md).
 
@@ -175,7 +176,9 @@ shot2fov PICTURE_OR_VIDEO [...] [--combine] [--frames 20] [--even-frames] [--wor
 
 - `--hud` finds the crosshair and the hotbar and says what they tell: the GUI scale, whether the
   picture was resized, stretched or cropped. If it was cropped or stretched, the FOV is measured
-  about the crosshair and over the original window. A few seconds slower per picture.
+  about the crosshair and over the original window, with a range that allows for the crosshair's
+  own half-pixel uncertainty; that takes three to five estimates instead of one. Finding the HUD
+  takes about a second, three without a hotbar in the picture.
 
 - `--debug OUT.png` draws what it measured: block edges coloured by direction, fitted cubes in
   magenta. The first thing to look at when an answer seems off.

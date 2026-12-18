@@ -7,8 +7,9 @@ usage: uv run python tools/eval_hud.py detect DIR [DIR ...] [--variants all|orig
 
 DIR: a screenshot set with a manifest.json (see eval_shots.py). Every picture is also cropped and
 resized in the ways listed in VARIANTS, which says where its middle, window and GUI pixels went.
-detect: runs hud.analyse on each. fov: runs the estimate on each without and with the HUD's
-correction, the same mask (the original HUD mask, cut and resized like the picture) in both.
+detect: runs hud.analyse on each. fov: estimates each four ways, with the same mask (the original
+HUD mask, cut and resized like the picture): plain; about the crosshair as found (hud1);
+hud.estimate_about (hud); about the true axis with the true window height (oracle).
 --every N [--start K]: every Nth picture of each set only, from the Kth.
 """
 

@@ -7,8 +7,10 @@ multiple of 182, and its pixels are square. A crop moves both off the picture's 
 makes a GUI pixel a fraction of a screen pixel; a stretch makes it oblong.
 
 Neither is drawn exactly at the middle: the game rounds the window to whole GUI pixels, which puts
-the crosshair up to half a GUI pixel before and one GUI pixel after it, and the hotbar's middle up
-to half a GUI pixel either side. The centre given here is therefore good to about half a GUI pixel.
+the hotbar's middle up to half a GUI pixel either side of it, and the crosshair, for common window
+sizes, half a GUI pixel below it (1.8.9, 1.12.2) or above it (1.20.1 on). analyse gives the
+crosshair's own position; estimate_about measures the FOV at both versions' axes and widens the
+range for what is left.
 """
 
 import dataclasses
@@ -21,7 +23,7 @@ from scipy.optimize import minimize
 HOTBAR_W, HOTBAR_H = 182, 22
 ARM = 4  # GUI pixels of each crosshair arm beyond its middle pixel
 SOFT_MIN = 0.7  # correlation on the blurred picture a rough place must reach to be fitted
-HOTBAR_MIN = 0.9  # correlation a hotbar must reach (straight from the game: 0.99; below 0.9 the fits found were all wrong)
+HOTBAR_MIN = 0.9  # correlation a hotbar must reach (straight from the game: 0.99; fits below 0.9 were wrong in tests)
 RESIZED = 0.005  # a GUI pixel this far (share) from a whole number of pixels means the picture was resized
 STRETCHED = 0.005  # and GUI pixels this far from square, that it was stretched
 
