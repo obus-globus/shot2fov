@@ -1,6 +1,7 @@
 """Straight edges of a screenshot, measured at full resolution and joined into long lines.
 
-find_segments finds where the edges are, on a reduced and smoothed copy of the picture. Then each
+find_segments finds where the edges are, by default with LSD on a reduced and smoothed copy of the
+picture (set_detector: or with ELSED, or both). Then each
 one is measured again on the picture itself, to a fraction of a pixel, and the pieces that
 lie on one straight line (the same row of blocks, cut up by texture and by things in front) are
 joined. One long line gives the direction to a far vanishing point many times better than its pieces:
@@ -8,6 +9,7 @@ two 50-pixel pieces 500 pixels apart pin a direction to a few hundredths of a de
 few tenths.
 """
 
+import os
 from dataclasses import dataclass
 
 import cv2
@@ -21,24 +23,98 @@ MIN_LEN = 0.02  # shortest edge that counts, as a fraction of the picture's widt
 BLUR = 1.2  # smoothing before edge detection (pixels at WORK_WIDTH); more loses the short edges of terrain
 
 
+DETECTORS = ("lsd", "elsed", "both")
+detector = "lsd"
+
+
+def set_detector(name=None):
+    """Choose what finds the edges roughly (find_segments): "lsd" (OpenCV's LSD, the default), "elsed"
+    (ELSED, in the Rust kernels) or "both" (LSD's segments and those of ELSED that LSD does not have).
+    None or "" gives the default. SHOT2FOV_DETECTOR sets it for a process."""
+    global detector
+    name = name or "lsd"
+    if name not in DETECTORS:
+        raise ValueError(f"unknown detector {name!r}, use one of {', '.join(DETECTORS)}")
+    if name != "lsd" and not kernels.has_elsed():
+        raise ImportError(f"detector {name!r} needs the Rust kernels with ELSED (uv sync --extra rust, see README)")
+    detector = name
+    return detector
+
+
+set_detector(os.environ.get("SHOT2FOV_DETECTOR"))
+
+
+def contrast(gray):
+    """The picture with its local contrast raised (CLAHE), which brings out the soft edges between
+    blocks of the same kind that differ only in shading."""
+    return cv2.createCLAHE(4.0, (4, 4)).apply(np.ascontiguousarray(gray))
+
+
 def find_segments(gray: np.ndarray, mask: np.ndarray | None = None, min_len: float = MIN_LEN):
     """Where the straight edges of a grey picture are, roughly: rows (x1, y1, x2, y2) in the picture's
-    own pixels. min_len is a fraction of the picture's width. Local contrast is raised first, which brings out
-    the soft edges between blocks of the same kind that differ only in shading."""
+    own pixels. min_len is a fraction of the picture's width. Local contrast is raised first (contrast).
+    The detector is the one set_detector chose."""
+    if detector == "lsd":
+        return _lsd(gray, mask, min_len)
+    if detector == "elsed":
+        return _elsed(gray, mask, min_len)
+    seg = _lsd(gray, mask, min_len)
+    return np.vstack([seg, _not_in(seg, _elsed(gray, mask, min_len))])
+
+
+def _keep(seg, gray, mask, min_len):
+    """The segments at least min_len of the picture's width long whose middle is inside the mask."""
     h, w = gray.shape
-    s = WORK_WIDTH / w
-    small = cv2.resize(gray, (WORK_WIDTH, max(1, round(h * s))), interpolation=cv2.INTER_AREA if s < 1 else cv2.INTER_LINEAR)
-    img = cv2.GaussianBlur(cv2.createCLAHE(4.0, (4, 4)).apply(np.ascontiguousarray(small)), (0, 0), BLUR)
-    lines = cv2.createLineSegmentDetector(cv2.LSD_REFINE_STD).detect(img)[0]
-    if lines is None:
-        return np.zeros((0, 4))
-    seg = lines.reshape(-1, 4).astype(float) / s
     keep = np.hypot(seg[:, 2] - seg[:, 0], seg[:, 3] - seg[:, 1]) >= min_len * w
     if mask is not None:
         mx = ((seg[:, 0] + seg[:, 2]) / 2).astype(int).clip(0, w - 1)
         my = ((seg[:, 1] + seg[:, 3]) / 2).astype(int).clip(0, h - 1)
         keep &= mask[my, mx]
     return seg[keep]
+
+
+def _lsd(gray, mask, min_len):
+    """OpenCV's LSD on a copy reduced to WORK_WIDTH, contrast raised and smoothed."""
+    h, w = gray.shape
+    s = WORK_WIDTH / w
+    small = cv2.resize(gray, (WORK_WIDTH, max(1, round(h * s))), interpolation=cv2.INTER_AREA if s < 1 else cv2.INTER_LINEAR)
+    img = cv2.GaussianBlur(contrast(small), (0, 0), BLUR)
+    lines = cv2.createLineSegmentDetector(cv2.LSD_REFINE_STD).detect(img)[0]
+    if lines is None:
+        return np.zeros((0, 4))
+    return _keep(lines.reshape(-1, 4).astype(float) / s, gray, mask, min_len)
+
+
+def _elsed(gray, mask, min_len):
+    """ELSED (Suarez et al. 2022) on the picture at its own size, contrast raised, with its own
+    smoothing (7 by 7 pixels, sigma 1) and parameters. It draws edges along the gradient's ridge and
+    follows a line across gaps and junctions where the gradient beyond goes on along it, so on
+    compressed video frames it finds more of the block edges than LSD."""
+    img = cv2.GaussianBlur(contrast(gray), (7, 7), 1.0)
+    return _keep(kernels.elsed(img).astype(float), gray, mask, min_len)
+
+
+def _not_in(base, extra, angle=np.radians(3.0), dist=2.0, cover=0.6):
+    """The rows of extra that no row of base already has: none in about the same direction (angle)
+    with both ends of the extra row within dist pixels of its line and covering more than cover of
+    the extra row's length."""
+    if len(base) == 0 or len(extra) == 0:
+        return extra
+    p = base[:, :2]
+    d = base[:, 2:] - p
+    lb = np.hypot(d[:, 0], d[:, 1])
+    u = d / lb[:, None]
+    n = np.stack([-u[:, 1], u[:, 0]], 1)
+    keep = np.ones(len(extra), bool)
+    for i, (x1, y1, x2, y2) in enumerate(extra):
+        a, b = np.array([x1, y1]), np.array([x2, y2])
+        le = np.hypot(*(b - a))
+        par = np.abs(u @ ((b - a) / le)) > np.cos(angle)
+        da, db = np.abs(((a - p) * n).sum(1)), np.abs(((b - p) * n).sum(1))
+        ta, tb = ((a - p) * u).sum(1), ((b - p) * u).sum(1)
+        over = (np.minimum(np.maximum(ta, tb), lb) - np.maximum(np.minimum(ta, tb), 0)).clip(0) / le
+        keep[i] = not (par & (da < dist) & (db < dist) & (over > cover)).any()
+    return extra[keep]
 
 
 @dataclass

@@ -11,6 +11,9 @@ Three backends:
 The default is "exact" when the extension can be imported, else "python". SHOT2FOV_KERNELS=python,
 exact or fast forces one (exact and fast fail if the extension is missing); set_backend does the
 same from Python, for this process only.
+
+The extension also holds the ELSED line detector (elsed), which has no Python twin; lines.py uses it
+when asked to (SHOT2FOV_DETECTOR=elsed or both), with any backend.
 """
 
 import os
@@ -43,6 +46,17 @@ def set_backend(name=None):
 
 
 set_backend(os.environ.get("SHOT2FOV_KERNELS"))
+
+
+def has_elsed():
+    """Whether the extension has the ELSED line detector (lines.set_detector). It has no Python
+    twin, so it is used whatever the backend."""
+    return _rk is not None and hasattr(_rk, "elsed")
+
+
+def elsed(img):
+    """ELSED's segments (n, 4) of an 8-bit grey picture already blurred, as float32 rows (x0, y0, x1, y1)."""
+    return _rk.elsed(np.ascontiguousarray(img, dtype=np.uint8))[0]
 
 
 def refine(gray, seg):

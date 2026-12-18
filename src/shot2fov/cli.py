@@ -2,7 +2,7 @@
 
 usage: shot2fov PICTURE_OR_VIDEO [...] [--combine] [--frames 20] [--even-frames] [--workers 4] [--verbose]
                 [--no-hud-mask] [--mask x0,y0,x1,y1] [--cube-colour h0,h1,s,v] [--no-cubes] [--hud] [--json]
-                [--debug OUT.png]
+                [--detector lsd|elsed|both] [--debug OUT.png]
 
 Every picture gets the most likely effective FOV, a 95 % interval and the most likely settings.
 A video is cut into --frames equal stretches and the sharpest frame of each is measured (the encoder
@@ -20,7 +20,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from . import hud
+from . import hud, lines
 from .estimate import Lines, estimate, measure
 from .geometry import f_of
 from .probability import combine, combine_frames, describe_settings
@@ -124,6 +124,7 @@ def _job(job):
     """Load one picture (a file, or a frame of a video) and estimate it."""
     cv2.setNumThreads(1)
     kind, path, frame, args = job
+    lines.set_detector(args["detector"])
     if kind == "image":
         img = cv2.imread(path)
     else:
@@ -169,6 +170,8 @@ def main(argv=None):
                    help="colour of whole cubes to measure, in OpenCV HSV: hue from, hue to, minimum saturation, minimum "
                         "value (default: the yellow and orange of aim-trainer targets)")
     p.add_argument("--no-cubes", action="store_true", help="use the edges only, not whole cubes")
+    p.add_argument("--detector", choices=lines.DETECTORS, default=lines.detector,
+                   help="what finds the edges: lsd (default), elsed or both; elsed needs the Rust kernels")
     p.add_argument("--hud", action="store_true",
                    help="find the crosshair and hotbar, and if the picture was cropped or stretched, measure about "
                         "the crosshair and in the original window (slower)")
@@ -177,7 +180,12 @@ def main(argv=None):
     p.add_argument("--debug", type=Path, help="write the picture with the matched edges drawn in (one image only)")
     a = p.parse_args(argv)
     jargs = {"no_hud_mask": a.no_hud_mask, "rects": [tuple(int(v) for v in r.split(",")) for r in a.mask],
-             "cube_hsv": None if a.no_cubes else tuple(int(v) for v in a.cube_colour.split(",")), "hud": a.hud}
+             "cube_hsv": None if a.no_cubes else tuple(int(v) for v in a.cube_colour.split(",")), "hud": a.hud,
+             "detector": a.detector}
+    try:
+        lines.set_detector(a.detector)
+    except ImportError as e:
+        p.error(str(e))
     jobs, labels, groups = [], [], []
     for path in a.inputs:
         if path.suffix.lower() in VIDEO:

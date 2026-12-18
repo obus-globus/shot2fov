@@ -1,20 +1,30 @@
 """Run the estimator on screenshot sets with known FOV and camera angles and report the errors.
 
 usage: uv run python tools/eval_shots.py DIR [DIR ...] [--workers 6] [--csv out.csv] [--grid]
+                                       [--detector lsd|elsed|both]
 
 Each DIR holds PNGs and a manifest.json: a list of {"file", "fov_effective", "yaw", "pitch", "scene",
 "hud", optional "effect"} (yaw and pitch in degrees, as given to Minecraft's /tp).
 --grid: also print, per scene, a table of the error by yaw and pitch (for sets that sweep both).
+--detector: what finds the edges (lines.set_detector). The CSV's secs column is the CPU time of the
+estimate, in the worker.
 """
 
 import argparse
 import csv
 import json
+import time
 from multiprocessing import get_context
 from pathlib import Path
 
 import cv2
 import numpy as np
+
+
+def _init(detector):
+    from shot2fov import lines
+
+    lines.set_detector(detector)
 
 
 def _task(item):
@@ -24,7 +34,9 @@ def _task(item):
 
     img = cv2.imread(item["path"])
     item = {**item, "size": f"{img.shape[1]}x{img.shape[0]}"}
+    t = time.process_time()
     r = estimate(img, hud_mask(*img.shape[:2]) if item["hud"] else None)
+    item["secs"] = round(time.process_time() - t, 3)
     if r is None:
         return {**item, "fov": np.nan, "low": np.nan, "high": np.nan, "est_yaw": np.nan, "est_pitch": np.nan,
                 "determined": False, "segments": 0, "score": np.nan, "source": "none", "cubes": 0, "axis_x": 0, "axis_y": 0, "axis_z": 0,
@@ -49,13 +61,14 @@ def main():
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--csv", type=Path)
     ap.add_argument("--grid", action="store_true")
+    ap.add_argument("--detector", default="lsd")
     args = ap.parse_args()
     items = []
     for d in args.dirs:
         for o in json.loads((d / "manifest.json").read_text()):
             items.append({"path": str(d / o["file"]), "true": float(o["fov_effective"]), "setting": float(o.get("fov_setting", o["fov_effective"])), "yaw": o["yaw"], "pitch": o["pitch"],
                           "scene": o["scene"], "hud": bool(o["hud"]), "effect": o.get("effect", "none"), "set": d.name})
-    with get_context("spawn").Pool(args.workers) as pool:
+    with get_context("spawn").Pool(args.workers, _init, (args.detector,)) as pool:
         rows = pool.map(_task, items, chunksize=2)
     if args.csv:
         with open(args.csv, "w", newline="") as fh:
