@@ -1,6 +1,7 @@
 //! Rust kernels for shot2fov, exposed to Python with PyO3 (used by src/shot2fov/kernels.py). See ../PLAN.md.
 
 pub mod cubes;
+pub mod elsed;
 pub mod fit;
 pub mod num;
 pub mod refine;
@@ -226,6 +227,39 @@ fn lsd<'py>(py: Python<'py>, gray: PyReadonlyArray2<u8>, scale: f64) -> Bound<'p
     a.into_pyarray(py)
 }
 
+/// ELSED line segments of an 8-bit grey picture, blurred by the caller: rows (x0, y0, x1, y1) and
+/// their salience, both float32, as pyelsed.detect gives them (elsed.rs; the thresholds are those of
+/// ELSEDParams and are converted to its types).
+#[pyfunction]
+#[pyo3(name = "elsed", signature = (gray, gradient_threshold = 30.0, min_line_len = 15, line_fit_err_threshold = 0.2,
+                    px_to_segment_dist_th = 1.5, validation_th = 0.15, validate = true, treat_junctions = true))]
+#[allow(clippy::too_many_arguments)]
+fn elsed_py<'py>(py: Python<'py>, gray: PyReadonlyArray2<u8>, gradient_threshold: f32, min_line_len: i32, line_fit_err_threshold: f64,
+              px_to_segment_dist_th: f64, validation_th: f64, validate: bool, treat_junctions: bool)
+              -> (Bound<'py, PyArray2<f32>>, Bound<'py, PyArray1<f32>>) {
+    let g = gray.as_array();
+    let (h, w) = (g.shape()[0], g.shape()[1]);
+    let px: Vec<u8> = g.iter().cloned().collect();
+    let par = elsed::Params {
+        gradient_threshold: gradient_threshold as i16,
+        min_line_len,
+        line_fit_err_threshold: line_fit_err_threshold as f32,
+        px_to_segment_dist_th: px_to_segment_dist_th as f32,
+        validation_th,
+        validate,
+        treat_junctions,
+        ..Default::default()
+    };
+    let (segs, sal) = py.detach(|| elsed::detect(&px, w, h, &par));
+    let mut a = Array2::<f32>::zeros((segs.len(), 4));
+    for (i, s) in segs.iter().enumerate() {
+        for k in 0..4 {
+            a[[i, k]] = s[k];
+        }
+    }
+    (a.into_pyarray(py), Array1::from_vec(sal).into_pyarray(py))
+}
+
 /// The cubes of one fit (cubes._fit): blobs as (points (n, 2), sqrt of weights (n,), sample indices,
 /// distance map (float32), its origin), and the association of the fine stage.
 #[pyclass(name = "Cubes")]
@@ -302,6 +336,7 @@ fn shot2fov_kernels(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<PyLines>()?;
     m.add_class::<PyCubes>()?;
     m.add_function(wrap_pyfunction!(refine_py, m)?)?;
+    m.add_function(wrap_pyfunction!(elsed_py, m)?)?;
     #[cfg(feature = "lsd")]
     m.add_function(wrap_pyfunction!(lsd, m)?)?;
     Ok(())

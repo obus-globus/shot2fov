@@ -4,6 +4,8 @@ version = "0.1.0"
 description = "Rust kernels for shot2fov: edge refinement, the coarse search, the line and cube fits"
 requires-python = ">=3.12"
 dependencies = ["numpy>=2.2"]
+# src/elsed.rs is a translation of ELSED (Apache-2.0); its licence goes with the package
+license-files = ["LICENSE-ELSED"]
 
 [build-system]
 requires = ["maturin>=1.8,<2"]
